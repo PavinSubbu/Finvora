@@ -3,7 +3,7 @@
 Root-level files required by hosting platforms (`Dockerfile`, `render.yaml`, `Procfile`, `wsgi.py`, `requirements.txt`, `requirements-ocr.txt`, `.python-version`, `.env.example`) remain at the repository root. Supporting Gunicorn config lives at `config/gunicorn.conf.py`.
 
 ## Build & Start Commands
-- **Docker build:** `docker build -t astrafinance-ai:release .`
+- **Docker build:** `docker build -t finvora:release .`
 - **Container CMD / Procfile:** `gunicorn -c config/gunicorn.conf.py wsgi:app`
 - **Migrations (explicit, never on boot in prod):**
   `flask --app wsgi:app db upgrade head`

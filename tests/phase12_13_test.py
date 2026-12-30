@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 EXPENSES_DB = ROOT / "expenses.db"
-EXPENSES_SHA_BEFORE = hashlib.sha256(EXPENSES_DB.read_bytes()).hexdigest()
+EXPENSES_SHA_BEFORE = hashlib.sha256(EXPENSES_DB.read_bytes()).hexdigest() if EXPENSES_DB.exists() else None
 
 TMP_DIR = Path(tempfile.mkdtemp(prefix="phase12_13_test_"))
 TEST_DB = TMP_DIR / "phase12_13.db"
@@ -285,7 +285,10 @@ try:
     check(fcli("db", "downgrade", "0008_phase11_receipts").returncode == 0, "downgrade 0009 -> 0008 succeeds")
     check(fcli("db", "upgrade", "head").returncode == 0, "re-upgrade to 0009 succeeds")
 
-    check(hashlib.sha256(EXPENSES_DB.read_bytes()).hexdigest() == EXPENSES_SHA_BEFORE, "repository expenses.db untouched")
+    if EXPENSES_SHA_BEFORE is not None:
+        check(hashlib.sha256(EXPENSES_DB.read_bytes()).hexdigest() == EXPENSES_SHA_BEFORE, "repository expenses.db untouched")
+    else:
+        check(not EXPENSES_DB.exists(), "no repository expenses.db created")
 finally:
     shutil.rmtree(TMP_DIR, ignore_errors=True)
 

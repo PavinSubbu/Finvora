@@ -1,16 +1,18 @@
 /* Safe PWA Service Worker — NEVER caches private financial data or API responses. */
-const SHELL_CACHE = "cet-public-shell-v1";
+const SHELL_CACHE = "finvora-public-shell-v1";
 const PUBLIC_ASSETS = [
   "/offline",
   "/static/css/style.css",
   "/static/js/app.js",
   "/static/icons/icon.svg",
+  "/static/icons/favicon.svg",
   "/static/manifest.webmanifest"
 ];
 
 const PRIVATE_PREFIXES = [
   "/api/",
   "/astra",
+  "/finvora",
   "/receipts",
   "/statements",
   "/recurring",

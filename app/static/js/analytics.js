@@ -1,4 +1,4 @@
-/* Cloud Expense Tracker - Phase 9 Analytics & EMI Charts (Chart.js) */
+/* Finvora - Phase 9 Analytics & EMI Charts (Chart.js) */
 
 (function () {
   "use strict";

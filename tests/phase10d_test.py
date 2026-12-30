@@ -941,7 +941,7 @@ def main():
         report_data = build_insights_report_data(invalidated, "Alice")
         check(len(report_data["sections"]) >= 9, "insights report has sections")
         text_csv = insights_csv(invalidated, "Alice")
-        check("ASTRA Financial Intelligence Report" in text_csv, "insights CSV has report title")
+        check("Finvora AI Financial Intelligence Report" in text_csv, "insights CSV has report title")
         pdf = insights_pdf(invalidated, "Alice")
         check(pdf.startswith(b"%PDF") and len(pdf) > 1000, "insights PDF generated")
 
@@ -1028,7 +1028,7 @@ def main():
     html = page.get_data(as_text=True)
     check(page.status_code == 200, "insights dashboard returns HTTP 200")
     for marker in (
-        "ASTRA Financial Intelligence",
+        "Finvora AI Financial Intelligence",
         "insightsForecastChart",
         "insightsCategoryChart",
         "insightsHealthChart",

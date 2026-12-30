@@ -1,4 +1,4 @@
-/* Cloud Expense Tracker - authentication form helpers */
+/* Finvora - authentication form helpers */
 document.addEventListener("DOMContentLoaded", function () {
   initPasswordToggles();
   initPasswordStrength();

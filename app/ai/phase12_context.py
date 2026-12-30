@@ -1,4 +1,4 @@
-"""Read-only, owner-scoped Phase 12 financial summary helpers for ASTRA AI.
+"""Read-only, owner-scoped Phase 12 financial summary helpers for Finvora AI.
 
 Provides deterministic answers for receipt scans, bank statement imports, and
 recurring subscriptions when Ollama is offline or online. Never executes writes.

@@ -1,4 +1,4 @@
-/* Cloud Expense Tracker - Dashboard Charts & UI Interactions */
+/* Finvora - Dashboard Charts & UI Interactions */
 
 document.addEventListener("DOMContentLoaded", function () {
   initMonthlyExpenseChart();

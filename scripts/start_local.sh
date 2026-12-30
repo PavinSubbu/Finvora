@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Safe local development launcher for Cloud Expense Tracker / ASTRA.
+# Safe local development launcher for Finvora / Finvora AI.
 #
 # - Development only: refuses production / Render environments.
 # - Uses an isolated SQLite database, never the repository expenses.db.
@@ -11,9 +11,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV_PYTHON="$ROOT/.venv/bin/python"
 VENV_FLASK="$ROOT/.venv/bin/flask"
 STATE_DIR="${ASTRA_STATE_DIR:-/tmp/opencode}"
-PID_FILE="${ASTRA_PID_FILE:-$STATE_DIR/cloud-expense-local.pid}"
-META_FILE="${ASTRA_META_FILE:-$STATE_DIR/cloud-expense-local.meta}"
-LOG_FILE="${ASTRA_LOG_FILE:-$STATE_DIR/cloud-expense-local.log}"
+PID_FILE="${ASTRA_PID_FILE:-$STATE_DIR/finvora-local.pid}"
+META_FILE="${ASTRA_META_FILE:-$STATE_DIR/finvora-local.meta}"
+LOG_FILE="${ASTRA_LOG_FILE:-$STATE_DIR/finvora-local.log}"
 
 refuse() {
   echo "REFUSED: $*" >&2
@@ -29,7 +29,7 @@ if [[ -n "${RENDER_SERVICE_ID:-}" || -n "${RENDER_EXTERNAL_URL:-}" ]]; then
 fi
 
 # ---- Isolated SQLite validation -------------------------------------------
-DB_PATH="${LOCAL_DB_PATH:-$STATE_DIR/cloud-expense-local.db}"
+DB_PATH="${LOCAL_DB_PATH:-$STATE_DIR/finvora-local.db}"
 if [[ -z "${DATABASE_URL:-}" ]]; then
   export DATABASE_URL="sqlite:///$DB_PATH"
 else
@@ -77,7 +77,7 @@ if [[ -f "$PID_FILE" ]]; then
   OLD_PID="$(cat "$PID_FILE" 2>/dev/null || true)"
   if [[ "$OLD_PID" =~ ^[0-9]+$ ]] && kill -0 "$OLD_PID" 2>/dev/null; then
     if is_project_process "$OLD_PID"; then
-      echo "Cloud Expense Tracker is already running (PID $OLD_PID)."
+      echo "Finvora is already running (PID $OLD_PID)."
       echo "URL: http://$HOST:$PORT"
       exit 0
     fi
@@ -111,7 +111,7 @@ export PORT
 export DATABASE_URL
 export DB_AUTO_CREATE="false"
 export SEED_DEMO_DATA="false"
-export SECRET_KEY="${LOCAL_SECRET_KEY:-local-dev-only-cloud-expense-tracker-secret-key-0123456789}"
+export SECRET_KEY="${LOCAL_SECRET_KEY:-local-dev-only-finvora-secret-key-0123456789}"
 export AI_ENABLED="${AI_ENABLED:-true}"
 export AI_PROVIDER="${AI_PROVIDER:-ollama}"
 export AI_MODEL="${AI_MODEL:-qwen3:4b}"
@@ -144,11 +144,11 @@ then
   OLLAMA_STATE="reachable"
   echo "Local Ollama is reachable at $OLLAMA_BASE_URL (model: $AI_MODEL)."
 else
-  echo "Warning: local Ollama is not reachable at $OLLAMA_BASE_URL. ASTRA will run with offline rules active."
+  echo "Warning: local Ollama is not reachable at $OLLAMA_BASE_URL. Finvora AI will run with offline rules active."
 fi
 
 # ---- Start app -------------------------------------------------------------
-echo "Starting Cloud Expense Tracker on http://$HOST:$PORT"
+echo "Starting Finvora on http://$HOST:$PORT"
 (
   cd "$ROOT"
   nohup setsid "$VENV_PYTHON" "$ROOT/wsgi.py" >"$LOG_FILE" 2>&1 < /dev/null &

@@ -1,4 +1,4 @@
-/* Cloud Expense Tracker - Analytics & Reporting Charts (Chart.js) */
+/* Finvora - Analytics & Reporting Charts (Chart.js) */
 
 document.addEventListener("DOMContentLoaded", function () {
   const dataEl = document.getElementById("reports-chart-data");

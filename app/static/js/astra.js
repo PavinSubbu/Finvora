@@ -1,4 +1,4 @@
-/* Phase 10B: ASTRA chat frontend controller */
+/* Phase 10B: Finvora AI chat frontend controller */
 (function () {
   "use strict";
 
@@ -2483,7 +2483,7 @@
           );
         }
         if (els.typingText) {
-          els.typingText.textContent = "ASTRA is thinking…";
+          els.typingText.textContent = "Finvora AI is thinking…";
         }
         return;
       }
@@ -2749,7 +2749,7 @@
             errorData = {};
           }
           throw new Error(
-            errorData.error || "ASTRA could not process that request."
+            errorData.error || "Finvora AI could not process that request."
           );
         }
         await consumeEventStream(response);
@@ -2773,7 +2773,7 @@
           }
         } else {
           const messageText =
-            (error && error.message) || "ASTRA could not reach the server.";
+            (error && error.message) || "Finvora AI could not reach the server.";
           showError(messageText);
           if (state.activeAssistantEl) {
             state.activeAssistantEl.classList.remove("streaming");

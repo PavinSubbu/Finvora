@@ -1,4 +1,4 @@
-"""Centralized Flask extensions for AstraFinance-AI.
+"""Centralized Flask extensions for Finvora.
 
 Extensions are instantiated here without binding to an application instance so
 models, services, and blueprints can import them without circular dependencies.

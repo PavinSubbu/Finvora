@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from config.settings import PROJECT_ROOT as BASE_DIR
 LOCAL_TESSERACT_PATH = os.path.join(BASE_DIR, ".local", "tesseract", "tesseract")
-DEFAULT_STORAGE_DIR = os.path.join(tempfile.gettempdir(), "cloud-expense-receipts")
+DEFAULT_STORAGE_DIR = os.path.join(tempfile.gettempdir(), "finvora-receipts")
 
 
 def _env_bool(name: str, default: bool) -> bool:

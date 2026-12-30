@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}ASTRA Insights | Cloud Expense Tracker{% endblock %}
+{% block title %}Finvora Insights | Finvora{% endblock %}
 
 {% block head_extra %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/astra_insights.css') }}">
@@ -12,7 +12,7 @@
       <div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
           <span class="insights-hero-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
-          <h1 class="h3 fw-bold mb-0">ASTRA Financial Intelligence</h1>
+          <h1 class="h3 fw-bold mb-0">Finvora AI Financial Intelligence</h1>
           <span class="badge insights-badge">Phase 10D</span>
         </div>
         <p class="text-muted mb-0 mt-2 insights-subtitle">
@@ -26,7 +26,7 @@
           <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger d-none" id="insightsAlertUnreadBadge">0</span>
         </button>
         <a href="{{ url_for('astra.astra_page') }}" class="btn btn-primary btn-sm">
-          <i class="bi bi-chat-dots me-1"></i>Ask ASTRA
+          <i class="bi bi-chat-dots me-1"></i>Ask Finvora
         </a>
       </div>
     </div>

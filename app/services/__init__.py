@@ -1,1 +1,1 @@
-"""Domain services for AstraFinance-AI."""
+"""Domain services for Finvora."""

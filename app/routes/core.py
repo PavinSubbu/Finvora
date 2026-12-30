@@ -362,7 +362,12 @@ def register_core_routes(app):
                     db.session.rollback()
                 except Exception:
                     pass
+        from config.branding import AI_NAME, APP_NAME, APP_TAGLINE
+
         return {
+            "brand_name": APP_NAME,
+            "ai_name": AI_NAME,
+            "brand_tagline": APP_TAGLINE,
             "db_backend_label": app.config.get("DB_BACKEND_LABEL", "SQLite (Local)"),
             "db_init_error": app.config.get("DB_INIT_ERROR", False),
             "current_year": date.today().year,

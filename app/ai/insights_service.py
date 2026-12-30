@@ -677,7 +677,7 @@ def build_insights_report_data(insights, user_name=""):
     ]
     return {
         "report_type": "astra_insights",
-        "title": "ASTRA Financial Intelligence Report",
+        "title": "Finvora AI Financial Intelligence Report",
         "user_name": user_name or "User",
         "period_label": f"{filters['start_date']} to {filters['end_date']}",
         "start_date": date.fromisoformat(filters["start_date"]),

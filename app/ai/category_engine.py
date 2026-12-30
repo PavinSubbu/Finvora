@@ -1,6 +1,6 @@
 """Deterministic category suggestion engine with per-user learned corrections.
 
-Existing Cloud Expense Tracker categories are used unchanged:
+Existing Finvora categories are used unchanged:
 Food, Travel, Shopping, Bills, Others (with income categories from models).
 Priority: user-specific correction -> deterministic keywords -> fallback.
 """

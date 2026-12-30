@@ -1,9 +1,8 @@
 {
-  "name": "Cloud Expense Tracker",
-  "short_name": "ExpenseTracker",
-  "description": "Personal expense, budget, debt, receipt OCR, and ASTRA AI financial tracker.",
+  "name": "Finvora — Your Money. Your Intelligence.",
+  "short_name": "Finvora",
+  "description": "Your Money. Your Intelligence. Personal finance, budgeting, forecasting, receipt OCR, bank imports, and Finvora AI.",
   "start_url": "/dashboard",
-  "scope": "/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
@@ -12,7 +11,13 @@
       "src": "/static/icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

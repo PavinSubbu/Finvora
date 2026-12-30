@@ -1,4 +1,4 @@
-"""AstraFinance-AI Flask application factory."""
+"""Finvora Flask application factory."""
 
 import os
 

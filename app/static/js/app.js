@@ -1,4 +1,4 @@
-/* Cloud Expense Tracker - shared loading indicators and UI helpers */
+/* Finvora - shared loading indicators and UI helpers */
 
 document.addEventListener("DOMContentLoaded", function () {
   initPageLoadingIndicator();

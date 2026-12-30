@@ -1,4 +1,4 @@
-/* Phase 10D ASTRA Insights dashboard: charts, cards, alerts, summaries, exports. */
+/* Phase 10D Finvora Insights dashboard: charts, cards, alerts, summaries, exports. */
 (function () {
   "use strict";
 

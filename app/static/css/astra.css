@@ -1,4 +1,4 @@
-/* Phase 10B: ASTRA premium AI chat interface */
+/* Phase 10B: Finvora AI premium AI chat interface */
 
 .astra-shell {
   --astra-navy: #071029;
@@ -43,7 +43,7 @@
   --astra-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
 }
 
-/* Animated ASTRA mark */
+/* Animated Finvora AI mark */
 .astra-mini-logo,
 .astra-logo,
 .astra-hero-logo {
@@ -1094,7 +1094,7 @@
   .astra-send-btn { transition: none; }
 }
 
-/* Sidebar navigation accent for ASTRA */
+/* Sidebar navigation accent for Finvora AI */
 .astra-nav-link {
   background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(34, 211, 238, 0.07));
   border: 1px solid rgba(124, 58, 237, 0.16);

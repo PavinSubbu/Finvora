@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models package for AstraFinance-AI.
+"""SQLAlchemy ORM models package for Finvora.
 
 Imports all model modules so Alembic metadata and SQLAlchemy relationships
 register cleanly without circular imports.

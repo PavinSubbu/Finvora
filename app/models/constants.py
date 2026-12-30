@@ -1,4 +1,4 @@
-"""Domain constants and shared UTC helper for AstraFinance-AI models."""
+"""Domain constants and shared UTC helper for Finvora models."""
 
 from datetime import datetime, timezone
 

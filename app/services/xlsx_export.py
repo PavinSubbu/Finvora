@@ -56,7 +56,7 @@ def build_report_xlsx(report_data: dict) -> bytes:
         rows_xml.append(f'<row r="{row_num}">{cells}</row>')
         row_num += 1
 
-    add_row([report_data.get("title", "Cloud Expense Tracker Report")], style_idx=1)
+    add_row([report_data.get("title", "Finvora Report")], style_idx=1)
     add_row(["User", report_data.get("user_name", "")])
     add_row(["Report period", report_data.get("period_label", "")])
     add_row(["Generated", report_data.get("generated_display", "")])

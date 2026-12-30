@@ -265,10 +265,11 @@ def send_password_reset_email(app, user, reset_url):
     Never logs the reset URL or token. Tests can configure MAIL_BACKEND='test'
     and inspect app.config['MAIL_OUTBOX'] in memory.
     """
-    subject = "Reset your Cloud Expense Tracker password"
+    from config.branding import APP_NAME
+    subject = f"Reset your {APP_NAME} password"
     body = (
         f"Hello {user.full_name},\n\n"
-        "We received a request to reset your Cloud Expense Tracker password.\n"
+        "We received a request to reset your Finvora password.\n"
         f"Use this link within {RESET_TOKEN_TTL_MINUTES} minutes:\n\n"
         f"{reset_url}\n\n"
         "This link can be used only once. If you did not request a reset, "

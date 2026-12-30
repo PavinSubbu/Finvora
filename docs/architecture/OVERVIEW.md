@@ -1,8 +1,8 @@
-# AstraFinance-AI Architecture Overview
+# Finvora Architecture Overview
 
 ## Layered Package Design
 
-AstraFinance-AI follows a strict, acyclic Flask application-factory layout:
+Finvora follows a strict, acyclic Flask application-factory layout:
 
 - **`config/`**: Centralized environment loading (`settings.py`) and Gunicorn runtime settings (`gunicorn.conf.py`).
 - **`app/__init__.py`**: Side-effect-free `create_app(config_overrides=None)` factory.
@@ -10,7 +10,7 @@ AstraFinance-AI follows a strict, acyclic Flask application-factory layout:
 - **`app/models/`**: SQLAlchemy ORM models split by domain (`constants`, `user`, `finance`, `ai`, `imports`), re-exported cleanly from `app/models/__init__.py`.
 - **`app/utils/`**: Shared cross-cutting helpers (`database.py`, `security.py`).
 - **`app/services/`**: Business logic (`analytics`, `finance`, `planning`, `portfolio`, `reporting`, `xlsx_export`).
-- **`app/ai/`**: Local-first ASTRA AI assistant, deterministic financial parsers, insights, forecasts, alerts, memory, and optional local voice.
+- **`app/ai/`**: Local-first Finvora AI assistant, deterministic financial parsers, insights, forecasts, alerts, memory, and optional local voice.
 - **`app/receipts/`**: Local-only Tesseract OCR pipeline (`eng`, `tam`, `eng+tam`), validation, preprocessing, storage, and `RECEIPT_PERSIST_FILES` handling.
 - **`app/statements/`**: Indian (HDFC, ICICI, SBI, Axis, Kotak) and generic CSV/PDF bank statement parser & atomic import service.
 - **`app/routes/`**: Core routes (`core.py` registered via `register_core_routes(app)` to preserve exact endpoint names) and feature Blueprints (`phase9`, `astra`, `astra_insights`, `receipts`, `statements`, `recurring`).

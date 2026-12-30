@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Report status for the local Cloud Expense Tracker instance without mutating data.
+# Report status for the local Finvora instance without mutating data.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE_DIR="${ASTRA_STATE_DIR:-/tmp/opencode}"
-PID_FILE="${ASTRA_PID_FILE:-$STATE_DIR/cloud-expense-local.pid}"
-META_FILE="${ASTRA_META_FILE:-$STATE_DIR/cloud-expense-local.meta}"
+PID_FILE="${ASTRA_PID_FILE:-$STATE_DIR/finvora-local.pid}"
+META_FILE="${ASTRA_META_FILE:-$STATE_DIR/finvora-local.meta}"
 VENV_PYTHON="$ROOT/.venv/bin/python"
 
 is_project_process() {
@@ -58,5 +58,5 @@ fi
 if command -v curl >/dev/null 2>&1 && curl -fsS -m 2 "${OLLAMA_BASE_URL:-http://127.0.0.1:11434}/api/tags" >/dev/null 2>&1; then
   echo "Ollama: reachable at ${OLLAMA_BASE_URL:-http://127.0.0.1:11434}"
 else
-  echo "Ollama: unavailable (ASTRA falls back to offline rules)"
+  echo "Ollama: unavailable (Finvora AI falls back to offline rules)"
 fi

@@ -1,4 +1,6 @@
-# AstraFinance-AI
+# Finvora
+
+**Your Money. Your Intelligence.**
 
 A production-ready, privacy-first personal finance platform built with **Flask**, **SQLAlchemy**, **PostgreSQL (Neon)**, **local Tesseract OCR**, and **ASTRA** (a local-first AI finance assistant powered by Ollama with deterministic offline fallback).
 
@@ -10,7 +12,7 @@ A production-ready, privacy-first personal finance platform built with **Flask**
 
 - **Multi-user Authentication & Security:** Werkzeug `scrypt` password hashing, Flask-Login sessions with session versioning, remember-me cookies, DB-backed rate limiting, CSRF protection, password reset (Resend HTTPS API or SMTP), change password, logout-all-devices, strict per-user isolation, and hardened HTTP security headers.
 - **Core Personal Finance:** Expenses, budgets (Decimal math, overall & per-category bands), income & recurring income schedules, savings goals with contribution/withdrawal ledgers, debt/EMI management (including revolving credit cards), EMI calculator, Debt Snowball/Avalanche repayment planner, reminders & payment calendar, and interactive Chart.js analytics (including Indian Financial Year April–March).
-- **ASTRA AI Assistant (`/astra` & `/astra/insights`):** Local Ollama streaming chat (`qwen3:4b` default) with automatic deterministic offline rules fallback, English/Tamil/Tanglish parsing, exact Decimal financial answers, preview-before-write transaction confirmation, smart conversation memory, quick slash commands, spending forecasts, anomaly review, financial health scoring, smart alerts, and optional local-only voice STT/TTS. Cloud AI is disabled by default.
+- **Finvora AI Assistant (`/astra` & `/astra/insights`):** Local Ollama streaming chat (`qwen3:4b` default) with automatic deterministic offline rules fallback, English/Tamil/Tanglish parsing, exact Decimal financial answers, preview-before-write transaction confirmation, smart conversation memory, quick slash commands, spending forecasts, anomaly review, financial health scoring, smart alerts, and optional local-only voice STT/TTS. Cloud AI is disabled by default.
 - **Local Receipt Scanner & OCR (`/receipts`):** Offline Tesseract OCR (`eng`, `tam`, `eng+tam`) with mobile camera capture, magic-byte validation, preprocessing/deskew, duplicate detection, editable preview-before-save, 10 MB image / 15 MB PDF limits, and `RECEIPT_PERSIST_FILES` toggle for ephemeral free-tier hosts.
 - **Bank Statement Import (`/statements`):** Indian (HDFC, ICICI, SBI, Axis, Kotak) and generic CSV (10 MB) + text-based PDF (15 MB) import with automatic expense/income/transfer classification, duplicate flagging, and atomic confirm/rollback.
 - **Recurring Transactions (`/recurring`):** Detects repeated monthly bills and subscriptions with confirm/dismiss persistence and duplicate-safe reminder creation.
@@ -62,7 +64,7 @@ flowchart TD
 │   ├── models/              # constants, user, finance, ai, imports
 │   ├── routes/              # core, phase9, astra, astra_insights, receipts, statements, recurring
 │   ├── services/            # analytics, finance, planning, portfolio, reporting, xlsx_export
-│   ├── ai/                  # ASTRA AI providers, parsers, intelligence, voice
+│   ├── ai/                  # Finvora AI providers, parsers, intelligence, voice
 │   ├── receipts/            # local Tesseract OCR pipeline & storage
 │   ├── statements/          # CSV/PDF bank statement parser & service
 │   ├── utils/               # database, security
@@ -107,7 +109,7 @@ pip install -r requirements-ocr.txt
 cp .env.example .env
 
 # 4. Run against an isolated local SQLite DB (preserves expenses.db)
-export DATABASE_URL="sqlite:////tmp/astrafinance-dev.db"
+export DATABASE_URL="sqlite:////tmp/finvora-dev.db"
 export DB_AUTO_CREATE=false
 flask --app wsgi:app db upgrade head
 python3 wsgi.py
@@ -179,7 +181,7 @@ python3 tests/phase12_13_test.py
 
 ```bash
 # Build image (requires Docker)
-docker build -t astrafinance-ai:release .
+docker build -t finvora:release .
 
 # Apply migrations explicitly on Neon PostgreSQL
 export APP_ENV=production
@@ -203,5 +205,5 @@ See [`deployment/DEPLOYMENT.md`](deployment/DEPLOYMENT.md) and [`docs/architectu
 
 - **Ephemeral disk on Render free tier:** `RECEIPT_PERSIST_FILES` is set to `false` in `render.yaml`, so receipt OCR runs in memory and extracted fields are stored in PostgreSQL without retaining uploaded image files. Attach a persistent disk/volume to enable stored receipt previews and rescans.
 - **Image size & RAM:** `pymupdf==2.3` pulls transitive ML/layout dependencies (`onnxruntime`, `networkx`, `numpy`); monitor free-tier 512 MB RAM during heavy PDF/OCR workloads.
-- **Local voice & Ollama:** Optional STT/TTS binaries (`whisper`/`vosk`/`piper`) and Ollama are not bundled in the Docker image; voice endpoints return `503` gracefully and ASTRA falls back to deterministic offline rules.
+- **Local voice & Ollama:** Optional STT/TTS binaries (`whisper`/`vosk`/`piper`) and Ollama are not bundled in the Docker image; voice endpoints return `503` gracefully and Finvora AI falls back to deterministic offline rules.
 - **Pending external checks:** Docker image build, Playwright browser screenshots (`docs/screenshots/`), and live staging Neon PostgreSQL execution have not been run in this offline environment.

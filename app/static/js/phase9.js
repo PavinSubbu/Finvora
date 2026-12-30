@@ -1,4 +1,4 @@
-/* Cloud Expense Tracker - Phase 9 shared UI helpers */
+/* Finvora - Phase 9 shared UI helpers */
 
 document.addEventListener("DOMContentLoaded", function () {
   initConfirmActionModal();

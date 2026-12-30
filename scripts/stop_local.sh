@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Safely stop only the Cloud Expense Tracker instance started by start_local.sh.
+# Safely stop only the Finvora instance started by start_local.sh.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE_DIR="${ASTRA_STATE_DIR:-/tmp/opencode}"
-PID_FILE="${ASTRA_PID_FILE:-$STATE_DIR/cloud-expense-local.pid}"
-META_FILE="${ASTRA_META_FILE:-$STATE_DIR/cloud-expense-local.meta}"
+PID_FILE="${ASTRA_PID_FILE:-$STATE_DIR/finvora-local.pid}"
+META_FILE="${ASTRA_META_FILE:-$STATE_DIR/finvora-local.meta}"
 
 if [[ ! -f "$PID_FILE" ]]; then
-  echo "No PID file found; Cloud Expense Tracker does not appear to be running."
+  echo "No PID file found; Finvora does not appear to be running."
   rm -f "$META_FILE"
   exit 0
 fi
@@ -41,7 +41,7 @@ if ! is_project_process "$PID"; then
   exit 2
 fi
 
-echo "Stopping Cloud Expense Tracker (PID $PID)..."
+echo "Stopping Finvora (PID $PID)..."
 kill -TERM "$PID" 2>/dev/null || true
 for _ in $(seq 1 40); do
   if ! kill -0 "$PID" 2>/dev/null; then

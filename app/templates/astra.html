@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}ASTRA AI | Cloud Expense Tracker{% endblock %}
+{% block title %}Finvora AI | Finvora{% endblock %}
 
 {% block head_extra %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/astra.css') }}">
@@ -30,7 +30,7 @@
           </svg>
         </span>
         <div class="min-w-0">
-          <div class="astra-history-title">ASTRA</div>
+          <div class="astra-history-title">Finvora AI</div>
           <div class="astra-history-sub">Conversation history</div>
         </div>
       </div>
@@ -87,14 +87,14 @@
     </div>
   </aside>
 
-  <section class="astra-chat-panel" aria-label="ASTRA chat assistant">
+  <section class="astra-chat-panel" aria-label="Finvora AI chat assistant">
     <header class="astra-chat-header">
       <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
         <button type="button" class="astra-icon-btn d-lg-none" id="astraHistoryToggle" aria-label="Open conversation history" aria-controls="astraHistoryPanel" aria-expanded="false">
           <i class="bi bi-layout-sidebar-inset"></i>
         </button>
         <div class="astra-logo" aria-hidden="true">
-          <svg viewBox="0 0 56 56" role="img" aria-label="ASTRA logo" focusable="false">
+          <svg viewBox="0 0 56 56" role="img" aria-label="Finvora AI logo" focusable="false">
             <defs>
               <linearGradient id="astraHeaderGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#22d3ee"/>
@@ -116,7 +116,7 @@
         </div>
         <div class="min-w-0">
           <div class="d-flex align-items-center gap-2 flex-wrap">
-            <h2 class="astra-title mb-0">ASTRA</h2>
+            <h2 class="astra-title mb-0">Finvora AI</h2>
             <span class="astra-tagline">AI Financial Assistant</span>
           </div>
           <div class="astra-status-row" aria-live="polite" aria-atomic="true">
@@ -132,7 +132,7 @@
               <i class="bi bi-cloud-slash" aria-hidden="true"></i>
               <span id="astraCloudStatusText">{{ status.cloud_label }}</span>
             </span>
-            <span class="astra-status-pill astra-status-phase" id="astraPhaseStatus" title="Live ASTRA state">
+            <span class="astra-status-pill astra-status-phase" id="astraPhaseStatus" title="Live Finvora AI state">
               <i class="bi bi-broadcast" aria-hidden="true"></i>
               <span id="astraPhaseStatusText">{{ status.status_label }}</span>
             </span>
@@ -149,7 +149,7 @@
       </div>
 
       <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
-        <a href="{{ url_for('astra_insights.insights_page') }}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-1" title="Open ASTRA Insights dashboard">
+        <a href="{{ url_for('astra_insights.insights_page') }}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-1" title="Open Finvora Insights dashboard">
           <i class="bi bi-lightning-charge" aria-hidden="true"></i><span>Insights</span>
         </a>
         <button type="button" class="astra-icon-btn d-none d-lg-inline-flex astra-sidebar-toggle" id="astraSidebarToggle" aria-label="Collapse conversation history" title="Collapse history">
@@ -184,7 +184,7 @@
     <div id="astraMessages" class="astra-messages" role="log" aria-live="polite" aria-relevant="additions text" tabindex="-1">
       <div id="astraWelcome" class="astra-welcome">
         <div class="astra-hero-logo" aria-hidden="true">
-          <svg viewBox="0 0 120 120" role="img" aria-label="ASTRA animated logo" focusable="false">
+          <svg viewBox="0 0 120 120" role="img" aria-label="Finvora AI animated logo" focusable="false">
             <defs>
               <linearGradient id="astraHeroGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#22d3ee"/>
@@ -219,7 +219,7 @@
             <span class="astra-suggestion-icon"><i class="bi {{ suggestion.icon }}" aria-hidden="true"></i></span>
             <span class="astra-suggestion-text">
               <strong>{{ suggestion.label }}</strong>
-              <small>Ask ASTRA</small>
+              <small>Ask Finvora</small>
             </span>
             <i class="bi bi-arrow-up-right astra-suggestion-arrow" aria-hidden="true"></i>
           </button>
@@ -252,12 +252,12 @@
       <div id="astraCommandMenu" class="astra-command-menu d-none" role="listbox" aria-label="Quick commands"></div>
       <div id="astraTypingBar" class="astra-typing-bar d-none" role="status" aria-live="polite">
         <span class="astra-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span id="astraTypingText">ASTRA is thinking…</span>
+        <span id="astraTypingText">Finvora AI is thinking…</span>
         <button type="button" class="astra-inline-stop" id="astraStopInlineBtn"><i class="bi bi-stop-fill"></i> Stop</button>
       </div>
       <form id="astraComposerForm" class="astra-composer" autocomplete="off">
-        <label for="astraInput" class="visually-hidden">Message ASTRA</label>
-        <textarea id="astraInput" class="astra-input" rows="1" maxlength="{{ astra_bootstrap.maxMessageChars }}" placeholder="Message ASTRA… or type / for commands" aria-label="Message ASTRA"></textarea>
+        <label for="astraInput" class="visually-hidden">Message Finvora AI</label>
+        <textarea id="astraInput" class="astra-input" rows="1" maxlength="{{ astra_bootstrap.maxMessageChars }}" placeholder="Message Finvora AI… or type / for commands" aria-label="Message Finvora AI"></textarea>
         <div class="astra-composer-actions">
           <span class="astra-local-note"><i class="bi bi-cpu" aria-hidden="true"></i> Local AI</span>
           <button type="button" id="astraVoiceBtn" class="astra-icon-btn astra-voice-btn" aria-label="Record voice message" title="Record voice message (local only)">
@@ -280,7 +280,7 @@
         <span><kbd>Enter</kbd> to send</span>
         <span><kbd>Shift</kbd> + <kbd>Enter</kbd> for new line</span>
         <span><kbd>/</kbd> commands</span>
-        <span class="astra-composer-hint-note"><i class="bi bi-lightbulb"></i> ASTRA never moves money or saves entries without your confirmation.</span>
+        <span class="astra-composer-hint-note"><i class="bi bi-lightbulb"></i> Finvora AI never moves money or saves entries without your confirmation.</span>
       </div>
     </div>
   </section>
@@ -332,7 +332,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <section class="mb-4" aria-label="ASTRA preferences">
+        <section class="mb-4" aria-label="Finvora AI preferences">
           <h6 class="fw-semibold">Response preferences</h6>
           <div class="form-check form-switch mb-2">
             <input class="form-check-input" type="checkbox" id="astraMemoryEnabledToggle">

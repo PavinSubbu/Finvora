@@ -1,4 +1,4 @@
-"""Environment-backed Flask configuration for AstraFinance-AI."""
+"""Environment-backed Flask configuration for Finvora."""
 
 import os
 from datetime import timedelta

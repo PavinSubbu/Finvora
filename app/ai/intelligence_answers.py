@@ -356,8 +356,8 @@ def _health_answer(details, user_id, language, today):
         _pick(
             language,
             data["disclaimer"],
-            "இது Cloud Expense Tracker-இன் உள் ஆரோக்கியக் குறியீடு மட்டுமே; அதிகாரப்பூர்வ கிரெடிட் ஸ்கோர், CIBIL ஸ்கோர் அல்லது தொழில்முறை நிதி மதிப்பீடு அல்ல.",
-            "Idhu Cloud Expense Tracker internal indicator only; official credit score, CIBIL score illa.",
+            "இது Finvora-இன் உள் ஆரோக்கியக் குறியீடு மட்டுமே; அதிகாரப்பூர்வ கிரெடிட் ஸ்கோர், CIBIL ஸ்கோர் அல்லது தொழில்முறை நிதி மதிப்பீடு அல்ல.",
+            "Idhu Finvora internal indicator only; official credit score, CIBIL score illa.",
         )
     )
     card = {
@@ -633,9 +633,9 @@ def _alerts_answer(details, user_id, language, today):
         lines.append(
             _pick(
                 language,
-                "No active alerts right now. Open ASTRA Insights and refresh alerts to check budgets, EMIs, savings goals, cash flow and unusual transactions.",
-                "இப்போது செயலில் உள்ள எச்சரிக்கைகள் இல்லை. பட்ஜெட், EMI, சேமிப்பு, பணப்புழக்கம் மற்றும் அசாதாரண பரிவர்த்தனைகளுக்கு ASTRA Insights-இல் எச்சரிக்கைகளை புதுப்பிக்கவும்.",
-                "Ippo active alerts onnum illa. ASTRA Insights la alerts refresh pannunga.",
+                "No active alerts right now. Open Finvora Insights and refresh alerts to check budgets, EMIs, savings goals, cash flow and unusual transactions.",
+                "இப்போது செயலில் உள்ள எச்சரிக்கைகள் இல்லை. பட்ஜெட், EMI, சேமிப்பு, பணப்புழக்கம் மற்றும் அசாதாரண பரிவர்த்தனைகளுக்கு Finvora Insights-இல் எச்சரிக்கைகளை புதுப்பிக்கவும்.",
+                "Ippo active alerts onnum illa. Finvora Insights la alerts refresh pannunga.",
             )
         )
     else:

@@ -7,8 +7,9 @@
   <meta name="currency-symbol" content="{{ current_user.display_currency_symbol if current_user.is_authenticated else '₹' }}">
   <meta name="theme-color" content="#2563eb">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/icon.svg') }}">
-  <title>{% block title %}Cloud Expense Tracker{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/favicon.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon.svg') }}">
+  <title>{% block title %}Finvora{% endblock %}</title>
 
   <script>
     (function () {
@@ -61,10 +62,10 @@
       <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
     </a>
     <a href="{{ url_for('astra.astra_page') }}" class="sidebar-link astra-nav-link {% if active_page == 'astra' %}active{% endif %}" {% if active_page == 'astra' %}aria-current="page"{% endif %}>
-      <i class="bi bi-stars"></i><span>ASTRA AI</span><span class="astra-nav-badge">AI</span>
+      <i class="bi bi-stars"></i><span>Finvora AI</span><span class="astra-nav-badge">AI</span>
     </a>
     <a href="{{ url_for('astra_insights.insights_page') }}" class="sidebar-link {% if active_page == 'astra_insights' %}active{% endif %}" {% if active_page == 'astra_insights' %}aria-current="page"{% endif %}>
-      <i class="bi bi-lightning-charge"></i><span>ASTRA Insights</span>
+      <i class="bi bi-lightning-charge"></i><span>Finvora Insights</span>
     </a>
     <a href="{{ url_for('phase9.income_page') }}" class="sidebar-link {% if active_page == 'income' %}active{% endif %}" {% if active_page == 'income' %}aria-current="page"{% endif %}>
       <i class="bi bi-cash-stack"></i><span>Income</span>
@@ -130,8 +131,8 @@
     <aside class="sidebar d-none d-lg-flex flex-column" aria-label="Sidebar Navigation">
       <div class="sidebar-brand">
         <a href="{{ url_for('home') }}" class="brand-link">
-          <span class="brand-icon"><i class="bi bi-cloud-check-fill"></i></span>
-          <span class="brand-text"><strong>Cloud Expense</strong><small>Tracker</small></span>
+          <span class="brand-icon"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo" width="32" height="32" style="border-radius:8px;display:block;"></span>
+          <span class="brand-text"><strong>Finvora</strong><small>Your Money. Your Intelligence.</small></span>
         </a>
       </div>
       {{ render_sidebar_nav(active_page) }}
@@ -149,8 +150,8 @@
     <div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
       <div class="offcanvas-header border-bottom">
         <a href="{{ url_for('home') }}" class="brand-link" id="mobileSidebarLabel">
-          <span class="brand-icon"><i class="bi bi-cloud-check-fill"></i></span>
-          <span class="brand-text"><strong>Cloud Expense</strong><small>Tracker</small></span>
+          <span class="brand-icon"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo" width="32" height="32" style="border-radius:8px;display:block;"></span>
+          <span class="brand-text"><strong>Finvora</strong><small>Your Money. Your Intelligence.</small></span>
         </a>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
       </div>
@@ -170,8 +171,8 @@
       </div>
       <div class="offcanvas-body p-3">
         <div class="mobile-more-grid">
-          <a href="{{ url_for('astra.astra_page') }}" class="mobile-more-link {% if active_page == 'astra' %}active{% endif %}"><i class="bi bi-stars"></i><span>ASTRA AI</span></a>
-          <a href="{{ url_for('astra_insights.insights_page') }}" class="mobile-more-link {% if active_page == 'astra_insights' %}active{% endif %}"><i class="bi bi-lightning-charge"></i><span>ASTRA Insights</span></a>
+          <a href="{{ url_for('astra.astra_page') }}" class="mobile-more-link {% if active_page == 'astra' %}active{% endif %}"><i class="bi bi-stars"></i><span>Finvora AI</span></a>
+          <a href="{{ url_for('astra_insights.insights_page') }}" class="mobile-more-link {% if active_page == 'astra_insights' %}active{% endif %}"><i class="bi bi-lightning-charge"></i><span>Finvora Insights</span></a>
           <a href="{{ url_for('expenses_page') }}" class="mobile-more-link"><i class="bi bi-receipt"></i><span>Expenses</span></a>
           <a href="{{ url_for('receipts.receipts_page') }}" class="mobile-more-link {% if active_page == 'receipts' %}active{% endif %}"><i class="bi bi-upc-scan"></i><span>Receipt Scanner</span></a>
           <a href="{{ url_for('statements.statements_page') }}" class="mobile-more-link {% if active_page == 'statements' %}active{% endif %}"><i class="bi bi-file-earmark-spreadsheet"></i><span>Bank Import</span></a>
@@ -202,7 +203,7 @@
             <i class="bi bi-list fs-5"></i>
           </button>
           <div class="topbar-title-group">
-            <h1 class="topbar-app-name mb-0">Cloud Expense Tracker</h1>
+            <h1 class="topbar-app-name mb-0">Finvora</h1>
           </div>
         </div>
         <div class="topbar-right">
@@ -304,7 +305,7 @@
 
   <nav class="mobile-bottom-nav d-lg-none" aria-label="Mobile navigation">
     <a href="{{ url_for('home') }}" class="{% if active_page == 'dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i><span>Home</span></a>
-    <a href="{{ url_for('astra.astra_page') }}" class="{% if active_page == 'astra' %}active{% endif %}" {% if active_page == 'astra' %}aria-current="page"{% endif %}><i class="bi bi-stars"></i><span>ASTRA</span></a>
+    <a href="{{ url_for('astra.astra_page') }}" class="{% if active_page == 'astra' %}active{% endif %}" {% if active_page == 'astra' %}aria-current="page"{% endif %}><i class="bi bi-stars"></i><span>Finvora AI</span></a>
     <a href="{{ url_for('phase9.income_page') }}" class="{% if active_page == 'income' %}active{% endif %}"><i class="bi bi-cash-stack"></i><span>Income</span></a>
     <a href="{{ url_for('add_expense') }}" class="mobile-add-btn" aria-label="Add expense"><i class="bi bi-plus-lg"></i></a>
     <a href="{{ url_for('budget_page') }}" class="{% if active_page == 'budget' %}active{% endif %}"><i class="bi bi-piggy-bank"></i><span>Budget</span></a>

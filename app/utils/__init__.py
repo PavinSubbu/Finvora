@@ -1,1 +1,1 @@
-"""Shared utility modules for AstraFinance-AI."""
+"""Shared utility modules for Finvora."""

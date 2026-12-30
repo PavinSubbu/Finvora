@@ -97,13 +97,13 @@ QUICK_COMMANDS: tuple[QuickCommand, ...] = (
     QuickCommand(
         command="/insights",
         label="Open insights",
-        description="Open the ASTRA Insights dashboard.",
+        description="Open the Finvora Insights dashboard.",
         usage="/insights",
         category="navigation",
         link="/astra/insights",
-        reply_en="Open the ASTRA Insights dashboard to view trends, alerts and summaries.",
-        reply_ta="போக்குகள், எச்சரிக்கைகள் மற்றும் சுருக்கங்களைப் பார்க்க ASTRA Insights டாஷ்போர்டைத் திறக்கவும்.",
-        reply_tanglish="Trends, alerts and summaries paakka ASTRA Insights dashboard open pannunga.",
+        reply_en="Open the Finvora Insights dashboard to view trends, alerts and summaries.",
+        reply_ta="போக்குகள், எச்சரிக்கைகள் மற்றும் சுருக்கங்களைப் பார்க்க Finvora Insights டாஷ்போர்டைத் திறக்கவும்.",
+        reply_tanglish="Trends, alerts and summaries paakka Finvora Insights dashboard open pannunga.",
     ),
     QuickCommand(
         command="/report",

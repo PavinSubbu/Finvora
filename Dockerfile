@@ -1,4 +1,4 @@
-# Production Dockerfile for Cloud Expense Tracker (with English + Tamil Tesseract OCR)
+# Production Dockerfile for Finvora (with English + Tamil Tesseract OCR)
 # Local dev uses Python 3.14 (.python-version); all pinned dependencies support
 # Python >=3.12 and parse cleanly under Python 3.12 grammar.
 FROM python:3.12-slim

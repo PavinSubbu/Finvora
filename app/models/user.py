@@ -7,7 +7,7 @@ from app.extensions import db
 from app.models.constants import CURRENCIES, THEMES, utcnow
 
 class User(UserMixin, db.Model):
-    """Registered Cloud Expense Tracker account."""
+    """Registered Finvora account."""
 
     __tablename__ = "users"
 

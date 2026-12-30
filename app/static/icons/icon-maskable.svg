@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Finvora">
+  <defs>
+    <linearGradient id="finvoraMaskGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="url(#finvoraMaskGrad)"/>
+  <path d="M44 36h44l-5 13H58v13h23l-4 12H58v20H44V36z" fill="#ffffff"/>
+  <circle cx="84" cy="84" r="7" fill="#a7f3d0" opacity="0.95"/>
+</svg>
