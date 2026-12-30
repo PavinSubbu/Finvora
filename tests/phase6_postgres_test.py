@@ -581,7 +581,19 @@ try:
         revision = conn.execute(
             text(f'SELECT version_num FROM "{LEGACY_SCHEMA}".alembic_version')
         ).scalar()
-    check(nullable == "NO" and revision == "0002_enforce_expense_owner", "legacy PostgreSQL schema ends at head with NOT NULL owner")
+    expected_head = None
+    from alembic.config import Config as _AlembicConfig  # noqa: E402
+    from alembic.script import ScriptDirectory as _ScriptDirectory  # noqa: E402
+    _alembic_cfg = _AlembicConfig()
+    _alembic_cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    _heads = _ScriptDirectory.from_config(_alembic_cfg).get_heads()
+    check(len(_heads) == 1, "repository has a single Alembic head")
+    expected_head = _heads[0]
+
+    check(
+        nullable == "NO" and revision == expected_head,
+        f"legacy PostgreSQL schema ends at head ({expected_head}) with NOT NULL owner",
+    )
 
     result = run_flask(legacy_url, "db", "downgrade", "base")
     check(result.returncode == 0, "legacy PostgreSQL schema downgrades to base")
