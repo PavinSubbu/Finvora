@@ -51,7 +51,7 @@ services:
       - key: RECEIPT_STORAGE_DIR
         value: "/tmp/finvora-receipts"
       - key: MAIL_BACKEND
-        value: resend
+        value: none
       - key: MAIL_FROM
         sync: false
       - key: RESEND_API_KEY

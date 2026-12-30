@@ -18,9 +18,15 @@
         <div class="profile-avatar-lg mx-auto mb-3">{{ current_user.initials }}</div>
         <h3 class="fw-bold mb-1">{{ current_user.full_name }}</h3>
         <p class="text-muted mb-3">{{ current_user.email }}</p>
-        <span class="badge {{ 'bg-success-subtle text-success' if current_user.email_verified else 'bg-warning-subtle text-warning' }}">
-          {{ "Email verified" if current_user.email_verified else "Active account" }}
-        </span>
+        {% if is_guest_demo %}
+          <span class="badge bg-info-subtle text-info-emphasis">Guest demo session</span>
+        {% elif current_user.email_verified %}
+          <span class="badge bg-success-subtle text-success">Email verified</span>
+        {% elif not mail_configured %}
+          <span class="badge bg-secondary-subtle text-secondary-emphasis">Not verified (email unavailable)</span>
+        {% else %}
+          <span class="badge bg-warning-subtle text-warning-emphasis">Email not verified</span>
+        {% endif %}
         <hr>
         <div class="text-start small">
           <div class="d-flex justify-content-between py-1"><span class="text-muted">Member since</span><span>{{ member_since.strftime("%d %b %Y") if member_since else "—" }}</span></div>

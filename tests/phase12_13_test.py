@@ -275,7 +275,7 @@ try:
     conn.execute("INSERT INTO users (id, full_name, email, password_hash, created_at, updated_at, is_active, email_verified, currency, theme, session_version) VALUES (1,'M','m@e.com','h','2026-12-01','2026-12-01',1,0,'INR','light',1)")
     conn.commit()
     conn.close()
-    check(fcli("db", "upgrade", "head").returncode == 0, "upgrade 0008 -> 0009 head succeeds")
+    check(fcli("db", "upgrade", "0009_phase12_final").returncode == 0, "upgrade 0008 -> 0009 succeeds")
     conn = sqlite3.connect(mig_db)
     rev = conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
     tabs = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -283,7 +283,7 @@ try:
     check(rev == "0009_phase12_final", "migration head is 0009_phase12_final", rev)
     check({"statement_imports", "statement_transactions", "recurring_decisions"} <= tabs, "Phase 12 tables created")
     check(fcli("db", "downgrade", "0008_phase11_receipts").returncode == 0, "downgrade 0009 -> 0008 succeeds")
-    check(fcli("db", "upgrade", "head").returncode == 0, "re-upgrade to 0009 succeeds")
+    check(fcli("db", "upgrade", "0009_phase12_final").returncode == 0, "re-upgrade to 0009 succeeds")
 
     if EXPENSES_SHA_BEFORE is not None:
         check(hashlib.sha256(EXPENSES_DB.read_bytes()).hexdigest() == EXPENSES_SHA_BEFORE, "repository expenses.db untouched")

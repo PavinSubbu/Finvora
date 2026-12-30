@@ -258,6 +258,21 @@ def get_client_ip():
     return (request.remote_addr or "unknown")[:45]
 
 
+def is_mail_configured(app) -> bool:
+    """Return True only when an outgoing email backend is actively configured."""
+    backend = (app.config.get("MAIL_BACKEND") or "none").strip().lower()
+    if backend == "test":
+        return True
+    mail_from = (app.config.get("MAIL_FROM") or "").strip()
+    if not mail_from:
+        return False
+    if backend == "resend":
+        return bool((app.config.get("RESEND_API_KEY") or "").strip())
+    if backend == "smtp":
+        return bool((app.config.get("SMTP_HOST") or "").strip())
+    return False
+
+
 def send_password_reset_email(app, user, reset_url):
     """Send a reset email through Resend (HTTPS) or SMTP.
 

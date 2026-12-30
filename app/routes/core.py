@@ -309,6 +309,15 @@ def register_core_routes(app):
         "register",
         "forgot_password",
         "reset_password",
+        "demo.start_demo",
+        "demo.convert_demo",
+    }
+
+    GUEST_BLOCKED_ENDPOINTS = {
+        "change_password",
+        "logout_all",
+        "forgot_password",
+        "reset_password",
     }
 
 
@@ -326,9 +335,35 @@ def register_core_routes(app):
 
     @app.before_request
     def validate_active_session():
-        """Invalidate cookies from older sessions after password/security changes."""
+        """Invalidate cookies from older sessions, expire guests, and isolate demo mode."""
+        from app.services.demo import cleanup_expired_guests, delete_guest_user
+
+        if request.endpoint not in {"healthz", "readyz", "static", "service_worker"}:
+            cleanup_expired_guests()
+
         if not current_user.is_authenticated:
             return None
+
+        # Enforce 30-minute expiration on EVERY guest request.
+        if current_user.is_guest and current_user.is_demo_expired:
+            expired_guest = current_user._get_current_object()
+            logout_user()
+            session.clear()
+            delete_guest_user(expired_guest)
+            if "/api/" in request.path or request.accept_mimetypes.best == "application/json":
+                return (
+                    jsonify(
+                        {
+                            "ok": False,
+                            "error": "Your 30-minute demo session has expired. Start a new demo or create a free account.",
+                            "code": "demo_expired",
+                        }
+                    ),
+                    401,
+                )
+            flash("Your 30-minute demo session expired and temporary data was deleted.", "warning")
+            return redirect(url_for("login"))
+
         expected_version = session.get("auth_version")
         if expected_version != current_user.session_version:
             logout_user()
@@ -337,6 +372,11 @@ def register_core_routes(app):
                 return None
             flash("Your session expired. Please sign in again.", "warning")
             return redirect(url_for("login", next=request.full_path.rstrip("?")))
+
+        if current_user.is_guest and request.endpoint in GUEST_BLOCKED_ENDPOINTS:
+            flash("Create a free account to manage passwords and account security.", "info")
+            return redirect(url_for("demo.convert_demo"))
+
         if request.endpoint in PUBLIC_ENDPOINTS:
             return None
         return None
@@ -363,6 +403,17 @@ def register_core_routes(app):
                 except Exception:
                     pass
         from config.branding import AI_NAME, APP_NAME, APP_TAGLINE
+        from app.utils.security import is_mail_configured
+
+        is_guest_demo = bool(current_user.is_authenticated and current_user.is_guest)
+        demo_remaining_seconds = (
+            current_user.demo_remaining_seconds if is_guest_demo else 0
+        )
+        demo_expires_iso = (
+            current_user.demo_expires_at.isoformat() + "Z"
+            if is_guest_demo and current_user.demo_expires_at
+            else None
+        )
 
         return {
             "brand_name": APP_NAME,
@@ -374,6 +425,10 @@ def register_core_routes(app):
             "currency_symbols": CURRENCIES,
             "categories": CATEGORIES,
             "notification_summary": notification_summary,
+            "mail_configured": is_mail_configured(app),
+            "is_guest_demo": is_guest_demo,
+            "demo_remaining_seconds": demo_remaining_seconds,
+            "demo_expires_iso": demo_expires_iso,
         }
 
 
@@ -606,6 +661,8 @@ def register_core_routes(app):
     @app.route("/register", methods=["GET", "POST"])
     def register():
         if current_user.is_authenticated:
+            if current_user.is_guest:
+                return redirect(url_for("demo.convert_demo"))
             return redirect(url_for("home"))
         if not app.config.get("ALLOW_PUBLIC_REGISTRATION", True):
             flash("Public registration is currently disabled.", "warning")
@@ -642,6 +699,9 @@ def register_core_routes(app):
                     is_active=True,
                     currency="INR",
                     theme="light",
+                    is_guest=False,
+                    demo_expires_at=None,
+                    onboarding_completed=False,
                 )
                 user.set_password(password)
                 try:
@@ -714,6 +774,7 @@ def register_core_routes(app):
             valid = bool(
                 user is not None
                 and user.is_active
+                and not user.is_guest
                 and user.check_password(password)
             )
             if not valid:
@@ -762,16 +823,41 @@ def register_core_routes(app):
     @app.route("/logout", methods=["POST"])
     @login_required
     def logout():
+        guest_to_delete = (
+            current_user._get_current_object() if current_user.is_guest else None
+        )
         logout_user()
         session.clear()
-        flash("You have been signed out.", "info")
+        if guest_to_delete is not None:
+            from app.services.demo import delete_guest_user
+
+            delete_guest_user(guest_to_delete)
+            flash("Demo session ended and all temporary data was deleted.", "info")
+        else:
+            flash("You have been signed out.", "info")
         return redirect(url_for("login"))
 
 
     @app.route("/forgot-password", methods=["GET", "POST"])
     def forgot_password():
         if current_user.is_authenticated:
+            if current_user.is_guest:
+                return redirect(url_for("demo.convert_demo"))
             return redirect(url_for("home"))
+        from app.utils.security import is_mail_configured
+
+        mail_available = is_mail_configured(app)
+        if not mail_available:
+            return (
+                render_template(
+                    "auth/forgot_password.html",
+                    errors={},
+                    form_data={"email": ""},
+                    mail_available=False,
+                    active_page="forgot_password",
+                ),
+                503 if request.method == "POST" else 200,
+            )
         errors = {}
         email_value = ""
         if request.method == "POST":
@@ -1565,6 +1651,9 @@ def register_core_routes(app):
     def profile_page():
         errors = {}
         if request.method == "POST":
+            if current_user.is_guest:
+                flash("Profile edits are disabled in Guest Demo Mode. Create a free account to save your profile.", "info")
+                return redirect(url_for("demo.convert_demo"))
             full_name, name_error = validate_full_name(request.form.get("full_name", ""))
             currency = request.form.get("currency", "INR").strip().upper()
             theme = request.form.get("theme", "light").strip().lower()

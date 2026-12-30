@@ -1,6 +1,7 @@
 """User, authentication token, and rate-limit ORM models."""
 
 from flask_login import UserMixin
+import sqlalchemy as sa
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
@@ -29,6 +30,15 @@ class User(UserMixin, db.Model):
     # Incremented on password reset/change and "logout all devices" so older
     # session cookies stop working immediately.
     session_version = db.Column(db.Integer, nullable=False, default=1)
+    # Isolated per-visitor guest demo session metadata (never shared).
+    is_guest = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=sa.false()
+    )
+    demo_expires_at = db.Column(db.DateTime, nullable=True, index=True)
+    # Existing migrated accounts default True; new registrations default False.
+    onboarding_completed = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=sa.true()
+    )
 
     expenses = db.relationship(
         "Expense",
@@ -176,6 +186,20 @@ class User(UserMixin, db.Model):
         if not self.password_hash:
             return False
         return check_password_hash(self.password_hash, password)
+
+    @property
+    def is_demo_expired(self):
+        if not self.is_guest:
+            return False
+        if self.demo_expires_at is None:
+            return True
+        return self.demo_expires_at <= utcnow()
+
+    @property
+    def demo_remaining_seconds(self):
+        if not self.is_guest or self.demo_expires_at is None:
+            return 0
+        return max(0, int((self.demo_expires_at - utcnow()).total_seconds()))
 
     @property
     def display_currency_symbol(self):

@@ -136,12 +136,22 @@ See [`.env.example`](.env.example) for the complete list. Key variables:
 | `SECRET_KEY` | Strong random key (`>=32` chars in production) |
 | `DATABASE_URL` | Leave empty for local SQLite; Neon **pooled** PostgreSQL URI with `?sslmode=require` in production |
 | `APP_BASE_URL` | Public URL used for password reset links |
-| `MAIL_BACKEND` | `resend`, `smtp`, or `none` |
+| `MAIL_BACKEND` | `none` (default on initial Render deploy), `resend`, or `smtp`. With `none`, registration/login work normally and password recovery is gracefully disabled. |
 | `MAIL_FROM` / `RESEND_API_KEY` | Required for live Resend password-reset emails |
 | `RECEIPT_OCR_ENABLED` | Enable/disable local Tesseract OCR (`true` default) |
 | `RECEIPT_PERSIST_FILES` | `true` locally/with disk; `false` on ephemeral free hosts (Render) |
 | `AI_PROVIDER` | `ollama` (local) or `rules` (deterministic offline) |
 | `AI_CLOUD_ENABLED` | `false` by default; no financial data leaves the host |
+
+---
+
+## Guest Demo Mode & Onboarding
+
+- **Login & Registration:** `/login` and `/register` offer three clear actions: **Sign In**, **Create Free Account**, and **Try Live Demo**.
+- **Passwordless Live Demo (`/demo`):** Creates a dedicated, isolated 30-minute guest account (`is_guest=True`, non-shared) preloaded with 3 months of realistic Indian sample data (₹50,000 monthly income; ₹12,000 rent, ₹6,000 food, ₹3,500 transport, ₹4,000 shopping, ₹2,500 utilities, ₹5,000 EMI), budgets, savings goals, an active loan, reminders, and 2 sample OCR receipts.
+- **Safety Limits:** Real file uploads (receipts & bank statements), external/Ollama AI calls, password changes, and account security endpoints are blocked for guest sessions. Finvora AI runs in deterministic offline rules mode with rate limits. Expired guest accounts are cleaned up automatically on requests without paid background workers.
+- **Demo-to-Account Conversion (`/demo/convert`):** Guests can upgrade to a permanent registered account with an optional unchecked checkbox (`"Keep the transactions I added during this demo."`) that atomically transfers only visitor-created expenses/income (`is_demo_sample=False`), never sample data, and deletes/invalidates the guest session immediately.
+- **New Registered Users:** Start with empty financial records and see a dismissible onboarding checklist on `/dashboard`.
 
 ---
 
@@ -152,6 +162,8 @@ flask --app wsgi:app db current
 flask --app wsgi:app db upgrade head
 flask --app wsgi:app db downgrade -1
 ```
+
+Current Alembic head: `0010_guest_demo_mode` (reversible; compatible with SQLite and Neon PostgreSQL).
 
 Production startup (`APP_ENV=production`) never runs `create_all()` automatically and rejects SQLite URLs or weak `SECRET_KEY` values.
 
@@ -173,6 +185,7 @@ python3 tests/phase10d_test.py
 python3 tests/phase10e_test.py
 python3 tests/phase11_test.py
 python3 tests/phase12_13_test.py
+python3 tests/guest_demo_test.py
 ```
 
 ---

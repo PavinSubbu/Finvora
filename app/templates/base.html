@@ -126,6 +126,32 @@
     </div>
   </noscript>
 
+  {% if is_guest_demo %}
+  <script>
+    (function () {
+      var banner = document.querySelector("[data-demo-remaining]");
+      var label = document.getElementById("demoCountdown");
+      if (!banner || !label) return;
+      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
+      function render() {
+        if (secs <= 0) {
+          label.textContent = "00:00";
+          return;
+        }
+        var m = Math.floor(secs / 60);
+        var s = secs % 60;
+        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      render();
+      setInterval(function () {
+        if (secs > 0) {
+          secs -= 1;
+          render();
+        }
+      }, 1000);
+    })();
+  </script>
+  {% endif %}
   {% if current_user.is_authenticated %}
   <div class="app-shell">
     <aside class="sidebar d-none d-lg-flex flex-column" aria-label="Sidebar Navigation">
@@ -137,11 +163,11 @@
       </div>
       {{ render_sidebar_nav(active_page) }}
       <div class="sidebar-footer">
-        <div class="env-badge"><span class="status-dot"></span><span>{{ db_backend_label }}</span></div>
+        <div class="env-badge"><span class="status-dot"></span><span>{% if is_guest_demo %}Guest Demo (Temporary){% else %}{{ db_backend_label }}{% endif %}</span></div>
         <form method="post" action="{{ url_for('logout') }}" class="mt-2">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="sidebar-link w-100 border-0 bg-transparent">
-            <i class="bi bi-box-arrow-left"></i><span>Sign out</span>
+            <i class="bi bi-box-arrow-left"></i><span>{% if is_guest_demo %}Exit Demo{% else %}Sign out{% endif %}</span>
           </button>
         </form>
       </div>
@@ -289,6 +315,26 @@
   {% endif %}
 
   <main class="{% if current_user.is_authenticated %}main-content{% else %}public-shell{% endif %}" id="mainContent" tabindex="-1">
+    {% if is_guest_demo %}
+      <div class="demo-banner mb-4" role="region" aria-label="Guest demo mode banner" data-demo-remaining="{{ demo_remaining_seconds }}">
+        <div class="demo-banner-info">
+          <span class="badge demo-pill"><i class="bi bi-play-circle-fill me-1"></i>LIVE DEMO</span>
+          <span class="demo-banner-text">
+            Temporary isolated session with sample Indian finances. Uploads &amp; external AI are disabled.
+          </span>
+          <span class="demo-timer" id="demoTimerLabel" aria-live="off">
+            <i class="bi bi-clock me-1"></i><span id="demoCountdown">--:--</span> left
+          </span>
+        </div>
+        <div class="demo-banner-actions">
+          <form method="post" action="{{ url_for('demo.reset_demo') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Demo</button>
+          </form>
+          <a href="{{ url_for('demo.convert_demo') }}" class="btn btn-sm btn-light fw-semibold"><i class="bi bi-person-plus me-1"></i>Create Account</a>
+        </div>
+      </div>
+    {% endif %}
     {% if current_user.is_authenticated and db_init_error %}
       <div class="alert alert-warning saas-alert d-flex align-items-start gap-2" role="alert">
         <i class="bi bi-database-exclamation mt-1"></i>
@@ -299,6 +345,32 @@
     {% block content %}{% endblock %}
   </main>
 
+  {% if is_guest_demo %}
+  <script>
+    (function () {
+      var banner = document.querySelector("[data-demo-remaining]");
+      var label = document.getElementById("demoCountdown");
+      if (!banner || !label) return;
+      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
+      function render() {
+        if (secs <= 0) {
+          label.textContent = "00:00";
+          return;
+        }
+        var m = Math.floor(secs / 60);
+        var s = secs % 60;
+        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      render();
+      setInterval(function () {
+        if (secs > 0) {
+          secs -= 1;
+          render();
+        }
+      }, 1000);
+    })();
+  </script>
+  {% endif %}
   {% if current_user.is_authenticated %}
     </div>
   </div>
@@ -365,6 +437,32 @@
       navigator.serviceWorker.register("/sw.js").catch(function () {});
     }
   </script>
+  {% if is_guest_demo %}
+  <script>
+    (function () {
+      var banner = document.querySelector("[data-demo-remaining]");
+      var label = document.getElementById("demoCountdown");
+      if (!banner || !label) return;
+      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
+      function render() {
+        if (secs <= 0) {
+          label.textContent = "00:00";
+          return;
+        }
+        var m = Math.floor(secs / 60);
+        var s = secs % 60;
+        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      render();
+      setInterval(function () {
+        if (secs > 0) {
+          secs -= 1;
+          render();
+        }
+      }, 1000);
+    })();
+  </script>
+  {% endif %}
   {% if current_user.is_authenticated %}
   <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
   <script src="{{ url_for('static', filename='js/phase9.js') }}"></script>

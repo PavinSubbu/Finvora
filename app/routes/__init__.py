@@ -11,12 +11,14 @@ def register_routes(app: Flask) -> None:
     from app.routes.astra_insights import bp as astra_insights_bp
     from app.routes.astra_insights import insights_page
     from app.routes.core import register_core_routes
+    from app.routes.demo import bp as demo_bp
     from app.routes.phase9 import bp as phase9_bp
     from app.routes.receipts import bp as receipts_bp
     from app.routes.recurring import bp as recurring_bp
     from app.routes.statements import bp as statements_bp
 
     register_core_routes(app)
+    app.register_blueprint(demo_bp)
     app.register_blueprint(phase9_bp)
     app.register_blueprint(astra_bp)
     register_cache_invalidation()

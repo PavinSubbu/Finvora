@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Save Demo &amp; Create Account | Finvora{% endblock %}
+
+{% block content %}
+<div class="auth-layout auth-layout-center">
+  <section class="auth-card-wrap">
+    <div class="auth-card">
+      <div class="auth-mobile-brand mb-3">
+        <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
+        <span class="fw-bold fs-5">Finvora</span>
+      </div>
+      <h2 class="auth-title">Create your free account</h2>
+      <p class="auth-subtitle">Switch from your temporary demo to a permanent, private account saved across all your devices.</p>
+
+      <form method="post" action="{{ url_for('demo.convert_demo') }}" novalidate id="convertDemoForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="full_name" class="form-label fw-semibold">Full Name</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-person"></i>
+            <input type="text" class="form-control {% if errors.get('full_name') %}is-invalid{% endif %}" id="full_name" name="full_name" value="{{ form_data.get('full_name', '') }}" placeholder="Your full name" autocomplete="name" maxlength="120" required autofocus>
+          </div>
+          {% if errors.get('full_name') %}<div class="invalid-feedback d-block">{{ errors['full_name'] }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold">Email Address</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-envelope"></i>
+            <input type="email" class="form-control {% if errors.get('email') %}is-invalid{% endif %}" id="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="you@example.com" autocomplete="email" maxlength="255" required>
+          </div>
+          {% if errors.get('email') %}<div class="invalid-feedback d-block">{{ errors['email'] }}</div>{% endif %}
+          {% if not mail_configured %}
+            <div class="form-text small">No confirmation email is sent. Your account works immediately after creation.</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label fw-semibold">Password</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-lock"></i>
+            <input type="password" class="form-control password-input {% if errors.get('password') %}is-invalid{% endif %}" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" maxlength="128" minlength="8" data-strength-source required>
+            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+          {% if errors.get('password') %}<div class="invalid-feedback d-block">{{ errors['password'] }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-shield-lock"></i>
+            <input type="password" class="form-control password-input {% if errors.get('password') %}is-invalid{% endif %}" id="confirm_password" name="confirm_password" placeholder="Re-enter your password" autocomplete="new-password" maxlength="128" data-confirm-source="password" required>
+            <button type="button" class="password-toggle" data-toggle-password="confirm_password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="invalid-feedback d-block d-none" id="confirmPasswordFeedback">Passwords do not match.</div>
+        </div>
+
+        <div class="demo-convert-optin mb-4 p-3 rounded border">
+          <div class="form-check mb-0">
+            <input class="form-check-input" type="checkbox" id="keep_demo_data" name="keep_demo_data" value="1" {% if form_data.get('keep_demo_data') %}checked{% endif %}>
+            <label class="form-check-label fw-semibold" for="keep_demo_data">
+              Keep the transactions I added during this demo.
+            </label>
+          </div>
+          <div class="small text-muted mt-1 ps-4">
+            {% if visitor_total %}
+              Transfers only the <strong>{{ visitor_expenses }} expense(s)</strong> and <strong>{{ visitor_incomes }} income(s)</strong> you added. Preloaded sample data is never copied.
+            {% else %}
+              You have not added custom transactions yet. Leave unchecked to start with a clean empty account (sample data is never copied).
+            {% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit w-100" data-loading-text="Creating account...">
+          <i class="bi bi-person-plus me-1"></i>Create Permanent Account
+        </button>
+      </form>
+
+      <p class="auth-switch mb-0">
+        <a href="{{ url_for('home') }}" class="fw-semibold text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to Live Demo</a>
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

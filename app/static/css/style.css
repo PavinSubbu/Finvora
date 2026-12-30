@@ -1918,3 +1918,135 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Guest Demo Mode & Onboarding */
+.auth-choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.auth-divider {
+  position: relative;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+}
+
+.auth-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.auth-divider span {
+  position: relative;
+  padding: 0 0.75rem;
+  background: var(--card-bg, #ffffff);
+}
+
+.btn-demo-cta {
+  background: linear-gradient(135deg, #0f766e, #0d9488);
+  border: 0;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-demo-cta:hover,
+.btn-demo-cta:focus {
+  background: linear-gradient(135deg, #115e59, #0f766e);
+  color: #ffffff;
+}
+
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0f766e, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+}
+
+.demo-banner-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+}
+
+.demo-pill {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.demo-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.demo-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.demo-convert-optin {
+  background: rgba(15, 118, 110, 0.06);
+}
+
+.onboarding-card {
+  border-left: 4px solid #2563eb;
+}
+
+.onboarding-step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  text-decoration: none;
+  color: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.onboarding-step:hover {
+  transform: translateY(-1px);
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+[data-bs-theme="dark"] .auth-divider span {
+  background: var(--bs-body-bg, #0f172a);
+}
+
+@media (max-width: 575.98px) {
+  .demo-banner {
+    padding: 0.75rem;
+  }
+  .demo-banner-actions {
+    width: 100%;
+  }
+  .demo-banner-actions .btn,
+  .demo-banner-actions form {
+    flex: 1 1 auto;
+  }
+  .demo-banner-actions form .btn {
+    width: 100%;
+  }
+}

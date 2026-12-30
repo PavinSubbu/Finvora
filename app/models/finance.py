@@ -2,6 +2,8 @@
 
 from decimal import Decimal
 
+import sqlalchemy as sa
+
 from app.extensions import db
 from app.models.constants import (
     CATEGORIES,
@@ -46,6 +48,9 @@ class Expense(db.Model):
         db.String(40), nullable=False, default="Cash", server_default="Cash"
     )
     description = db.Column(db.Text, nullable=False, default="")
+    is_demo_sample = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=sa.false()
+    )
     created_at = db.Column(
         db.DateTime,
         nullable=False,
@@ -207,6 +212,9 @@ class Income(db.Model):
         index=True,
     )
     income_status = db.Column(db.String(12), nullable=False, default="received")
+    is_demo_sample = db.Column(
+        db.Boolean, nullable=False, default=False, server_default=sa.false()
+    )
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     updated_at = db.Column(
         db.DateTime, nullable=False, default=utcnow, onupdate=utcnow

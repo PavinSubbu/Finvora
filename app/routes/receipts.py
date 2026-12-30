@@ -189,6 +189,12 @@ def api_get_scan(scan_id: int):
 @bp.route("/api/scan", methods=["POST"])
 @login_required
 def api_scan_receipt():
+    if current_user.is_guest:
+        return _json_error(
+            "Real receipt uploads are disabled in Guest Demo Mode. Explore the preloaded sample receipts or create a free account.",
+            403,
+            "guest_upload_disabled",
+        )
     cfg = load_receipt_config()
     limited = _check_scan_rate_limit(cfg)
     if limited is not None:
@@ -218,6 +224,12 @@ def api_scan_receipt():
 @bp.route("/api/scans/<int:scan_id>/rescan", methods=["POST"])
 @login_required
 def api_rescan_receipt(scan_id: int):
+    if current_user.is_guest:
+        return _json_error(
+            "Receipt rescanning is disabled in Guest Demo Mode. Create a free account to scan your own receipts.",
+            403,
+            "guest_upload_disabled",
+        )
     scan = _get_owned_scan(scan_id)
     cfg = load_receipt_config()
     limited = _check_scan_rate_limit(cfg)

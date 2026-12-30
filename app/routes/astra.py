@@ -751,6 +751,23 @@ STATUS_LABELS = {
 def _status_payload(user_id=None):
     try:
         config = load_ai_config()
+        if current_user.is_authenticated and current_user.is_guest:
+            rules = _make_fallback_provider()
+            return {
+                "provider": "rules",
+                "requested_provider": "rules",
+                "health": rules.check_health(),
+                "label": "Demo Mode (Offline Rules)",
+                "offline_fallback_available": True,
+                "offline_fallback_label": "Demo Mode (Offline Rules)",
+                "cloud": {"ok": False, "enabled": False, "label": "Cloud AI Disabled"},
+                "cloud_label": "Cloud AI Disabled",
+                "config": {"provider": "rules", "cloud_enabled": False, "demo_mode": True},
+                "ok": True,
+                "fallback_active": False,
+                "status_label": "Demo Mode (Offline Rules)",
+                "demo_mode": True,
+            }
         provider = _make_provider()
 
         def compute_status(active_provider):
@@ -942,6 +959,9 @@ def _generation_event(generation_id):
 
 def _consume_chat_rate_limit(user_id):
     now = utcnow()
+    is_guest = bool(current_user.is_authenticated and current_user.is_guest)
+    limit_max = 10 if is_guest else CHAT_RATE_LIMIT_MAX
+    window_seconds = 1800 if is_guest else CHAT_RATE_LIMIT_WINDOW_SECONDS
     bucket = RateLimit.query.filter_by(
         scope="astra_chat", key=str(user_id)
     ).first()
@@ -955,13 +975,13 @@ def _consume_chat_rate_limit(user_id):
         )
         db.session.add(bucket)
     window_end = bucket.window_started_at + timedelta(
-        seconds=CHAT_RATE_LIMIT_WINDOW_SECONDS
+        seconds=window_seconds
     )
     if bucket.window_started_at > now or window_end <= now:
         bucket.attempts = 0
         bucket.window_started_at = now
-        window_end = now + timedelta(seconds=CHAT_RATE_LIMIT_WINDOW_SECONDS)
-    if (bucket.attempts or 0) >= CHAT_RATE_LIMIT_MAX:
+        window_end = now + timedelta(seconds=window_seconds)
+    if (bucket.attempts or 0) >= limit_max:
         retry_after = max(1, int((window_end - now).total_seconds() + 0.999))
         bucket.updated_at = now
         db.session.commit()
@@ -1236,7 +1256,8 @@ def _try_ai_extraction(
     language,
 ):
     """Optional Level-2 structured extraction. Returns None when unavailable."""
-
+    if current_user.is_authenticated and current_user.is_guest:
+        return None
     try:
         candidate = _make_provider()
         if isinstance(candidate, RulesProvider):
@@ -2798,24 +2819,31 @@ def chat_stream():
     provider_label = "Rule-based Mode"
     fallback_notice = None
     try:
-        candidate = _make_provider()
-        if isinstance(candidate, RulesProvider):
-            provider = candidate
+        if current_user.is_authenticated and current_user.is_guest:
+            # Guest demo sessions use deterministic offline rules only (no external/Ollama calls).
+            provider = _make_fallback_provider()
             provider_name = "rules"
-            provider_label = "Rule-based Mode"
+            provider_label = "Demo Mode (Offline Rules)"
+            fallback_notice = None
         else:
-            health = _cached_provider_health(candidate, load_ai_config())
-            if health.get("ok"):
+            candidate = _make_provider()
+            if isinstance(candidate, RulesProvider):
                 provider = candidate
-                provider_name = candidate.name
-                provider_label = health.get("label", "Local AI Online")
-            else:
-                provider = _make_fallback_provider()
                 provider_name = "rules"
                 provider_label = "Rule-based Mode"
-                fallback_notice = _FALLBACK_NOTICES.get(
-                    resolved_language, _FALLBACK_NOTICES["en"]
-                )
+            else:
+                health = _cached_provider_health(candidate, load_ai_config())
+                if health.get("ok"):
+                    provider = candidate
+                    provider_name = candidate.name
+                    provider_label = health.get("label", "Local AI Online")
+                else:
+                    provider = _make_fallback_provider()
+                    provider_name = "rules"
+                    provider_label = "Rule-based Mode"
+                    fallback_notice = _FALLBACK_NOTICES.get(
+                        resolved_language, _FALLBACK_NOTICES["en"]
+                    )
     except Exception:
         provider = _make_fallback_provider()
         provider_name = "rules"

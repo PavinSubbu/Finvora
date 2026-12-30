@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Create Account | Finvora{% endblock %}
+{% block title %}Create Free Account | Finvora{% endblock %}
 
 {% block content %}
 <div class="auth-layout">
@@ -7,11 +7,12 @@
     <div class="auth-visual-inner">
       <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
       <h1>Start your financial clarity journey.</h1>
-      <p>Create a private account and keep every expense, budget, and report isolated to you.</p>
+      <p>Create a private account and keep every expense, budget, and report permanently saved and isolated to you.</p>
       <ul class="auth-feature-list">
         <li><i class="bi bi-globe2"></i> Default currency: Indian Rupee (₹)</li>
         <li><i class="bi bi-moon-stars"></i> Light &amp; dark themes</li>
         <li><i class="bi bi-lock"></i> Passwords protected with scrypt hashing</li>
+        <li><i class="bi bi-stars"></i> Clean empty workspace ready for your data</li>
       </ul>
     </div>
   </section>
@@ -22,8 +23,14 @@
         <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
         <span class="fw-bold fs-5">Finvora</span>
       </div>
-      <h2 class="auth-title">Create your account</h2>
-      <p class="auth-subtitle">Join and take control of your personal finances.</p>
+      <h2 class="auth-title">Create Free Account</h2>
+      <p class="auth-subtitle">Start fresh with your private workspace, or try the live demo first.</p>
+
+      <div class="auth-choice-group mb-4" role="group" aria-label="Onboarding options">
+        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm flex-fill"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In</a>
+        <a href="#registerForm" class="btn btn-primary btn-sm flex-fill"><i class="bi bi-person-plus me-1"></i>Create Free Account</a>
+        <a href="{{ url_for('demo.start_demo') }}" class="btn btn-demo-cta btn-sm flex-fill"><i class="bi bi-play-circle-fill me-1"></i>Try Live Demo</a>
+      </div>
 
       <form method="post" action="{{ url_for('register') }}" novalidate id="registerForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -43,6 +50,9 @@
             <input type="email" class="form-control {% if errors.get('email') %}is-invalid{% endif %}" id="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="you@example.com" autocomplete="email" maxlength="255" required>
           </div>
           {% if errors.get('email') %}<div class="invalid-feedback d-block">{{ errors['email'] }}</div>{% endif %}
+          {% if not mail_configured %}
+            <div class="form-text small">No confirmation email is sent. Your account works immediately after signup.</div>
+          {% endif %}
         </div>
 
         <div class="mb-3">
@@ -70,13 +80,13 @@
         </div>
 
         <button type="submit" class="btn btn-primary auth-submit w-100" data-loading-text="Creating account...">
-          <i class="bi bi-person-plus me-1"></i>Create Account
+          <i class="bi bi-person-plus me-1"></i>Create Free Account
         </button>
       </form>
 
       <p class="auth-switch mb-0">
         Already have an account?
-        <a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none">Sign in</a>
+        <a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none">Sign In</a>
       </p>
     </div>
   </section>

@@ -14,6 +14,48 @@
     </div>
   </div>
 
+  {% if not is_guest_demo and not current_user.onboarding_completed %}
+    <section class="saas-card onboarding-card mb-4" aria-label="Getting started checklist">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+        <div>
+          <span class="badge bg-primary-subtle text-primary mb-2">Welcome to Finvora</span>
+          <h3 class="h5 fw-bold mb-1">Set up your private finance workspace</h3>
+          <p class="text-muted small mb-0">Your account starts completely empty and isolated to you. Add your first entries whenever you are ready.</p>
+        </div>
+        <form method="post" action="{{ url_for('demo.dismiss_onboarding') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Dismiss checklist</button>
+        </form>
+      </div>
+      <div class="row g-2">
+        <div class="col-6 col-lg-3">
+          <a href="{{ url_for('phase9.income_add') }}" class="onboarding-step">
+            <i class="bi bi-cash-stack"></i>
+            <span>Add Income</span>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="{{ url_for('add_expense') }}" class="onboarding-step">
+            <i class="bi bi-receipt"></i>
+            <span>Add Expense</span>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="{{ url_for('budget_page') }}" class="onboarding-step">
+            <i class="bi bi-piggy-bank"></i>
+            <span>Set Budget</span>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="{{ url_for('astra.astra_page') }}" class="onboarding-step">
+            <i class="bi bi-stars"></i>
+            <span>Try Finvora AI</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
   {% if overall_budget.alert %}
     <div class="alert alert-{{ 'danger' if overall_budget.overspent else 'warning' }} saas-alert d-flex align-items-center gap-2 mb-4" role="alert">
       <i class="bi bi-bell-fill"></i>

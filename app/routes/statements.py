@@ -65,6 +65,17 @@ def api_get_import(import_id: int):
 @bp.route("/api/upload", methods=["POST"])
 @login_required
 def api_upload_statement():
+    if current_user.is_guest:
+        return (
+            jsonify(
+                {
+                    "ok": False,
+                    "error": "Bank statement uploads are disabled in Guest Demo Mode. Create a free account to import statements.",
+                    "code": "guest_upload_disabled",
+                }
+            ),
+            403,
+        )
     key = f"user:{current_user.id}"
     limited, retry = is_rate_limited("statement_import", key)
     if limited:
@@ -85,6 +96,17 @@ def api_upload_statement():
 @bp.route("/api/imports/<int:import_id>/confirm", methods=["POST"])
 @login_required
 def api_confirm_import(import_id: int):
+    if current_user.is_guest:
+        return (
+            jsonify(
+                {
+                    "ok": False,
+                    "error": "Statement imports are disabled in Guest Demo Mode. Create a free account to import statements.",
+                    "code": "guest_upload_disabled",
+                }
+            ),
+            403,
+        )
     imp = _owned_import(import_id)
     payload = request.get_json(silent=True) or {}
     try:
