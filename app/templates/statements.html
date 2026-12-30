@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Bank Statement Import | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1"><i class="bi bi-file-earmark-spreadsheet text-primary me-2"></i>Bank Statement Import</h2>
+      <p class="page-subtitle mb-0">Import HDFC, ICICI, SBI, Axis, Kotak or generic CSV / text-based PDF statements with automatic classification and duplicate checks.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('expenses_page') }}" class="btn btn-outline-secondary btn-sm">Expenses</a>
+      <a href="{{ url_for('phase9.income_page') }}" class="btn btn-outline-secondary btn-sm">Income</a>
+    </div>
+  </div>
+
+  <div id="stmtAlertHost" class="mb-3" aria-live="polite"></div>
+
+  <section class="saas-card mb-4">
+    <form id="stmtUploadForm" class="row g-3 align-items-end">
+      <div class="col-12 col-md-8">
+        <label for="stmtFileInput" class="form-label fw-semibold">Statement File (.csv up to 10 MB, text-based .pdf up to 15 MB)</label>
+        <input type="file" id="stmtFileInput" class="form-control" accept=".csv,.pdf,text/csv,application/pdf" required>
+      </div>
+      <div class="col-12 col-md-4 d-grid">
+        <button type="submit" id="stmtUploadBtn" class="btn btn-primary">
+          <i class="bi bi-upload me-1"></i>Upload &amp; Preview
+        </button>
+      </div>
+    </form>
+    <div id="stmtProgress" class="progress mt-3 d-none" style="height: 6px;">
+      <div id="stmtProgressFill" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%;"></div>
+    </div>
+  </section>
+
+  <section class="saas-card mb-4 d-none" id="stmtPreviewSection">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h3 class="card-title mb-0" id="stmtPreviewTitle">Statement Preview</h3>
+        <small class="text-muted" id="stmtPreviewMeta"></small>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-danger btn-sm" id="stmtDiscardBtn">Discard</button>
+        <button type="button" class="btn btn-success btn-sm" id="stmtConfirmBtn"><i class="bi bi-check2-all me-1"></i>Import Selected Atomically</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th scope="col"><input type="checkbox" id="stmtSelectAll" class="form-check-input" aria-label="Select all"></th>
+            <th scope="col">Date</th>
+            <th scope="col">Description</th>
+            <th scope="col">Type</th>
+            <th scope="col">Category</th>
+            <th scope="col" class="text-end">Debit</th>
+            <th scope="col" class="text-end">Credit</th>
+            <th scope="col">Flags</th>
+          </tr>
+        </thead>
+        <tbody id="stmtPreviewTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="saas-card">
+    <h3 class="card-title mb-3">Recent Statement Imports</h3>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th>File</th><th>Format</th><th>Status</th><th class="text-end">Rows</th><th class="text-end">Imported</th><th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="stmtHistoryTbody"></tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script id="stmtBootstrap" type="application/json">{{ bootstrap | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/statements.js') }}"></script>
+{% endblock %}

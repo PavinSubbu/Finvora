@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="currency-symbol" content="{{ current_user.display_currency_symbol if current_user.is_authenticated else '₹' }}">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/icon.svg') }}">
+  <title>{% block title %}Cloud Expense Tracker{% endblock %}</title>
+
+  <script>
+    (function () {
+      var serverPref = {{ (current_user.theme if current_user.is_authenticated else "light") | tojson }};
+      var pref = serverPref || "light";
+      var resolved = pref;
+      if (pref === "system") {
+        resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-bs-theme", resolved);
+      document.documentElement.setAttribute("data-theme-pref", pref);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+
+{% macro render_flashes() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack mb-4" aria-live="polite">
+        {% for category, message in messages %}
+          {% set alert_type = category if category in ['success', 'danger', 'warning', 'info'] else 'info' %}
+          <div class="alert alert-{{ alert_type }} alert-dismissible fade show saas-alert toast-alert" role="alert">
+            <div class="d-flex align-items-center gap-2">
+              {% if alert_type == 'success' %}<i class="bi bi-check-circle-fill"></i>
+              {% elif alert_type == 'danger' %}<i class="bi bi-exclamation-octagon-fill"></i>
+              {% elif alert_type == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+              {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+              <span>{{ message }}</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endmacro %}
+
+{% macro render_sidebar_nav(active_page) %}
+  <nav class="sidebar-nav flex-grow-1" aria-label="Main navigation">
+    <div class="nav-section-label">Workspace</div>
+    <a href="{{ url_for('home') }}" class="sidebar-link {% if active_page == 'dashboard' %}active{% endif %}" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}>
+      <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('astra.astra_page') }}" class="sidebar-link astra-nav-link {% if active_page == 'astra' %}active{% endif %}" {% if active_page == 'astra' %}aria-current="page"{% endif %}>
+      <i class="bi bi-stars"></i><span>ASTRA AI</span><span class="astra-nav-badge">AI</span>
+    </a>
+    <a href="{{ url_for('astra_insights.insights_page') }}" class="sidebar-link {% if active_page == 'astra_insights' %}active{% endif %}" {% if active_page == 'astra_insights' %}aria-current="page"{% endif %}>
+      <i class="bi bi-lightning-charge"></i><span>ASTRA Insights</span>
+    </a>
+    <a href="{{ url_for('phase9.income_page') }}" class="sidebar-link {% if active_page == 'income' %}active{% endif %}" {% if active_page == 'income' %}aria-current="page"{% endif %}>
+      <i class="bi bi-cash-stack"></i><span>Income</span>
+    </a>
+    <a href="{{ url_for('expenses_page') }}" class="sidebar-link {% if active_page == 'expenses' %}active{% endif %}" {% if active_page == 'expenses' %}aria-current="page"{% endif %}>
+      <i class="bi bi-receipt"></i><span>Expenses</span>
+    </a>
+    <a href="{{ url_for('receipts.receipts_page') }}" class="sidebar-link {% if active_page == 'receipts' %}active{% endif %}" {% if active_page == 'receipts' %}aria-current="page"{% endif %}>
+      <i class="bi bi-upc-scan"></i><span>Receipt Scanner</span>
+    </a>
+    <a href="{{ url_for('statements.statements_page') }}" class="sidebar-link {% if active_page == 'statements' %}active{% endif %}" {% if active_page == 'statements' %}aria-current="page"{% endif %}>
+      <i class="bi bi-file-earmark-spreadsheet"></i><span>Bank Import</span>
+    </a>
+    <a href="{{ url_for('recurring.recurring_page') }}" class="sidebar-link {% if active_page == 'recurring' %}active{% endif %}" {% if active_page == 'recurring' %}aria-current="page"{% endif %}>
+      <i class="bi bi-arrow-repeat"></i><span>Recurring</span>
+    </a>
+    <a href="{{ url_for('budget_page') }}" class="sidebar-link {% if active_page == 'budget' %}active{% endif %}" {% if active_page == 'budget' %}aria-current="page"{% endif %}>
+      <i class="bi bi-piggy-bank"></i><span>Budgets</span>
+    </a>
+    <a href="{{ url_for('phase9.savings_page') }}" class="sidebar-link {% if active_page == 'savings' %}active{% endif %}" {% if active_page == 'savings' %}aria-current="page"{% endif %}>
+      <i class="bi bi-bullseye"></i><span>Savings</span>
+    </a>
+    <a href="{{ url_for('phase9.debts_page') }}" class="sidebar-link {% if active_page == 'debts' %}active{% endif %}" {% if active_page == 'debts' %}aria-current="page"{% endif %}>
+      <i class="bi bi-bank2"></i><span>Debts</span>
+    </a>
+    <div class="nav-section-label mt-3">Planning</div>
+    <a href="{{ url_for('phase9.emi_calculator') }}" class="sidebar-link {% if active_page == 'emi_calculator' %}active{% endif %}" {% if active_page == 'emi_calculator' %}aria-current="page"{% endif %}>
+      <i class="bi bi-calculator"></i><span>EMI Calculator</span>
+    </a>
+    <a href="{{ url_for('phase9.repayment_planner') }}" class="sidebar-link {% if active_page == 'repayment_planner' %}active{% endif %}" {% if active_page == 'repayment_planner' %}aria-current="page"{% endif %}>
+      <i class="bi bi-signpost-split"></i><span>Repayment Planner</span>
+    </a>
+    <a href="{{ url_for('phase9.calendar_page') }}" class="sidebar-link {% if active_page == 'calendar' %}active{% endif %}" {% if active_page == 'calendar' %}aria-current="page"{% endif %}>
+      <i class="bi bi-calendar2-week"></i><span>Calendar</span>
+    </a>
+    <a href="{{ url_for('phase9.analytics_page') }}" class="sidebar-link {% if active_page == 'analytics' %}active{% endif %}" {% if active_page == 'analytics' %}aria-current="page"{% endif %}>
+      <i class="bi bi-graph-up-arrow"></i><span>Analytics</span>
+    </a>
+    <a href="{{ url_for('reports_page') }}" class="sidebar-link {% if active_page == 'reports' %}active{% endif %}" {% if active_page == 'reports' %}aria-current="page"{% endif %}>
+      <i class="bi bi-bar-chart-line-fill"></i><span>Reports</span>
+    </a>
+    <div class="nav-section-label mt-3">Account</div>
+    <a href="{{ url_for('profile_page') }}" class="sidebar-link {% if active_page == 'profile' %}active{% endif %}" {% if active_page == 'profile' %}aria-current="page"{% endif %}>
+      <i class="bi bi-person-circle"></i><span>Profile</span>
+    </a>
+    <a href="{{ url_for('settings_page') }}" class="sidebar-link {% if active_page == 'settings' %}active{% endif %}" {% if active_page == 'settings' %}aria-current="page"{% endif %}>
+      <i class="bi bi-gear-fill"></i><span>Settings</span>
+    </a>
+  </nav>
+{% endmacro %}
+
+<body class="{% if current_user.is_authenticated %}app-authenticated{% else %}app-public{% endif %}">
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+  <div id="pageLoadingBar" class="page-loading-bar" role="progressbar" aria-label="Loading" aria-hidden="true"></div>
+  <noscript>
+    <div class="noscript-banner" role="alert">
+      JavaScript is disabled. Core expense features still work, but charts and password tools need JavaScript.
+    </div>
+  </noscript>
+
+  {% if current_user.is_authenticated %}
+  <div class="app-shell">
+    <aside class="sidebar d-none d-lg-flex flex-column" aria-label="Sidebar Navigation">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('home') }}" class="brand-link">
+          <span class="brand-icon"><i class="bi bi-cloud-check-fill"></i></span>
+          <span class="brand-text"><strong>Cloud Expense</strong><small>Tracker</small></span>
+        </a>
+      </div>
+      {{ render_sidebar_nav(active_page) }}
+      <div class="sidebar-footer">
+        <div class="env-badge"><span class="status-dot"></span><span>{{ db_backend_label }}</span></div>
+        <form method="post" action="{{ url_for('logout') }}" class="mt-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="sidebar-link w-100 border-0 bg-transparent">
+            <i class="bi bi-box-arrow-left"></i><span>Sign out</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+      <div class="offcanvas-header border-bottom">
+        <a href="{{ url_for('home') }}" class="brand-link" id="mobileSidebarLabel">
+          <span class="brand-icon"><i class="bi bi-cloud-check-fill"></i></span>
+          <span class="brand-text"><strong>Cloud Expense</strong><small>Tracker</small></span>
+        </a>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column p-3">
+        {{ render_sidebar_nav(active_page) }}
+        <form method="post" action="{{ url_for('logout') }}" class="mt-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-box-arrow-left me-1"></i>Sign out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end mobile-more-menu" tabindex="-1" id="mobileMoreMenu" aria-labelledby="mobileMoreMenuLabel">
+      <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-semibold" id="mobileMoreMenuLabel">More</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body p-3">
+        <div class="mobile-more-grid">
+          <a href="{{ url_for('astra.astra_page') }}" class="mobile-more-link {% if active_page == 'astra' %}active{% endif %}"><i class="bi bi-stars"></i><span>ASTRA AI</span></a>
+          <a href="{{ url_for('astra_insights.insights_page') }}" class="mobile-more-link {% if active_page == 'astra_insights' %}active{% endif %}"><i class="bi bi-lightning-charge"></i><span>ASTRA Insights</span></a>
+          <a href="{{ url_for('expenses_page') }}" class="mobile-more-link"><i class="bi bi-receipt"></i><span>Expenses</span></a>
+          <a href="{{ url_for('receipts.receipts_page') }}" class="mobile-more-link {% if active_page == 'receipts' %}active{% endif %}"><i class="bi bi-upc-scan"></i><span>Receipt Scanner</span></a>
+          <a href="{{ url_for('statements.statements_page') }}" class="mobile-more-link {% if active_page == 'statements' %}active{% endif %}"><i class="bi bi-file-earmark-spreadsheet"></i><span>Bank Import</span></a>
+          <a href="{{ url_for('recurring.recurring_page') }}" class="mobile-more-link {% if active_page == 'recurring' %}active{% endif %}"><i class="bi bi-arrow-repeat"></i><span>Recurring</span></a>
+          <a href="{{ url_for('budget_page') }}" class="mobile-more-link"><i class="bi bi-piggy-bank"></i><span>Budgets</span></a>
+          <a href="{{ url_for('phase9.savings_page') }}" class="mobile-more-link"><i class="bi bi-bullseye"></i><span>Savings</span></a>
+          <a href="{{ url_for('phase9.debts_page') }}" class="mobile-more-link"><i class="bi bi-bank2"></i><span>Debts</span></a>
+          <a href="{{ url_for('phase9.emi_calculator') }}" class="mobile-more-link"><i class="bi bi-calculator"></i><span>EMI Calculator</span></a>
+          <a href="{{ url_for('phase9.repayment_planner') }}" class="mobile-more-link"><i class="bi bi-signpost-split"></i><span>Repayment Planner</span></a>
+          <a href="{{ url_for('phase9.calendar_page') }}" class="mobile-more-link"><i class="bi bi-calendar2-week"></i><span>Calendar</span></a>
+          <a href="{{ url_for('phase9.analytics_page') }}" class="mobile-more-link"><i class="bi bi-graph-up-arrow"></i><span>Analytics</span></a>
+          <a href="{{ url_for('reports_page') }}" class="mobile-more-link"><i class="bi bi-bar-chart-line-fill"></i><span>Reports</span></a>
+          <a href="{{ url_for('phase9.income_page') }}" class="mobile-more-link"><i class="bi bi-cash-stack"></i><span>Income</span></a>
+          <a href="{{ url_for('profile_page') }}" class="mobile-more-link"><i class="bi bi-person-circle"></i><span>Profile</span></a>
+          <a href="{{ url_for('settings_page') }}" class="mobile-more-link"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
+        </div>
+        <form method="post" action="{{ url_for('logout') }}" class="mt-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-secondary w-100"><i class="bi bi-box-arrow-left me-1"></i>Sign out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-light btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Open navigation menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div class="topbar-title-group">
+            <h1 class="topbar-app-name mb-0">Cloud Expense Tracker</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <form class="topbar-search d-none d-md-flex" role="search" action="{{ url_for('expenses_page') }}" method="get">
+            <i class="bi bi-search search-icon"></i>
+            <input type="search" id="globalSearchInput" name="q" value="{{ search_query|default('') }}" class="form-control" placeholder="Search expenses..." aria-label="Search expenses by title" maxlength="100" autocomplete="off">
+          </form>
+
+          <div class="dropdown notification-dropdown">
+            <button class="btn btn-icon notif-btn" type="button" id="notificationBellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Reminders and notifications ({{ notification_summary.unread_count }} unread)">
+              <i class="bi bi-bell"></i>
+              {% if notification_summary.unread_count %}
+                <span class="notif-badge" id="notificationUnreadCount">{{ notification_summary.unread_count }}</span>
+              {% endif %}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 notif-menu" aria-labelledby="notificationBellBtn">
+              <li class="dropdown-header d-flex align-items-center justify-content-between">
+                <span class="fw-semibold">Reminders</span>
+                <span class="badge text-bg-light border">{{ notification_summary.upcoming_count }} upcoming</span>
+              </li>
+              {% for item in notification_summary['items'][:5] %}
+                <li class="notif-item">
+                  <div class="d-flex align-items-start justify-content-between gap-2 px-3 py-2">
+                    <div class="min-w-0">
+                      <div class="fw-semibold small text-truncate">{{ item.title }}</div>
+                      <div class="small text-muted">
+                        <span class="{{ 'text-danger fw-semibold' if item.overdue else 'text-warning-emphasis fw-semibold' if item.due_today else '' }}">{{ item.interval_label or item.due_date }}</span>
+                        {% if item.amount %} &middot; {{ item.amount|money }}{% endif %}
+                      </div>
+                    </div>
+                    <div class="d-flex gap-1 flex-shrink-0">
+                      {% if not item.is_read %}
+                        <form method="post" action="{{ url_for('phase9.reminder_read', reminder_id=item.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="btn btn-sm btn-icon-action" title="Mark read" aria-label="Mark {{ item.title }} read"><i class="bi bi-check2"></i></button>
+                        </form>
+                      {% endif %}
+                      <form method="post" action="{{ url_for('phase9.reminder_paid', reminder_id=item.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-icon-action" title="Mark paid" aria-label="Mark {{ item.title }} paid"><i class="bi bi-cash-coin"></i></button>
+                      </form>
+                    </div>
+                  </div>
+                </li>
+              {% else %}
+                <li class="px-3 py-3 text-center small text-muted">
+                  <i class="bi bi-bell-slash d-block fs-5 mb-1"></i>No reminders due in the next 7 days.
+                </li>
+              {% endfor %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('phase9.calendar_page') }}"><i class="bi bi-calendar2-week me-2"></i>Open payment calendar</a></li>
+            </ul>
+          </div>
+
+          <button type="button" class="btn btn-icon theme-toggle-btn" id="themeToggleBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+            <i class="bi bi-moon-stars"></i>
+          </button>
+          <div class="dropdown">
+            <button class="profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="profile-avatar">{{ current_user.initials }}</span>
+              <span class="profile-meta d-none d-sm-flex">
+                <span class="profile-name">{{ current_user.full_name }}</span>
+                <span class="profile-role">{{ current_user.email }}</span>
+              </span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+              <li><h6 class="dropdown-header">{{ current_user.email }}</h6></li>
+              <li><a class="dropdown-item" href="{{ url_for('profile_page') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('settings_page') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('budget_page') }}"><i class="bi bi-piggy-bank me-2"></i>Monthly Budget</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{{ url_for('logout') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-left me-2"></i>Sign out</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+  {% endif %}
+
+  <main class="{% if current_user.is_authenticated %}main-content{% else %}public-shell{% endif %}" id="mainContent" tabindex="-1">
+    {% if current_user.is_authenticated and db_init_error %}
+      <div class="alert alert-warning saas-alert d-flex align-items-start gap-2" role="alert">
+        <i class="bi bi-database-exclamation mt-1"></i>
+        <div><strong>Database connection issue.</strong> Some data may not load until the database is reachable.</div>
+      </div>
+    {% endif %}
+    {{ render_flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if current_user.is_authenticated %}
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav d-lg-none" aria-label="Mobile navigation">
+    <a href="{{ url_for('home') }}" class="{% if active_page == 'dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i><span>Home</span></a>
+    <a href="{{ url_for('astra.astra_page') }}" class="{% if active_page == 'astra' %}active{% endif %}" {% if active_page == 'astra' %}aria-current="page"{% endif %}><i class="bi bi-stars"></i><span>ASTRA</span></a>
+    <a href="{{ url_for('phase9.income_page') }}" class="{% if active_page == 'income' %}active{% endif %}"><i class="bi bi-cash-stack"></i><span>Income</span></a>
+    <a href="{{ url_for('add_expense') }}" class="mobile-add-btn" aria-label="Add expense"><i class="bi bi-plus-lg"></i></a>
+    <a href="{{ url_for('budget_page') }}" class="{% if active_page == 'budget' %}active{% endif %}"><i class="bi bi-piggy-bank"></i><span>Budget</span></a>
+    <button type="button" class="mobile-more-btn" data-bs-toggle="offcanvas" data-bs-target="#mobileMoreMenu" aria-controls="mobileMoreMenu" aria-label="More navigation options">
+      <i class="bi bi-three-dots"></i><span>More</span>
+    </button>
+  </nav>
+
+  <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-labelledby="confirmActionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-semibold" id="confirmActionModalLabel">Confirm Action</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-muted" id="confirmActionMessage">
+          Are you sure you want to continue? This action cannot be undone.
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <form id="confirmActionForm" method="post" action="">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger" id="confirmActionSubmit" data-loading-text="Working...">Confirm</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteExpenseModal" tabindex="-1" aria-labelledby="deleteExpenseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-semibold" id="deleteExpenseModalLabel">Delete Expense</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-muted">
+          Are you sure you want to delete <strong class="text-dark" id="deleteExpenseTitle">this expense</strong>? This action cannot be undone.
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <form id="deleteExpenseForm" method="post" action="">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger" data-loading-text="Deleting...">Delete Expense</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    }
+  </script>
+  {% if current_user.is_authenticated %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/phase9.js') }}"></script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_code }} | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="saas-card error-page text-center py-5 px-4">
+    <div class="error-code mb-2">{{ error_code }}</div>
+    <h2 class="page-title mb-2">{{ error_title }}</h2>
+    <p class="text-muted mx-auto mb-4" style="max-width: 520px;">
+      {{ error_message }}
+    </p>
+    <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+      <a href="{{ url_for('home') }}" class="btn btn-primary">
+        <i class="bi bi-house-door me-1"></i>
+        Back to Dashboard
+      </a>
+      <a href="{{ url_for('expenses_page') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-receipt me-1"></i>
+        View Expenses
+      </a>
+    </div>
+  </div>
+{% endblock %}

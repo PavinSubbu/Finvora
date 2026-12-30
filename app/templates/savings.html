@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Savings Goals | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">Savings Goals</h2>
+      <p class="page-subtitle mb-0">Create goals, record contributions and withdrawals, and track progress. Savings transfers are never counted as expenses.</p>
+    </div>
+    <div class="page-actions d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('phase9.savings_export') }}" class="btn btn-outline-primary" download><i class="bi bi-download me-1"></i>Export CSV</a>
+      <a href="{{ url_for('phase9.savings_add') }}" class="btn btn-primary btn-add-expense"><i class="bi bi-plus-lg me-1"></i>New Goal</a>
+    </div>
+  </div>
+
+  <section class="row g-3 g-xl-4 mb-4" aria-label="Savings summary">
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Total Target</span><span class="kpi-icon kpi-icon-primary"><i class="bi bi-bullseye"></i></span></div>
+        <div class="kpi-value">{{ total_target|money }}</div>
+        <div class="kpi-foot text-muted">Across filtered goals</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Total Saved</span><span class="kpi-icon kpi-icon-emerald"><i class="bi bi-piggy-bank"></i></span></div>
+        <div class="kpi-value">{{ total_saved|money }}</div>
+        <div class="kpi-foot text-muted">From recorded transactions</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Remaining Target</span><span class="kpi-icon kpi-icon-amber"><i class="bi bi-flag"></i></span></div>
+        <div class="kpi-value">{{ total_remaining|money }}</div>
+        <div class="kpi-foot text-muted">Still needed to finish goals</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">This Month Contributions</span><span class="kpi-icon kpi-icon-indigo"><i class="bi bi-calendar-plus"></i></span></div>
+        <div class="kpi-value">{{ month_contributions|money }}</div>
+        <div class="kpi-foot text-muted">Savings transfers, not expenses</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Filter savings goals">
+    <a href="{{ url_for('phase9.savings_page') }}" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline-secondary' }}">All</a>
+    {% for status in statuses %}
+      <a href="{{ url_for('phase9.savings_page', status=status) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == status else 'btn-outline-secondary' }}">{{ status|title }}</a>
+    {% endfor %}
+  </div>
+
+  <section class="row g-4 mb-4" aria-label="Savings goals">
+    {% for item in items %}
+      {% set goal = item.goal %}
+      {% set metrics = item.metrics %}
+      <div class="col-12 col-xl-6">
+        <div class="saas-card h-100 savings-goal-card">
+          <div class="d-flex align-items-start justify-content-between gap-3 mb-2">
+            <div>
+              <h3 class="card-title mb-1">{{ goal.goal_name }}</h3>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge {{ 'bg-success-subtle text-success' if metrics.completed else 'bg-secondary-subtle text-secondary' if goal.status == 'archived' else 'bg-primary-subtle text-primary-emphasis' }}">{{ metrics.status_label }}</span>
+                <span class="badge {{ 'bg-danger-subtle text-danger' if goal.priority == 'high' else 'bg-warning-subtle text-warning-emphasis' if goal.priority == 'medium' else 'bg-info-subtle text-info-emphasis' }}">{{ goal.priority|title }} priority</span>
+                {% if goal.target_date %}<span class="badge text-bg-light border"><i class="bi bi-calendar3 me-1"></i>{{ goal.target_date }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="d-flex gap-1 flex-shrink-0">
+              <a href="{{ url_for('phase9.savings_edit', goal_id=goal.id) }}" class="btn btn-sm btn-icon-action" title="Edit goal" aria-label="Edit {{ goal.goal_name }}"><i class="bi bi-pencil-square"></i></a>
+              {% if goal.status != 'archived' %}
+                <button type="button" class="btn btn-sm btn-icon-action" title="Archive goal" aria-label="Archive {{ goal.goal_name }}" data-bs-toggle="modal" data-bs-target="#confirmActionModal" data-confirm-title="Archive Savings Goal" data-confirm-message="Archive &quot;{{ goal.goal_name }}&quot;? Contribution history will be preserved." data-confirm-action="{{ url_for('phase9.savings_archive', goal_id=goal.id) }}" data-confirm-button="Archive Goal"><i class="bi bi-archive"></i></button>
+              {% endif %}
+            </div>
+          </div>
+          {% if goal.description %}<p class="small text-muted mb-3">{{ goal.description }}</p>{% endif %}
+
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-semibold">{{ metrics.saved|money }} saved</span>
+            <span class="text-muted">{{ metrics.completion_pct }}% of {{ metrics.target|money }}</span>
+          </div>
+          <div class="progress savings-progress mb-3" role="progressbar" aria-valuenow="{{ metrics.progress_percent|round(1) }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ goal.goal_name }} progress">
+            <div class="progress-bar progress-bar-animated" style="width: {{ metrics.progress_percent }}%"></div>
+          </div>
+
+          <div class="row g-2 small mb-3">
+            <div class="col-6 col-md-3">
+              <div class="mini-stat"><span class="mini-stat-label">Remaining</span><strong>{{ metrics.remaining|money }}</strong></div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="mini-stat"><span class="mini-stat-label">Required / month</span><strong>{% if metrics.required_monthly is not none %}{{ metrics.required_monthly|money }}{% else %}—{% endif %}</strong></div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="mini-stat"><span class="mini-stat-label">Est. completion</span><strong>{{ metrics.estimated_completion or "—" }}</strong></div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="mini-stat"><span class="mini-stat-label">Withdrawn</span><strong>{{ metrics.withdrawal_total|money }}</strong></div>
+            </div>
+          </div>
+
+          {% if goal.status == 'archived' %}
+            <div class="alert alert-secondary py-2 small mb-0">This goal is archived. Its contribution history is preserved.</div>
+          {% else %}
+            <form method="post" action="{{ url_for('phase9.savings_transaction', goal_id=goal.id) }}" class="row g-2 align-items-end savings-tx-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" for="tx_amount_{{ goal.id }}">Amount</label>
+                <input type="number" step="0.01" min="0.01" class="form-control form-control-sm" id="tx_amount_{{ goal.id }}" name="amount" placeholder="0.00" required>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" for="tx_type_{{ goal.id }}">Type</label>
+                <select class="form-select form-select-sm" id="tx_type_{{ goal.id }}" name="transaction_type">
+                  <option value="contribution">Contribution</option>
+                  <option value="withdrawal">Withdrawal</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold" for="tx_date_{{ goal.id }}">Date</label>
+                <input type="date" class="form-control form-control-sm" id="tx_date_{{ goal.id }}" name="transaction_date" value="{{ today.isoformat() }}" required>
+              </div>
+              <div class="col-6 col-md-3">
+                <button type="submit" class="btn btn-sm btn-primary w-100" data-loading-text="Saving...">Record</button>
+              </div>
+              <div class="col-12">
+                <input type="text" class="form-control form-control-sm" name="notes" maxlength="300" placeholder="Optional note (e.g. monthly transfer)" aria-label="Transaction note">
+              </div>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="saas-card text-center py-5">
+          <i class="bi bi-bullseye fs-2 text-muted d-block mb-2"></i>
+          <p class="text-muted mb-3">No savings goals yet. Create one to start tracking your progress toward a target.</p>
+          <a href="{{ url_for('phase9.savings_add') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Create Savings Goal</a>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="saas-card" aria-label="Savings transaction history">
+    <div class="card-header-bar">
+      <h3 class="card-title mb-1">Savings Transaction History</h3>
+      <p class="card-subtitle mb-0">All contributions and withdrawals (separate from expenses)</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Goal</th>
+            <th scope="col">Type</th>
+            <th scope="col">Notes</th>
+            <th scope="col" class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+            {% set tx_goal = goal_map.get(tx.goal_id) %}
+            <tr>
+              <td class="text-muted text-nowrap" data-label="Date">{{ tx.transaction_date }}</td>
+              <td class="fw-semibold text-dark" data-label="Goal">{{ tx_goal.goal_name if tx_goal else "Goal" }}</td>
+              <td data-label="Type">
+                <span class="badge {{ 'bg-success-subtle text-success' if tx.transaction_type == 'contribution' else 'bg-warning-subtle text-warning-emphasis' }}">{{ tx.transaction_type|title }}</span>
+              </td>
+              <td class="text-muted" data-label="Notes">{{ tx.notes or "—" }}</td>
+              <td class="text-end fw-semibold text-nowrap {{ 'text-success' if tx.transaction_type == 'contribution' else 'text-warning-emphasis' }}" data-label="Amount">
+                {{ "+" if tx.transaction_type == 'contribution' else "-" }}{{ tx.amount|money }}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No savings transactions recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

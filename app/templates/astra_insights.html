@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% block title %}ASTRA Insights | Cloud Expense Tracker{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/astra_insights.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="insights-shell" id="insightsApp">
+  <header class="insights-hero saas-card mb-4">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="insights-hero-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+          <h1 class="h3 fw-bold mb-0">ASTRA Financial Intelligence</h1>
+          <span class="badge insights-badge">Phase 10D</span>
+        </div>
+        <p class="text-muted mb-0 mt-2 insights-subtitle">
+          Forecasts, spending patterns, unusual transaction candidates, internal financial health, savings and debt scenarios, and smart alerts — computed only from your recorded data.
+        </p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm position-relative" id="insightsAlertsBell" data-bs-toggle="offcanvas" data-bs-target="#insightsAlertsDrawer" aria-controls="insightsAlertsDrawer" aria-label="Open smart alerts">
+          <i class="bi bi-bell"></i>
+          <span class="d-none d-sm-inline ms-1">Alerts</span>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger d-none" id="insightsAlertUnreadBadge">0</span>
+        </button>
+        <a href="{{ url_for('astra.astra_page') }}" class="btn btn-primary btn-sm">
+          <i class="bi bi-chat-dots me-1"></i>Ask ASTRA
+        </a>
+      </div>
+    </div>
+
+    <form class="insights-filter-bar mt-3" id="insightsFilterForm" autocomplete="off">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-sm-6 col-lg-3">
+          <label for="insightsPreset" class="form-label small fw-semibold mb-1">Analysis period</label>
+          <select id="insightsPreset" class="form-select form-select-sm">
+            <option value="current_month">Current month</option>
+            <option value="previous_month">Previous month</option>
+            <option value="last_3_months">Last 3 months</option>
+            <option value="last_6_months">Last 6 months</option>
+            <option value="last_12_months">Last 12 months</option>
+            <option value="current_financial_year">Current financial year (Apr–Mar)</option>
+            <option value="custom">Custom range</option>
+          </select>
+        </div>
+        <div class="col-6 col-sm-3 col-lg-2 insights-custom-date d-none">
+          <label for="insightsStartDate" class="form-label small fw-semibold mb-1">Start date</label>
+          <input type="date" id="insightsStartDate" class="form-control form-control-sm">
+        </div>
+        <div class="col-6 col-sm-3 col-lg-2 insights-custom-date d-none">
+          <label for="insightsEndDate" class="form-label small fw-semibold mb-1">End date</label>
+          <input type="date" id="insightsEndDate" class="form-control form-control-sm">
+        </div>
+        <div class="col-12 col-lg-auto d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary btn-sm" id="insightsApplyBtn"><i class="bi bi-funnel me-1"></i>Apply</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="insightsRefreshBtn"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-download me-1"></i>Export
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><button type="button" class="dropdown-item" id="insightsExportCsv"><i class="bi bi-filetype-csv me-2"></i>Insights CSV</button></li>
+              <li><button type="button" class="dropdown-item" id="insightsExportPdf"><i class="bi bi-filetype-pdf me-2"></i>Insights PDF</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-2 small text-muted" id="insightsFilterSummary" aria-live="polite"></div>
+    </form>
+  </header>
+
+  <div id="insightsLoading" class="insights-loading d-none" role="status" aria-live="polite">
+    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Updating insights…
+  </div>
+  <div id="insightsError" class="alert alert-danger d-none" role="alert"></div>
+
+  <section class="row g-3 mb-4" aria-label="Key intelligence indicators">
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Next Month Projection</span><span class="kpi-icon kpi-icon-primary"><i class="bi bi-graph-up-arrow"></i></span></div>
+        <div class="kpi-value" id="kpiForecastNext">—</div>
+        <div class="kpi-foot text-muted" id="kpiForecastMeta">—</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Financial Health</span><span class="kpi-icon kpi-icon-emerald"><i class="bi bi-heart-pulse"></i></span></div>
+        <div class="kpi-value" id="kpiHealthScore">—</div>
+        <div class="kpi-foot text-muted" id="kpiHealthMeta">—</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Estimated Savings Capacity</span><span class="kpi-icon kpi-icon-amber"><i class="bi bi-piggy-bank"></i></span></div>
+        <div class="kpi-value" id="kpiSavingsCapacity">—</div>
+        <div class="kpi-foot text-muted" id="kpiSavingsMeta">—</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Outstanding Principal</span><span class="kpi-icon kpi-icon-indigo"><i class="bi bi-bank2"></i></span></div>
+        <div class="kpi-value" id="kpiDebtOutstanding">—</div>
+        <div class="kpi-foot text-muted" id="kpiDebtMeta">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="saas-card mb-4" aria-label="Expense forecast">
+    <div class="card-header-bar d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <h2 class="card-title mb-1">Expense Forecast</h2>
+        <p class="card-subtitle mb-0">Actual monthly spending (solid) and projected spending (dashed). Estimates are not guarantees.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2" id="forecastBadges"></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-12 col-xl-8">
+        <div class="chart-container chart-container-lg"><canvas id="insightsForecastChart" role="img" aria-label="Actual versus forecast monthly spending chart"></canvas></div>
+      </div>
+      <div class="col-12 col-xl-4">
+        <div class="insights-mini-grid" id="forecastSummaryCards"></div>
+        <div class="small text-muted mt-2" id="forecastMethodNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-4" aria-label="Spending pattern analysis">
+    <div class="col-12 col-xl-7">
+      <div class="saas-card h-100">
+        <div class="card-header-bar">
+          <h2 class="card-title mb-1">Spending Patterns</h2>
+          <p class="card-subtitle mb-0" id="spendingPeriodSubtitle">Category breakdown and monthly trend for the selected period.</p>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <div class="chart-container"><canvas id="insightsCategoryChart" role="img" aria-label="Category spending chart"></canvas></div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="chart-container"><canvas id="insightsSpendingTrendChart" role="img" aria-label="Monthly spending trend chart"></canvas></div>
+          </div>
+        </div>
+        <div class="insights-list mt-3" id="spendingHighlights"></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-5">
+      <div class="saas-card h-100">
+        <div class="card-header-bar">
+          <h2 class="card-title mb-1">Weekday vs Weekend & Recurring</h2>
+          <p class="card-subtitle mb-0">Detected patterns are based on your recorded transactions.</p>
+        </div>
+        <div class="insights-kv-grid mb-3" id="weekdayWeekendGrid"></div>
+        <h3 class="h6 fw-semibold mb-2">Recurring payments & subscriptions</h3>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle saas-table mb-0">
+            <thead><tr><th>Title</th><th class="text-end">Typical amount</th><th class="text-end">Occurrences</th></tr></thead>
+            <tbody id="recurringTableBody"></tbody>
+          </table>
+        </div>
+        <div class="small text-muted mt-3" id="discretionaryNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-4" aria-label="Anomaly detection and financial health">
+    <div class="col-12 col-xl-7">
+      <div class="saas-card h-100">
+        <div class="card-header-bar">
+          <h2 class="card-title mb-1">Unusual Transaction Candidates</h2>
+          <p class="card-subtitle mb-0">Statistical flags only — these are not confirmed fraud. Mark expected or dismiss to remember your decision.</p>
+        </div>
+        <div id="anomalyList" class="insights-anomaly-list"></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-5">
+      <div class="saas-card h-100">
+        <div class="card-header-bar">
+          <h2 class="card-title mb-1">Financial Health Indicator</h2>
+          <p class="card-subtitle mb-0">Internal indicator only — not an official credit score.</p>
+        </div>
+        <div class="insights-health-head">
+          <div class="insights-score-ring" id="healthScoreRing">
+            <span id="healthScoreValue">—</span>
+            <small>/ 100</small>
+          </div>
+          <div>
+            <div class="fw-semibold" id="healthBand">—</div>
+            <div class="small text-muted" id="healthCompleteness">—</div>
+            <div class="small text-muted" id="healthTrendNote"></div>
+          </div>
+        </div>
+        <div class="chart-container chart-container-sm my-3"><canvas id="insightsHealthChart" role="img" aria-label="Financial health trend chart"></canvas></div>
+        <div class="insights-components" id="healthComponents"></div>
+        <div class="small text-muted mt-2" id="healthDisclaimer"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-4" aria-label="Savings and debt intelligence">
+    <div class="col-12 col-xl-6">
+      <div class="saas-card h-100">
+        <div class="card-header-bar">
+          <h2 class="card-title mb-1">Savings Intelligence</h2>
+          <p class="card-subtitle mb-0">Capacity, goals, emergency readiness and illustrative scenarios.</p>
+        </div>
+        <div class="insights-kv-grid mb-3" id="savingsSummaryGrid"></div>
+        <h3 class="h6 fw-semibold mb-2">Emergency fund readiness</h3>
+        <div class="insights-emergency-grid mb-3" id="emergencyFundGrid"></div>
+        <h3 class="h6 fw-semibold mb-2">Illustrative savings scenarios</h3>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle saas-table mb-0">
+            <thead><tr><th>Scenario</th><th class="text-end">Monthly</th><th class="text-end">Annual estimate</th></tr></thead>
+            <tbody id="savingsScenariosBody"></tbody>
+          </table>
+        </div>
+        <h3 class="h6 fw-semibold mb-2">Savings goals</h3>
+        <div id="savingsGoalsList" class="insights-goal-list"></div>
+        <div class="small text-muted mt-2" id="savingsNote"></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-6">
+      <div class="saas-card h-100">
+        <div class="card-header-bar">
+          <h2 class="card-title mb-1">Debt Repayment Intelligence</h2>
+          <p class="card-subtitle mb-0">Compare existing schedule, Snowball, Avalanche and extra-payment scenarios.</p>
+        </div>
+        <div class="insights-kv-grid mb-3" id="debtSummaryGrid"></div>
+        <div class="chart-container chart-container-sm mb-3"><canvas id="insightsDebtChart" role="img" aria-label="Debt repayment scenario comparison chart"></canvas></div>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle saas-table mb-0">
+            <thead><tr><th>Scenario</th><th class="text-end">Months</th><th class="text-end">Interest</th><th>Debt-free</th></tr></thead>
+            <tbody id="debtScenariosBody"></tbody>
+          </table>
+        </div>
+        <form id="debtScenarioForm" class="row g-2 align-items-end">
+          <div class="col-6 col-sm-4">
+            <label for="debtExtraInput" class="form-label small fw-semibold mb-1">Extra / month (₹)</label>
+            <input type="number" min="0" step="0.01" class="form-control form-control-sm" id="debtExtraInput" placeholder="e.g. 1500">
+          </div>
+          <div class="col-6 col-sm-4">
+            <label for="debtPenaltyInput" class="form-label small fw-semibold mb-1">Prepayment penalty (₹)</label>
+            <input type="number" min="0" step="0.01" class="form-control form-control-sm" id="debtPenaltyInput" placeholder="0">
+          </div>
+          <div class="col-12 col-sm-4">
+            <button type="submit" class="btn btn-outline-primary btn-sm w-100" id="debtScenarioBtn"><i class="bi bi-calculator me-1"></i>Simulate</button>
+          </div>
+        </form>
+        <div class="small text-muted mt-2" id="debtNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="saas-card mb-4" aria-label="Monthly financial summary">
+    <div class="card-header-bar d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <h2 class="card-title mb-1">Monthly Financial Summary</h2>
+        <p class="card-subtitle mb-0">Deterministic summary from recorded data; optional local AI rewrite keeps every verified figure unchanged.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary btn-sm" id="summaryGenerateBtn"><i class="bi bi-file-earmark-text me-1"></i>Generate summary</button>
+        <label class="btn btn-outline-secondary btn-sm mb-0 d-inline-flex align-items-center gap-1">
+          <input type="checkbox" id="summaryUseLocalAi" class="form-check-input mt-0">
+          <span>Local AI rewrite</span>
+        </label>
+        <a href="{{ url_for('astra_insights.monthly_summary_export', export_format='csv') }}" class="btn btn-outline-secondary btn-sm" id="summaryCsvLink"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+        <a href="{{ url_for('astra_insights.monthly_summary_export', export_format='pdf') }}" class="btn btn-outline-secondary btn-sm" id="summaryPdfLink"><i class="bi bi-filetype-pdf me-1"></i>PDF</a>
+      </div>
+    </div>
+    <div id="summaryEmpty" class="text-muted small">Select Generate summary to build the monthly report for the previous calendar month.</div>
+    <div id="summaryContent" class="d-none">
+      <div class="d-flex flex-wrap gap-2 mb-2" id="summaryMeta"></div>
+      <pre class="insights-summary-text" id="summaryNarrative" aria-live="polite"></pre>
+      <div class="row g-3" id="summaryTables"></div>
+    </div>
+  </section>
+
+  <section class="saas-card" aria-label="Alert preferences">
+    <div class="card-header-bar">
+      <h2 class="card-title mb-1">Alert Preferences</h2>
+      <p class="card-subtitle mb-0">On-demand alerts only — no background scheduler runs automatically. Preferences are saved per user.</p>
+    </div>
+    <form id="alertPreferencesForm" class="row g-3">
+      <div class="col-6 col-md-3">
+        <label for="prefBudgetThreshold" class="form-label small fw-semibold">Budget alert threshold (%)</label>
+        <input type="number" id="prefBudgetThreshold" min="1" max="200" class="form-control form-control-sm" value="80">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="prefCooldown" class="form-label small fw-semibold">Cooldown (minutes)</label>
+        <input type="number" id="prefCooldown" min="0" max="10080" class="form-control form-control-sm" value="360">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="prefSnooze" class="form-label small fw-semibold">Default snooze (hours)</label>
+        <input type="number" id="prefSnooze" min="1" max="720" class="form-control form-control-sm" value="24">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="prefTimezone" class="form-label small fw-semibold">Timezone</label>
+        <input type="text" id="prefTimezone" class="form-control form-control-sm" value="Asia/Kolkata">
+      </div>
+      <div class="col-12">
+        <div class="small fw-semibold mb-2">Enabled alert categories</div>
+        <div class="d-flex flex-wrap gap-3" id="prefCategories"></div>
+      </div>
+      <div class="col-12">
+        <label for="prefDiscretionary" class="form-label small fw-semibold">Discretionary categories (comma separated)</label>
+        <input type="text" id="prefDiscretionary" class="form-control form-control-sm" placeholder="Food, Shopping, Entertainment">
+      </div>
+      <div class="col-12 d-flex align-items-center gap-2">
+        <button type="submit" class="btn btn-primary btn-sm" id="prefSaveBtn">Save preferences</button>
+        <span class="small text-muted" id="prefSaveStatus" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div class="offcanvas offcanvas-end insights-alerts-drawer" tabindex="-1" id="insightsAlertsDrawer" aria-labelledby="insightsAlertsDrawerLabel">
+  <div class="offcanvas-header border-bottom">
+    <div>
+      <h5 class="offcanvas-title fw-semibold mb-0" id="insightsAlertsDrawerLabel">Smart Alerts</h5>
+      <small class="text-muted" id="alertsDrawerMeta">On-demand generation</small>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <button type="button" class="btn btn-primary btn-sm" id="alertsRefreshBtn"><i class="bi bi-arrow-clockwise me-1"></i>Refresh alerts</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="alertsReadAllBtn"><i class="bi bi-check2-all me-1"></i>Mark all read</button>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <select id="alertsStatusFilter" class="form-select form-select-sm w-auto" aria-label="Filter alerts by status">
+        <option value="">Active & history</option>
+        <option value="unread">Unread</option>
+        <option value="read">Read</option>
+        <option value="dismissed">Dismissed</option>
+      </select>
+      <select id="alertsCategoryFilter" class="form-select form-select-sm w-auto" aria-label="Filter alerts by category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+    <div id="alertsList" class="insights-alerts-list"></div>
+  </div>
+</div>
+
+<script id="insights-bootstrap" type="application/json">{{ insights_bootstrap | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/astra_insights.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,413 @@
+{% extends "base.html" %}
+{% block title %}ASTRA AI | Cloud Expense Tracker{% endblock %}
+
+{% block head_extra %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/astra.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set status = astra_bootstrap.status %}
+{% set preferences = astra_bootstrap.preferences %}
+<div class="astra-shell" id="astraApp" data-active-conversation="">
+  <div class="astra-history-backdrop" id="astraHistoryBackdrop" hidden></div>
+
+  <aside class="astra-history-panel" id="astraHistoryPanel" aria-label="Conversation history sidebar">
+    <div class="astra-history-head">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <span class="astra-mini-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="astraMiniGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="55%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#c084fc"/>
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r="21" fill="none" stroke="url(#astraMiniGrad)" stroke-width="1.8" opacity=".65"/>
+            <ellipse cx="24" cy="24" rx="21" ry="8.5" fill="none" stroke="url(#astraMiniGrad)" stroke-width="1.5" opacity=".55" transform="rotate(-28 24 24)"/>
+            <path d="M24 10 L34 35 H29.2 L24 22.3 L18.8 35 H14 Z" fill="url(#astraMiniGrad)"/>
+            <circle cx="35.5" cy="12.5" r="2.1" fill="#a5b4fc"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <div class="astra-history-title">ASTRA</div>
+          <div class="astra-history-sub">Conversation history</div>
+        </div>
+      </div>
+      <button type="button" class="astra-icon-btn d-lg-none" id="astraHistoryClose" aria-label="Close conversation history">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <button type="button" class="astra-new-chat-btn" id="astraNewChatBtn">
+      <i class="bi bi-plus-lg"></i>
+      <span>New conversation</span>
+    </button>
+
+    <div class="astra-history-scroll">
+      <div class="astra-history-label">Recent conversations</div>
+      <div class="astra-history-search">
+        <label for="astraSearchInput" class="visually-hidden">Search conversations</label>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" id="astraSearchInput" class="form-control form-control-sm" maxlength="120" placeholder="Search chats and messages" aria-label="Search conversations">
+      </div>
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <label for="astraArchiveFilter" class="visually-hidden">Archive filter</label>
+        <select id="astraArchiveFilter" class="form-select form-select-sm astra-select" aria-label="Archive filter">
+          <option value="active" selected>Active chats</option>
+          <option value="archived">Archived</option>
+          <option value="all">All chats</option>
+        </select>
+      </div>
+      <div id="astraConversationList" class="astra-conversation-list" role="list" aria-label="Saved conversations"></div>
+      <div id="astraHistoryEmpty" class="astra-history-empty">
+        <i class="bi bi-chat-square-text"></i>
+        <p class="mb-1">No conversations yet.</p>
+        <small>Start chatting and your history will appear here.</small>
+      </div>
+    </div>
+
+    <div class="astra-history-footer">
+      <label for="astraRetentionSelect" class="astra-history-label mb-1">History retention</label>
+      <select id="astraRetentionSelect" class="form-select form-select-sm astra-select" aria-label="History retention period">
+        <option value="0" {% if preferences.history_retention_days == 0 %}selected{% endif %}>Keep forever</option>
+        <option value="30" {% if preferences.history_retention_days == 30 %}selected{% endif %}>30 days</option>
+        <option value="90" {% if preferences.history_retention_days == 90 %}selected{% endif %}>90 days</option>
+        <option value="180" {% if preferences.history_retention_days == 180 %}selected{% endif %}>180 days</option>
+        <option value="365" {% if preferences.history_retention_days == 365 %}selected{% endif %}>1 year</option>
+      </select>
+      <button type="button" class="astra-danger-link astra-memory-open" id="astraMemoryBtn">
+        <i class="bi bi-brain"></i>
+        <span>Memory &amp; preferences</span>
+      </button>
+      <button type="button" class="astra-danger-link" id="astraClearHistoryBtn">
+        <i class="bi bi-trash3"></i>
+        <span>Clear chat history</span>
+      </button>
+    </div>
+  </aside>
+
+  <section class="astra-chat-panel" aria-label="ASTRA chat assistant">
+    <header class="astra-chat-header">
+      <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
+        <button type="button" class="astra-icon-btn d-lg-none" id="astraHistoryToggle" aria-label="Open conversation history" aria-controls="astraHistoryPanel" aria-expanded="false">
+          <i class="bi bi-layout-sidebar-inset"></i>
+        </button>
+        <div class="astra-logo" aria-hidden="true">
+          <svg viewBox="0 0 56 56" role="img" aria-label="ASTRA logo" focusable="false">
+            <defs>
+              <linearGradient id="astraHeaderGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="50%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#d946ef"/>
+              </linearGradient>
+              <radialGradient id="astraCoreGrad" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset="45%" stop-color="#a5b4fc" stop-opacity=".65"/>
+                <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="28" cy="28" r="24" class="astra-orbit-ring" fill="none" stroke="url(#astraHeaderGrad)" stroke-width="2" opacity=".65"/>
+            <ellipse cx="28" cy="28" rx="25" ry="9.5" class="astra-orbit-ring astra-orbit-ring-alt" fill="none" stroke="url(#astraHeaderGrad)" stroke-width="1.6" opacity=".55" transform="rotate(-28 28 28)"/>
+            <circle cx="28" cy="28" r="15" fill="url(#astraCoreGrad)" opacity=".42"/>
+            <path d="M28 12 L39.5 41 H34.3 L28 25.7 L21.7 41 H16.5 Z" fill="url(#astraHeaderGrad)"/>
+            <circle cx="42" cy="14.5" r="2.6" fill="#a5b4fc" class="astra-spark"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h2 class="astra-title mb-0">ASTRA</h2>
+            <span class="astra-tagline">AI Financial Assistant</span>
+          </div>
+          <div class="astra-status-row" aria-live="polite" aria-atomic="true">
+            <span class="astra-status-pill {% if status.ok %}astra-status-online{% else %}astra-status-offline{% endif %}" id="astraProviderStatus" title="Current AI provider status">
+              <span class="astra-status-dot" aria-hidden="true"></span>
+              <span id="astraProviderStatusText">{{ status.label }}</span>
+            </span>
+            <span class="astra-status-pill astra-status-fallback {% if not status.fallback_active and status.provider != 'rules' %}d-none{% endif %}" id="astraFallbackStatus" title="Offline fallback mode">
+              <i class="bi bi-shield-check" aria-hidden="true"></i>
+              <span>Rule-based Mode</span>
+            </span>
+            <span class="astra-status-pill astra-status-cloud" id="astraCloudStatus" title="Cloud AI status">
+              <i class="bi bi-cloud-slash" aria-hidden="true"></i>
+              <span id="astraCloudStatusText">{{ status.cloud_label }}</span>
+            </span>
+            <span class="astra-status-pill astra-status-phase" id="astraPhaseStatus" title="Live ASTRA state">
+              <i class="bi bi-broadcast" aria-hidden="true"></i>
+              <span id="astraPhaseStatusText">{{ status.status_label }}</span>
+            </span>
+            <span class="astra-status-pill astra-status-voice d-none" id="astraVoiceListeningStatus" title="Voice recording is active">
+              <i class="bi bi-mic-fill" aria-hidden="true"></i>
+              <span>Voice Listening</span>
+            </span>
+            <button type="button" class="astra-status-retry d-none" id="astraRetryStatusBtn" title="Retry local AI connection" aria-label="Retry local AI connection">
+              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+              <span>Retry</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
+        <a href="{{ url_for('astra_insights.insights_page') }}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center gap-1" title="Open ASTRA Insights dashboard">
+          <i class="bi bi-lightning-charge" aria-hidden="true"></i><span>Insights</span>
+        </a>
+        <button type="button" class="astra-icon-btn d-none d-lg-inline-flex astra-sidebar-toggle" id="astraSidebarToggle" aria-label="Collapse conversation history" title="Collapse history">
+          <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="astra-icon-btn d-none" id="astraClearContextBtn" aria-label="Clear follow-up context" title="Clear follow-up context">
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="astra-icon-btn" id="astraSettingsBtn" aria-label="Open memory and voice settings" title="Memory &amp; settings">
+          <i class="bi bi-sliders2" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="astra-icon-btn" id="astraFullscreenToggle" aria-label="Toggle fullscreen chat" title="Expand chat">
+          <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+        </button>
+        <label for="astraLanguageSelect" class="visually-hidden">Preferred language</label>
+        <select id="astraLanguageSelect" class="form-select form-select-sm astra-language-select" aria-label="Preferred language">
+          <option value="auto" {% if preferences.language == 'auto' %}selected{% endif %}>Auto detect</option>
+          <option value="en" {% if preferences.language == 'en' %}selected{% endif %}>English</option>
+          <option value="ta" {% if preferences.language == 'ta' %}selected{% endif %}>தமிழ் (Tamil)</option>
+          <option value="tanglish" {% if preferences.language == 'tanglish' %}selected{% endif %}>Tanglish</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="astraStatusNotice" class="astra-status-notice d-none" role="status" aria-live="polite"></div>
+    <div id="astraErrorBanner" class="astra-error-banner d-none" role="alert">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <span id="astraErrorBannerText"></span>
+      <button type="button" class="astra-banner-close" id="astraErrorDismiss" aria-label="Dismiss error"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div id="astraMessages" class="astra-messages" role="log" aria-live="polite" aria-relevant="additions text" tabindex="-1">
+      <div id="astraWelcome" class="astra-welcome">
+        <div class="astra-hero-logo" aria-hidden="true">
+          <svg viewBox="0 0 120 120" role="img" aria-label="ASTRA animated logo" focusable="false">
+            <defs>
+              <linearGradient id="astraHeroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="48%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#e879f9"/>
+              </linearGradient>
+              <radialGradient id="astraHeroCore" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset="40%" stop-color="#a5b4fc" stop-opacity=".65"/>
+                <stop offset="100%" stop-color="#6d28d9" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="52" class="astra-hero-ring" fill="none" stroke="url(#astraHeroGrad)" stroke-width="2.5" opacity=".65" stroke-dasharray="10 8"/>
+            <ellipse cx="60" cy="60" rx="54" ry="20" class="astra-hero-ring astra-hero-ring-reverse" fill="none" stroke="url(#astraHeroGrad)" stroke-width="2" opacity=".5" transform="rotate(-28 60 60)"/>
+            <circle cx="60" cy="60" r="35" fill="url(#astraHeroCore)" opacity=".58"/>
+            <path d="M60 22 L84 94 H73.5 L60 58 L46.5 94 H36 Z" fill="url(#astraHeroGrad)"/>
+            <circle cx="92" cy="29" r="4.5" fill="#a5b4fc" class="astra-hero-spark"/>
+            <circle cx="28" cy="83" r="2.8" fill="#67e8f9" class="astra-hero-spark astra-hero-spark-delay"/>
+          </svg>
+        </div>
+        <span class="astra-welcome-eyebrow"><i class="bi bi-stars"></i> Your private AI finance companion</span>
+        <h3 class="astra-greeting" id="astraGreeting">Welcome back, {{ astra_bootstrap.greetingName }}.</h3>
+        <p class="astra-welcome-subtitle">How can I help you today?</p>
+        <p class="astra-welcome-note">
+          <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+          Connected only to your private financial records. Write actions always require preview and confirmation.
+        </p>
+
+        <div class="astra-suggestions" id="astraSuggestions" aria-label="Suggested questions">
+          {% for suggestion in astra_bootstrap.suggestions %}
+          <button type="button" class="astra-suggestion-card" data-prompt="{{ suggestion.prompt }}">
+            <span class="astra-suggestion-icon"><i class="bi {{ suggestion.icon }}" aria-hidden="true"></i></span>
+            <span class="astra-suggestion-text">
+              <strong>{{ suggestion.label }}</strong>
+              <small>Ask ASTRA</small>
+            </span>
+            <i class="bi bi-arrow-up-right astra-suggestion-arrow" aria-hidden="true"></i>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="astra-scroll-bottom d-none" id="astraScrollBottomBtn" aria-label="Scroll to latest messages" title="Scroll to bottom">
+      <i class="bi bi-arrow-down" aria-hidden="true"></i>
+    </button>
+
+    <div class="astra-composer-wrap">
+      <div id="astraVoiceBar" class="astra-voice-bar d-none" role="status" aria-live="polite">
+        <span class="astra-voice-dot" aria-hidden="true"></span>
+        <span id="astraVoiceBarText">Listening…</span>
+        <span id="astraVoiceTimer" class="astra-voice-timer">0:00</span>
+        <button type="button" class="astra-inline-stop" id="astraVoiceStopBtn"><i class="bi bi-stop-fill"></i> Stop</button>
+        <button type="button" class="astra-inline-stop" id="astraVoiceCancelBtn">Cancel</button>
+      </div>
+      <div id="astraVoicePreview" class="astra-voice-preview d-none" role="region" aria-label="Voice transcription preview">
+        <label for="astraVoicePreviewText" class="form-label small fw-semibold mb-1">Editable transcription preview</label>
+        <textarea id="astraVoicePreviewText" class="form-control form-control-sm" rows="2" maxlength="{{ astra_bootstrap.maxMessageChars }}" placeholder="Your transcription appears here for editing"></textarea>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button type="button" class="btn btn-sm astra-btn-primary" id="astraVoiceUseBtn">Insert into message</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="astraVoiceCancelPreviewBtn">Cancel</button>
+          <span class="small text-muted align-self-center">Nothing is sent or saved until you confirm.</span>
+        </div>
+      </div>
+      <div id="astraCommandMenu" class="astra-command-menu d-none" role="listbox" aria-label="Quick commands"></div>
+      <div id="astraTypingBar" class="astra-typing-bar d-none" role="status" aria-live="polite">
+        <span class="astra-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span id="astraTypingText">ASTRA is thinking…</span>
+        <button type="button" class="astra-inline-stop" id="astraStopInlineBtn"><i class="bi bi-stop-fill"></i> Stop</button>
+      </div>
+      <form id="astraComposerForm" class="astra-composer" autocomplete="off">
+        <label for="astraInput" class="visually-hidden">Message ASTRA</label>
+        <textarea id="astraInput" class="astra-input" rows="1" maxlength="{{ astra_bootstrap.maxMessageChars }}" placeholder="Message ASTRA… or type / for commands" aria-label="Message ASTRA"></textarea>
+        <div class="astra-composer-actions">
+          <span class="astra-local-note"><i class="bi bi-cpu" aria-hidden="true"></i> Local AI</span>
+          <button type="button" id="astraVoiceBtn" class="astra-icon-btn astra-voice-btn" aria-label="Record voice message" title="Record voice message (local only)">
+            <i class="bi bi-mic" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="astraTtsToggle" class="astra-icon-btn astra-tts-btn" aria-label="Mute or unmute spoken replies" aria-pressed="true" title="Spoken replies: on (local only)">
+            <i class="bi bi-volume-up" aria-hidden="true"></i>
+          </button>
+          <span id="astraCharCount" class="astra-char-count" aria-hidden="true">0 / {{ astra_bootstrap.maxMessageChars }}</span>
+          <button type="button" id="astraStopBtn" class="astra-stop-btn d-none" aria-label="Stop generating response">
+            <i class="bi bi-stop-fill" aria-hidden="true"></i>
+            <span class="d-none d-sm-inline">Stop</span>
+          </button>
+          <button type="submit" id="astraSendBtn" class="astra-send-btn" aria-label="Send message">
+            <i class="bi bi-send-fill" aria-hidden="true"></i>
+          </button>
+        </div>
+      </form>
+      <div class="astra-composer-hint">
+        <span><kbd>Enter</kbd> to send</span>
+        <span><kbd>Shift</kbd> + <kbd>Enter</kbd> for new line</span>
+        <span><kbd>/</kbd> commands</span>
+        <span class="astra-composer-hint-note"><i class="bi bi-lightbulb"></i> ASTRA never moves money or saves entries without your confirmation.</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal fade" id="astraRenameModal" tabindex="-1" aria-labelledby="astraRenameModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content astra-modal border-0 shadow">
+      <form id="astraRenameForm">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-semibold" id="astraRenameModalLabel">Rename conversation</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label for="astraRenameInput" class="form-label small fw-semibold">Conversation title</label>
+          <input type="text" class="form-control" id="astraRenameInput" maxlength="120" required placeholder="Enter a title">
+          <div class="invalid-feedback" id="astraRenameError"></div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn astra-btn-primary" id="astraRenameSubmit">Save title</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="astraConfirmModal" tabindex="-1" aria-labelledby="astraConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content astra-modal border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-semibold" id="astraConfirmModalLabel">Confirm action</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-muted" id="astraConfirmMessage">Are you sure you want to continue?</div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light" id="astraConfirmCancel" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="astraConfirmButton">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="astraMemoryModal" tabindex="-1" aria-labelledby="astraMemoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content astra-modal border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-semibold" id="astraMemoryModalLabel">Memory, preferences &amp; voice</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <section class="mb-4" aria-label="ASTRA preferences">
+          <h6 class="fw-semibold">Response preferences</h6>
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="astraMemoryEnabledToggle">
+            <label class="form-check-label small" for="astraMemoryEnabledToggle">Allow explicit saved memories</label>
+          </div>
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="astraConciseToggle">
+            <label class="form-check-label small" for="astraConciseToggle">Prefer concise responses</label>
+          </div>
+          <div class="row g-2 align-items-center">
+            <div class="col-sm-4">
+              <label class="form-label small mb-1" for="astraCurrencySelect">Display currency preference</label>
+            </div>
+            <div class="col-sm-8">
+              <select id="astraCurrencySelect" class="form-select form-select-sm">
+                <option value="INR">INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-danger mt-3" id="astraResetPreferencesBtn">Reset preferences</button>
+        </section>
+
+        <section class="mb-4" aria-label="Saved memories">
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <h6 class="fw-semibold mb-0">Saved memories</h6>
+            <button type="button" class="btn btn-sm btn-outline-danger" id="astraMemoryClearBtn">Clear all memory</button>
+          </div>
+          <p class="small text-muted mb-2">Only items you explicitly add are stored. Passwords, OTPs and bank details are blocked.</p>
+          <div class="row g-2 mb-2">
+            <div class="col-sm-3">
+              <label for="astraMemoryKindSelect" class="visually-hidden">Memory kind</label>
+              <select id="astraMemoryKindSelect" class="form-select form-select-sm">
+                <option value="preference">Preference</option>
+                <option value="fact">Fact</option>
+                <option value="note">Note</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label for="astraMemoryKeyInput" class="visually-hidden">Memory key</label>
+              <input type="text" id="astraMemoryKeyInput" class="form-control form-control-sm" maxlength="80" placeholder="Key (optional)">
+            </div>
+            <div class="col-sm-5">
+              <label for="astraMemoryValueInput" class="visually-hidden">Memory value</label>
+              <input type="text" id="astraMemoryValueInput" class="form-control form-control-sm" maxlength="500" placeholder="e.g. I prefer UPI payments">
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm astra-btn-primary mb-2" id="astraMemoryAddBtn">Save memory</button>
+          <div id="astraMemoryFeedback" class="small text-danger mb-2" role="alert"></div>
+          <div id="astraMemoryList" class="astra-memory-list" aria-live="polite"></div>
+          <div id="astraMemoryEmpty" class="small text-muted">No saved memories yet.</div>
+        </section>
+
+        <section aria-label="Local voice settings">
+          <h6 class="fw-semibold">Local voice (optional)</h6>
+          <p id="astraVoiceSettingsStatus" class="small text-muted mb-2">Checking local voice tools…</p>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="astraVoiceSettingsTtsToggle">
+            <label class="form-check-label small" for="astraVoiceSettingsTtsToggle">Enable spoken replies when local TTS is available</label>
+          </div>
+          <p class="small text-muted mt-2 mb-0">Audio never leaves this machine. Voice input only fills an editable preview and never writes financial data without confirmation.</p>
+        </section>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="astra-bootstrap" type="application/json">{{ astra_bootstrap | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/astra.js') }}"></script>
+{% endblock %}

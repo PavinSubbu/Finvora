@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Analytics | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">Advanced Analytics</h2>
+      <p class="page-subtitle mb-0">Explore income, expenses, savings, debt reduction, cash flow, and yearly trends with interactive charts.</p>
+    </div>
+    <div class="page-actions d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('phase9.report_download', report_type='monthly', format='csv', start_date=filters.start_date, end_date=filters.end_date) }}" class="btn btn-outline-primary" download>
+        <i class="bi bi-download me-1"></i>Export Monthly CSV
+      </a>
+      <a href="{{ url_for('reports_page') }}" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-text me-1"></i>Reports Center</a>
+    </div>
+  </div>
+
+  <section class="saas-card mb-4" aria-label="Analytics filters">
+    <form method="get" action="{{ url_for('phase9.analytics_page') }}" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="analyticsPeriod" class="form-label small fw-semibold text-muted">Period</label>
+        <select class="form-select" id="analyticsPeriod" name="period">
+          {% for value, label in period_options %}
+            <option value="{{ value }}" {% if filters.period == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="analyticsStart" class="form-label small fw-semibold text-muted">Custom Start Date</label>
+        <input type="date" class="form-control" id="analyticsStart" name="start_date" value="{{ filters.raw_start }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="analyticsEnd" class="form-label small fw-semibold text-muted">Custom End Date</label>
+        <input type="date" class="form-control" id="analyticsEnd" name="end_date" value="{{ filters.raw_end }}">
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel me-1"></i>Apply</button>
+        <a href="{{ url_for('phase9.analytics_page') }}" class="btn btn-outline-secondary" title="Reset filters" aria-label="Reset analytics filters"><i class="bi bi-x-lg"></i></a>
+      </div>
+      <div class="col-12">
+        <div class="form-text">
+          Showing <strong>{{ filters.period_label }}</strong>:
+          {{ summary.period_start }} to {{ summary.period_end }}.
+          Custom dates apply when the Custom Range period is selected. Current Financial Year uses the Indian April–March year.
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="row g-3 g-xl-4 mb-4" aria-label="Analytics summary metrics">
+    <div class="col-6 col-xl-3 col-xxl-2">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Total Income (Received)</span><span class="kpi-icon kpi-icon-emerald"><i class="bi bi-cash-stack"></i></span></div>
+        <div class="kpi-value">{{ summary.total_income|money }}</div>
+        <div class="kpi-foot text-muted">Expected {{ summary.expected_income|money }} excluded</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3 col-xxl-2">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Total Expenses</span><span class="kpi-icon kpi-icon-primary"><i class="bi bi-wallet2"></i></span></div>
+        <div class="kpi-value">{{ summary.total_expenses_effective|money }}</div>
+        <div class="kpi-foot text-muted">Expenses + interest {{ summary.debt_interest_paid|money }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3 col-xxl-2">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Net Savings</span><span class="kpi-icon kpi-icon-amber"><i class="bi bi-piggy-bank"></i></span></div>
+        <div class="kpi-value">{{ summary.net_savings|money }}</div>
+        <div class="kpi-foot text-muted">Contributions {{ summary.total_savings_contributions|money }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3 col-xxl-2">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Principal Repaid</span><span class="kpi-icon kpi-icon-indigo"><i class="bi bi-bank2"></i></span></div>
+        <div class="kpi-value">{{ summary.total_debt_principal_paid|money }}</div>
+        <div class="kpi-foot text-muted">Reduces debt, not an expense</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3 col-xxl-2">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Outstanding Debt</span><span class="kpi-icon kpi-icon-indigo"><i class="bi bi-credit-card-2-front"></i></span></div>
+        <div class="kpi-value">{{ summary.total_outstanding_debt|money }}</div>
+        <div class="kpi-foot text-muted">Current non-archived balances</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3 col-xxl-2">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Net Cash Flow</span><span class="kpi-icon kpi-icon-emerald"><i class="bi bi-arrow-left-right"></i></span></div>
+        <div class="kpi-value">{{ summary.net_cash_flow|money }}</div>
+        <div class="kpi-foot text-muted">Income less spending, principal &amp; savings</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-4" aria-label="Income, expense, and cash flow charts">
+    <div class="col-12 col-xl-6">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">Income vs Expenses</h3><p class="card-subtitle mb-0">Received income compared with effective monthly expenses</p></div>
+        <div class="chart-container"><canvas id="incomeVsExpensesChart" role="img" aria-label="Income versus expenses chart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-6">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">Monthly Cash Flow</h3><p class="card-subtitle mb-0">Income, expenses, and net cash flow by month</p></div>
+        <div class="chart-container"><canvas id="monthlyCashFlowChart" role="img" aria-label="Monthly cash flow chart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-6">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">Monthly Savings Trend</h3><p class="card-subtitle mb-0">Contributions, withdrawals, and net savings</p></div>
+        <div class="chart-container"><canvas id="monthlySavingsChart" role="img" aria-label="Monthly savings trend chart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-6">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">Debt Reduction Trend</h3><p class="card-subtitle mb-0">Estimated outstanding debt at month end</p></div>
+        <div class="chart-container"><canvas id="debtReductionChart" role="img" aria-label="Debt reduction trend chart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-4" aria-label="Category distribution charts">
+    <div class="col-12 col-xl-6">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">Income Category Distribution</h3><p class="card-subtitle mb-0">Received income by category</p></div>
+        <div class="chart-container chart-container-sm"><canvas id="incomeCategoryChart" role="img" aria-label="Income category distribution chart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-6">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">Expense Category Distribution</h3><p class="card-subtitle mb-0">Recorded expenses by category</p></div>
+        <div class="chart-container chart-container-sm"><canvas id="expenseCategoryChart" role="img" aria-label="Expense category distribution chart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-4 mb-4" aria-label="EMI, savings goals, and debt distribution charts">
+    <div class="col-12 col-xl-4">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">EMI Principal vs Interest</h3><p class="card-subtitle mb-0">Recorded debt repayments in the period</p></div>
+        <div class="chart-container chart-container-sm"><canvas id="emiSplitChart" role="img" aria-label="EMI principal versus interest chart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-4">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">Savings Goal Progress</h3><p class="card-subtitle mb-0">Saved amount versus target</p></div>
+        <div class="chart-container chart-container-sm"><canvas id="goalProgressChart" role="img" aria-label="Savings goal progress chart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-4">
+      <div class="saas-card h-100">
+        <div class="card-header-bar"><h3 class="card-title mb-1">Debt Distribution</h3><p class="card-subtitle mb-0">Current outstanding balance by loan type</p></div>
+        <div class="chart-container chart-container-sm"><canvas id="debtDistributionChart" role="img" aria-label="Debt distribution chart"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="saas-card mb-4" aria-label="Yearly financial summary">
+    <div class="card-header-bar"><h3 class="card-title mb-1">Yearly Financial Summary</h3><p class="card-subtitle mb-0">Annual totals within the selected range</p></div>
+    <div class="chart-container"><canvas id="yearlySummaryChart" role="img" aria-label="Yearly financial summary chart"></canvas></div>
+  </section>
+
+  <section class="saas-card" aria-label="Yearly summary table">
+    <div class="card-header-bar"><h3 class="card-title mb-1">Yearly Summary Table</h3><p class="card-subtitle mb-0">Income, effective expenses, savings, principal repaid, and net cash flow</p></div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th scope="col">Year</th>
+            <th scope="col" class="text-end">Income</th>
+            <th scope="col" class="text-end">Expenses</th>
+            <th scope="col" class="text-end">Net Savings</th>
+            <th scope="col" class="text-end">Principal Repaid</th>
+            <th scope="col" class="text-end">Net Cash Flow</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in yearly_rows %}
+            <tr>
+              <td class="fw-semibold text-dark" data-label="Year">{{ row.year }}</td>
+              <td class="text-end" data-label="Income">{{ row.income|money }}</td>
+              <td class="text-end" data-label="Expenses">{{ row.expenses|money }}</td>
+              <td class="text-end" data-label="Net Savings">{{ row.savings|money }}</td>
+              <td class="text-end" data-label="Principal Repaid">{{ row.debt_principal|money }}</td>
+              <td class="text-end fw-semibold" data-label="Net Cash Flow">{{ row.net_cash_flow|money }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No yearly data available for the selected period.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script id="analytics-chart-data" type="application/json">{{ chart_payload | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

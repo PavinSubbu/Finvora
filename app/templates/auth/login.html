@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Sign In | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-visual d-none d-lg-flex">
+    <div class="auth-visual-inner">
+      <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
+      <h1>Your money, clearly organized.</h1>
+      <p>Track daily spending, manage monthly budgets, and understand every rupee with private, personal finance insights.</p>
+      <ul class="auth-feature-list">
+        <li><i class="bi bi-shield-check"></i> Secure per-user accounts</li>
+        <li><i class="bi bi-pie-chart"></i> Smart spending analytics</li>
+        <li><i class="bi bi-piggy-bank"></i> Monthly &amp; category budgets</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="auth-card-wrap">
+    <div class="auth-card">
+      <div class="d-lg-none auth-mobile-brand mb-4">
+        <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
+        <span class="fw-bold fs-5">Cloud Expense Tracker</span>
+      </div>
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-subtitle">Sign in to continue to your personal dashboard.</p>
+
+      <form method="post" action="{{ url_for('login') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+        {% if errors.get('credentials') %}
+          <div class="alert alert-danger saas-alert" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>{{ errors['credentials'] }}
+          </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold">Email Address</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-envelope"></i>
+            <input type="email" class="form-control" id="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="you@example.com" autocomplete="email" maxlength="255" required autofocus>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <label for="password" class="form-label fw-semibold">Password</label>
+            <a href="{{ url_for('forgot_password') }}" class="small text-decoration-none">Forgot password?</a>
+          </div>
+          <div class="input-icon-wrap">
+            <i class="bi bi-lock"></i>
+            <input type="password" class="form-control password-input" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" maxlength="128" required>
+            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="remember" name="remember">
+          <label class="form-check-label" for="remember">Remember me on this device</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit w-100" data-loading-text="Signing in...">
+          <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+        </button>
+      </form>
+
+      <p class="auth-switch mb-0">
+        New to Cloud Expense Tracker?
+        <a href="{{ url_for('register') }}" class="fw-semibold text-decoration-none">Create an account</a>
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

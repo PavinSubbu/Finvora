@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}All Expenses | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">All Expenses</h2>
+      <p class="page-subtitle mb-0">
+        Search, filter, edit, or delete your recorded expenses.
+      </p>
+    </div>
+    <div class="page-actions d-flex flex-wrap gap-2">
+      <a href="{{ url_for('receipts.receipts_page') }}" class="btn btn-outline-primary">
+        <i class="bi bi-upc-scan me-1"></i>
+        Scan Receipt
+      </a>
+      <a href="{{ url_for('add_expense') }}" class="btn btn-primary btn-add-expense">
+        <i class="bi bi-plus-lg me-1"></i>
+        Add Expense
+      </a>
+    </div>
+  </div>
+
+  <!-- Search and Filter Controls -->
+  <section class="saas-card mb-4" aria-label="Search and filter expenses">
+    <form method="get" action="{{ url_for('expenses_page') }}" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="filterTitle" class="form-label small fw-semibold text-muted">Search Title</label>
+        <input
+          type="search"
+          class="form-control"
+          id="filterTitle"
+          name="q"
+          value="{{ search_query }}"
+          placeholder="e.g. Coffee, Grocery..."
+          maxlength="100"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label for="filterCategory" class="form-label small fw-semibold text-muted">Category</label>
+        <select class="form-select" id="filterCategory" name="category">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label for="filterDate" class="form-label small fw-semibold text-muted">Date</label>
+        <input
+          type="date"
+          class="form-control"
+          id="filterDate"
+          name="date"
+          value="{{ selected_date }}"
+        >
+      </div>
+
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-funnel me-1"></i>Filter
+        </button>
+        {% if search_query or selected_category or selected_date %}
+          <a href="{{ url_for('expenses_page') }}" class="btn btn-outline-secondary" title="Clear filters" aria-label="Clear filters">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <!-- Expenses Table -->
+  <section class="saas-card" aria-label="All expenses list">
+    <div class="card-header-bar d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+      <div>
+        <h3 class="card-title mb-1">Expense Records</h3>
+        <p class="card-subtitle mb-0" aria-live="polite">
+          Showing {{ expenses|length }} matching {{ "expense" if expenses|length == 1 else "expenses" }}
+          &middot; Filtered total: <strong>{{ filtered_total|money }}</strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Description</th>
+            <th scope="col">Category</th>
+            <th scope="col">Date</th>
+            <th scope="col" class="text-end">Amount</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expense in expenses %}
+            <tr>
+              <td class="fw-semibold text-dark" data-label="Title">{{ expense.title }}</td>
+              <td class="text-muted expense-description" data-label="Description">{{ expense.description or "—" }}</td>
+              <td data-label="Category">
+                <span class="category-badge category-{{ expense.category|lower }}">
+                  {{ expense.category }}
+                </span>
+              </td>
+              <td class="text-muted text-nowrap" data-label="Date">{{ expense.date }}</td>
+              <td class="text-end fw-semibold text-nowrap" data-label="Amount">{{ expense.amount|money }}</td>
+              <td class="text-end text-nowrap" data-label="Actions">
+                <a
+                  href="{{ url_for('edit_expense', expense_id=expense.id) }}"
+                  class="btn btn-sm btn-icon-action"
+                  title="Edit expense"
+                  aria-label="Edit {{ expense.title }}"
+                >
+                  <i class="bi bi-pencil-square"></i>
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-icon-action btn-icon-danger js-delete-trigger"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteExpenseModal"
+                  data-expense-title="{{ expense.title }}"
+                  data-delete-url="{{ url_for('delete_expense', expense_id=expense.id) }}"
+                  title="Delete expense"
+                  aria-label="Delete {{ expense.title }}"
+                >
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-5">
+                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                {% if search_query or selected_category or selected_date %}
+                  No expenses match your current search or filter criteria.
+                {% else %}
+                  No expenses recorded yet. Click <strong>Add Expense</strong> to create your first one!
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Debts | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">Debts &amp; Loans</h2>
+      <p class="page-subtitle mb-0">Track outstanding balances, EMIs, interest paid, due dates, and repayment history.</p>
+    </div>
+    <div class="page-actions d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('phase9.debts_export') }}" class="btn btn-outline-primary" download><i class="bi bi-download me-1"></i>Export CSV</a>
+      <a href="{{ url_for('phase9.repayment_planner') }}" class="btn btn-outline-secondary"><i class="bi bi-signpost-split me-1"></i>Repayment Planner</a>
+      <a href="{{ url_for('phase9.debt_add') }}" class="btn btn-primary btn-add-expense"><i class="bi bi-plus-lg me-1"></i>Add Debt</a>
+    </div>
+  </div>
+
+  <section class="row g-3 g-xl-4 mb-4" aria-label="Debt summary">
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Total Outstanding Debt</span><span class="kpi-icon kpi-icon-primary"><i class="bi bi-bank2"></i></span></div>
+        <div class="kpi-value">{{ total_outstanding|money }}</div>
+        <div class="kpi-foot text-muted">Active debt balances</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Monthly EMI Obligations</span><span class="kpi-icon kpi-icon-indigo"><i class="bi bi-calendar-check"></i></span></div>
+        <div class="kpi-value">{{ total_monthly_emi|money }}</div>
+        <div class="kpi-foot text-muted">Scheduled EMIs + card minimums</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Total Interest Paid</span><span class="kpi-icon kpi-icon-amber"><i class="bi bi-percent"></i></span></div>
+        <div class="kpi-value">{{ total_interest_paid|money }}</div>
+        <div class="kpi-foot text-muted">Across recorded repayments</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Overdue Debts</span><span class="kpi-icon {{ 'kpi-icon-danger' if overdue_count else 'kpi-icon-emerald' }}"><i class="bi bi-exclamation-triangle"></i></span></div>
+        <div class="kpi-value">{{ overdue_count }}</div>
+        <div class="kpi-foot text-muted">Past due date with balance remaining</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Filter debts">
+    <a href="{{ url_for('phase9.debts_page') }}" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline-secondary' }}">All</a>
+    {% for status in statuses %}
+      <a href="{{ url_for('phase9.debts_page', status=status) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == status else 'btn-outline-secondary' }}">{{ status|title }}</a>
+    {% endfor %}
+  </div>
+
+  <section class="saas-card" aria-label="Debt accounts">
+    <div class="card-header-bar">
+      <h3 class="card-title mb-1">Debt Accounts</h3>
+      <p class="card-subtitle mb-0">Interest arises from reducing-balance, flat-rate, or revolving credit terms.</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table" id="debtsTable">
+        <thead>
+          <tr>
+            <th scope="col">Lender &amp; Type</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Outstanding</th>
+            <th scope="col" class="text-end">EMI / Minimum</th>
+            <th scope="col">Rate</th>
+            <th scope="col">Next Due</th>
+            <th scope="col">Progress</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            {% set debt = item.debt %}
+            {% set metrics = item.metrics %}
+            <tr>
+              <td data-label="Lender">
+                <div class="fw-semibold text-dark">{{ debt.lender_name }}</div>
+                <span class="category-badge category-income">{{ debt.loan_type }}</span>
+                <div class="small text-muted mt-1">{{ debt.interest_method.replace('_', ' ')|title }}</div>
+              </td>
+              <td data-label="Status">
+                <span class="badge {{ 'bg-success-subtle text-success' if debt.status == 'active' else 'bg-primary-subtle text-primary-emphasis' if debt.status == 'closed' else 'bg-secondary-subtle text-secondary' }}">{{ debt.status|title }}</span>
+                {% if metrics.overdue %}<span class="badge bg-danger-subtle text-danger ms-1">Overdue</span>{% endif %}
+              </td>
+              <td class="text-end fw-semibold text-nowrap" data-label="Outstanding">
+                {{ metrics.outstanding|money }}
+                <div class="small text-muted fw-normal">of {{ debt.opening_outstanding_balance|money }}</div>
+              </td>
+              <td class="text-end text-nowrap" data-label="EMI / Minimum">
+                {% if debt.interest_method == 'revolving' or debt.loan_type == 'Credit Card' %}
+                  {{ debt.minimum_payment|money }}<div class="small text-muted">minimum</div>
+                {% else %}
+                  {{ debt.emi_amount|money }}<div class="small text-muted">EMI</div>
+                {% endif %}
+              </td>
+              <td data-label="Rate">{{ "%.3f"|format(debt.annual_interest_rate|float)|replace('.000', '') }}%</td>
+              <td data-label="Next Due">
+                {% if metrics.next_due_date %}
+                  <span class="{{ 'text-danger fw-semibold' if metrics.overdue else 'text-muted' }}">{{ metrics.next_due_date }}</span>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td data-label="Progress" style="min-width: 120px;">
+                <div class="progress budget-progress" role="progressbar" aria-valuenow="{{ metrics.progress_percent|round(1) }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ debt.lender_name }} repayment progress">
+                  <div class="progress-bar bg-success" style="width: {{ metrics.progress_percent }}%"></div>
+                </div>
+                <div class="small text-muted mt-1">{{ "%.1f"|format(metrics.progress_percent) }}% repaid &middot; {{ metrics.remaining_installments }} installments left</div>
+              </td>
+              <td class="text-end text-nowrap" data-label="Actions">
+                <a href="{{ url_for('phase9.debt_detail', debt_id=debt.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                <a href="{{ url_for('phase9.debt_edit', debt_id=debt.id) }}" class="btn btn-sm btn-icon-action" title="Edit debt" aria-label="Edit {{ debt.lender_name }}"><i class="bi bi-pencil-square"></i></a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center text-muted py-5">
+                <i class="bi bi-bank2 fs-3 d-block mb-2"></i>
+                {% if status_filter %}No debts match the selected status.{% else %}No debts tracked yet. Click <strong>Add Debt</strong> to get started.{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

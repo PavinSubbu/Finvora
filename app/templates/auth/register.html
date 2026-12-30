@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Create Account | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-visual d-none d-lg-flex">
+    <div class="auth-visual-inner">
+      <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
+      <h1>Start your financial clarity journey.</h1>
+      <p>Create a private account and keep every expense, budget, and report isolated to you.</p>
+      <ul class="auth-feature-list">
+        <li><i class="bi bi-globe2"></i> Default currency: Indian Rupee (₹)</li>
+        <li><i class="bi bi-moon-stars"></i> Light &amp; dark themes</li>
+        <li><i class="bi bi-lock"></i> Passwords protected with scrypt hashing</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="auth-card-wrap">
+    <div class="auth-card">
+      <div class="d-lg-none auth-mobile-brand mb-4">
+        <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
+        <span class="fw-bold fs-5">Cloud Expense Tracker</span>
+      </div>
+      <h2 class="auth-title">Create your account</h2>
+      <p class="auth-subtitle">Join and take control of your personal finances.</p>
+
+      <form method="post" action="{{ url_for('register') }}" novalidate id="registerForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label for="full_name" class="form-label fw-semibold">Full Name</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-person"></i>
+            <input type="text" class="form-control {% if errors.get('full_name') %}is-invalid{% endif %}" id="full_name" name="full_name" value="{{ form_data.get('full_name', '') }}" placeholder="Your full name" autocomplete="name" maxlength="120" required autofocus>
+          </div>
+          {% if errors.get('full_name') %}<div class="invalid-feedback d-block">{{ errors['full_name'] }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold">Email Address</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-envelope"></i>
+            <input type="email" class="form-control {% if errors.get('email') %}is-invalid{% endif %}" id="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="you@example.com" autocomplete="email" maxlength="255" required>
+          </div>
+          {% if errors.get('email') %}<div class="invalid-feedback d-block">{{ errors['email'] }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label fw-semibold">Password</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-lock"></i>
+            <input type="password" class="form-control password-input {% if errors.get('password') %}is-invalid{% endif %}" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" maxlength="128" minlength="8" data-strength-source required>
+            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="password-strength mt-2" aria-live="polite">
+            <div class="strength-bars"><span></span><span></span><span></span><span></span></div>
+            <small class="strength-label text-muted">Use letters, numbers, and symbols</small>
+          </div>
+          {% if errors.get('password') %}<div class="invalid-feedback d-block">{{ errors['password'] }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+          <div class="input-icon-wrap">
+            <i class="bi bi-shield-lock"></i>
+            <input type="password" class="form-control password-input {% if errors.get('password') %}is-invalid{% endif %}" id="confirm_password" name="confirm_password" placeholder="Re-enter your password" autocomplete="new-password" maxlength="128" data-confirm-source="password" required>
+            <button type="button" class="password-toggle" data-toggle-password="confirm_password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="invalid-feedback d-block d-none" id="confirmPasswordFeedback">Passwords do not match.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary auth-submit w-100" data-loading-text="Creating account...">
+          <i class="bi bi-person-plus me-1"></i>Create Account
+        </button>
+      </form>
+
+      <p class="auth-switch mb-0">
+        Already have an account?
+        <a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none">Sign in</a>
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

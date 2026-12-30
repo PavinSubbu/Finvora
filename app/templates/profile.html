@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Profile | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">Profile</h2>
+      <p class="page-subtitle mb-0">Manage your personal info, preferences, and account security.</p>
+    </div>
+    <div class="page-actions d-flex gap-2">
+      <a href="{{ url_for('change_password') }}" class="btn btn-outline-secondary"><i class="bi bi-key me-1"></i>Change Password</a>
+    </div>
+  </div>
+
+  <section class="row g-4 mb-4">
+    <div class="col-12 col-lg-4">
+      <div class="saas-card h-100 text-center profile-summary-card">
+        <div class="profile-avatar-lg mx-auto mb-3">{{ current_user.initials }}</div>
+        <h3 class="fw-bold mb-1">{{ current_user.full_name }}</h3>
+        <p class="text-muted mb-3">{{ current_user.email }}</p>
+        <span class="badge {{ 'bg-success-subtle text-success' if current_user.email_verified else 'bg-warning-subtle text-warning' }}">
+          {{ "Email verified" if current_user.email_verified else "Active account" }}
+        </span>
+        <hr>
+        <div class="text-start small">
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Member since</span><span>{{ member_since.strftime("%d %b %Y") if member_since else "—" }}</span></div>
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Last login</span><span>{{ last_login.strftime("%d %b %Y, %H:%M UTC") if last_login else "—" }}</span></div>
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Last login IP</span><span>{{ last_login_ip or "—" }}</span></div>
+          <div class="py-1">
+            <span class="text-muted d-block">Device</span>
+            <span class="small text-break">{{ last_login_user_agent or "—" }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Preferred currency</span><span>{{ current_user.currency }} ({{ current_user.display_currency_symbol }})</span></div>
+          <div class="d-flex justify-content-between py-1"><span class="text-muted">Theme</span><span class="text-capitalize">{{ current_user.theme }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+      <div class="saas-card mb-4">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Personal Information &amp; Preferences</h3>
+          <p class="card-subtitle mb-0">Update your display name, currency, and theme.</p>
+        </div>
+        <form method="post" action="{{ url_for('profile_page') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="full_name" class="form-label fw-semibold">Full Name</label>
+              <input type="text" class="form-control {% if errors.get('full_name') %}is-invalid{% endif %}" id="full_name" name="full_name" value="{{ current_user.full_name }}" maxlength="120" required>
+              {% if errors.get('full_name') %}<div class="invalid-feedback">{{ errors['full_name'] }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Email Address</label>
+              <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+              <div class="form-text">Email changes require a separate verification process.</div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="currency" class="form-label fw-semibold">Currency Preference</label>
+              <select class="form-select {% if errors.get('currency') %}is-invalid{% endif %}" id="currency" name="currency">
+                {% for code, symbol in currency_options.items() %}
+                  <option value="{{ code }}" {% if current_user.currency == code %}selected{% endif %}>{{ code }} ({{ symbol }})</option>
+                {% endfor %}
+              </select>
+              {% if errors.get('currency') %}<div class="invalid-feedback">{{ errors['currency'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-sm-6">
+              <label for="theme" class="form-label fw-semibold">Theme Preference</label>
+              <select class="form-select {% if errors.get('theme') %}is-invalid{% endif %}" id="theme" name="theme">
+                {% for option in theme_options %}
+                  <option value="{{ option }}" {% if current_user.theme == option %}selected{% endif %} class="text-capitalize">{{ option|capitalize }}</option>
+                {% endfor %}
+              </select>
+              {% if errors.get('theme') %}<div class="invalid-feedback">{{ errors['theme'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button type="submit" class="btn btn-primary" data-loading-text="Saving..."><i class="bi bi-check2-circle me-1"></i>Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="saas-card">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Session Security</h3>
+          <p class="card-subtitle mb-0">Sign out of every browser and device using your account.</p>
+        </div>
+        <form method="post" action="{{ url_for('logout_all') }}" class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="small text-muted">This invalidates all active sessions, including this one. You will need to sign in again.</div>
+          <button type="submit" class="btn btn-outline-danger text-nowrap"><i class="bi bi-box-arrow-right me-1"></i>Logout from All Devices</button>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}

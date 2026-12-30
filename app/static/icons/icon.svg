@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" rx="40" fill="#2563eb"/>
+  <path d="M56 122c0-20 14-36 33-39 5-17 20-29 38-29 22 0 39 17 39 39 0 2 0 4-.3 6 8 5 13.3 13.7 13.3 23.5 0 15.5-12.5 28-28 28H68c-6.6 0-12-5.4-12-12v-16.5z" fill="#eff6ff" opacity="0.25"/>
+  <circle cx="96" cy="96" r="46" fill="#ffffff"/>
+  <text x="96" y="114" text-anchor="middle" font-family="Arial, sans-serif" font-size="58" font-weight="bold" fill="#2563eb">₹</text>
+</svg>

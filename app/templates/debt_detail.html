@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}{{ debt.lender_name }} | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">{{ debt.lender_name }}</h2>
+      <p class="page-subtitle mb-0"><span class="category-badge category-income">{{ debt.loan_type }}</span> &middot; {{ debt.interest_method.replace('_', ' ')|title }} &middot; {{ "%.3f"|format(debt.annual_interest_rate|float)|replace('.000', '') }}% annual rate</p>
+    </div>
+    <div class="page-actions d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('phase9.debts_page') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>All Debts</a>
+      <a href="{{ url_for('phase9.debt_edit', debt_id=debt.id) }}" class="btn btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Edit</a>
+      {% if debt.status == 'active' and metrics.outstanding <= 0 %}
+        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmActionModal" data-confirm-title="Close Debt" data-confirm-message="Mark &quot;{{ debt.lender_name }}&quot; as closed? Payment history is preserved." data-confirm-action="{{ url_for('phase9.debt_close', debt_id=debt.id) }}" data-confirm-button="Close Debt" data-confirm-class="btn-success"><i class="bi bi-check2-circle me-1"></i>Close Debt</button>
+      {% endif %}
+      {% if debt.status != 'archived' %}
+        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#confirmActionModal" data-confirm-title="Archive Debt" data-confirm-message="Archive &quot;{{ debt.lender_name }}&quot;? Payment history is preserved and the balance is excluded from active metrics." data-confirm-action="{{ url_for('phase9.debt_archive', debt_id=debt.id) }}" data-confirm-button="Archive Debt"><i class="bi bi-archive me-1"></i>Archive</button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if metrics.overdue %}
+    <div class="alert alert-danger saas-alert d-flex align-items-center gap-2 mb-4" role="alert">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>This payment is overdue. Next due date was {{ debt.due_date }}.</span>
+    </div>
+  {% endif %}
+
+  <section class="row g-3 g-xl-4 mb-4" aria-label="Debt metrics">
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Outstanding Principal</span><span class="kpi-icon kpi-icon-primary"><i class="bi bi-bank2"></i></span></div>
+        <div class="kpi-value">{{ metrics.outstanding|money }}</div>
+        <div class="kpi-foot text-muted">Opening {{ debt.opening_outstanding_balance|money }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Total Interest Paid</span><span class="kpi-icon kpi-icon-amber"><i class="bi bi-percent"></i></span></div>
+        <div class="kpi-value">{{ metrics.interest_paid|money }}</div>
+        <div class="kpi-foot text-muted">Interest is an expense; principal reduces debt</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Remaining Installments</span><span class="kpi-icon kpi-icon-indigo"><i class="bi bi-list-ol"></i></span></div>
+        <div class="kpi-value">{{ metrics.remaining_installments }}</div>
+        <div class="kpi-foot text-muted">{{ metrics.emi_count }} EMI payments recorded</div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Next Due Date</span><span class="kpi-icon {{ 'kpi-icon-danger' if metrics.overdue else 'kpi-icon-emerald' }}"><i class="bi bi-calendar-event"></i></span></div>
+        <div class="kpi-value fs-4">{{ metrics.next_due_date or "—" }}</div>
+        <div class="kpi-foot text-muted">
+          {% if debt.interest_method == 'revolving' or debt.loan_type == 'Credit Card' %}Minimum {{ debt.minimum_payment|money }} (revolving){% else %}EMI {{ debt.emi_amount|money }}{% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="saas-card mb-4" aria-label="Repayment progress">
+    <div class="d-flex justify-content-between small mb-1">
+      <span class="fw-semibold">Principal repaid</span>
+      <span class="text-muted">{{ metrics.principal_paid|money }} of {{ debt.opening_outstanding_balance|money }} ({{ "%.1f"|format(metrics.progress_percent) }}%)</span>
+    </div>
+    <div class="progress budget-progress mb-2" role="progressbar" aria-valuenow="{{ metrics.progress_percent|round(1) }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar bg-success" style="width: {{ metrics.progress_percent }}%"></div>
+    </div>
+    <div class="small text-muted">
+      Status: <span class="badge {{ 'bg-success-subtle text-success' if debt.status == 'active' else 'bg-primary-subtle text-primary-emphasis' if debt.status == 'closed' else 'bg-secondary-subtle text-secondary' }}">{{ debt.status|title }}</span>
+      {% if debt.start_date %} &middot; Started {{ debt.start_date }}{% endif %}
+      {% if debt.notes %} &middot; {{ debt.notes }}{% endif %}
+    </div>
+  </section>
+
+  {% if debt.status == 'active' %}
+  <section class="saas-card mb-4" aria-label="Record repayment">
+    <div class="card-header-bar">
+      <h3 class="card-title mb-1">Record Repayment</h3>
+      <p class="card-subtitle mb-0">Partial payments, extra principal payments, and settlements are supported. Duplicate submissions are rejected automatically.</p>
+    </div>
+    <form method="post" action="{{ url_for('phase9.debt_payment', debt_id=debt.id) }}" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-12 col-md-3">
+        <label for="payment_amount" class="form-label small fw-semibold">Amount (INR) <span class="text-danger">*</span></label>
+        <input type="number" step="0.01" min="0.01" inputmode="decimal" class="form-control" id="payment_amount" name="amount" placeholder="0.00" required>
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="payment_type" class="form-label small fw-semibold">Payment Type</label>
+        <select class="form-select" id="payment_type" name="payment_type">
+          {% for value in payment_types %}
+            <option value="{{ value }}" {% if value == 'emi' and debt.interest_method == 'revolving' %}disabled{% elif value == 'emi' %}selected{% endif %}>{{ value.replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+        <div class="form-text">Revolving debt payments reduce principal directly.</div>
+      </div>
+      <div class="col-12 col-md-2">
+        <label for="payment_date" class="form-label small fw-semibold">Date</label>
+        <input type="date" class="form-control" id="payment_date" name="payment_date" value="{{ today.isoformat() }}" required>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="payment_notes" class="form-label small fw-semibold">Notes</label>
+        <input type="text" class="form-control" id="payment_notes" name="notes" maxlength="300" placeholder="Optional note">
+      </div>
+      <div class="col-12 d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary" data-loading-text="Recording..."><i class="bi bi-check2-circle me-1"></i>Record Payment</button>
+      </div>
+    </form>
+  </section>
+  {% else %}
+    <div class="alert alert-secondary saas-alert mb-4">This debt is {{ debt.status }}. Repayment history is preserved for reference.</div>
+  {% endif %}
+
+  {% if schedule_preview %}
+  <section class="saas-card mb-4" aria-label="Estimated amortization schedule">
+    <div class="card-header-bar d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+      <div>
+        <h3 class="card-title mb-1">Estimated Amortization Schedule</h3>
+        <p class="card-subtitle mb-0">Estimate from today on remaining balance: EMI {{ schedule_preview.monthly_emi|money }}, total interest {{ schedule_preview.total_interest|money }}, completion {{ schedule_preview.completion_date }}. Estimates are illustrative.</p>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Due Date</th>
+            <th scope="col" class="text-end">Opening</th>
+            <th scope="col" class="text-end">Principal</th>
+            <th scope="col" class="text-end">Interest</th>
+            <th scope="col" class="text-end">Payment</th>
+            <th scope="col" class="text-end">Closing</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in schedule_preview.schedule %}
+            <tr>
+              <td class="text-muted" data-label="Period">{{ row.period }}</td>
+              <td class="text-muted text-nowrap" data-label="Due Date">{{ row.due_date }}</td>
+              <td class="text-end" data-label="Opening">{{ row.opening_balance|money }}</td>
+              <td class="text-end" data-label="Principal">{{ row.principal_component|money }}</td>
+              <td class="text-end" data-label="Interest">{{ row.interest_component|money }}</td>
+              <td class="text-end fw-semibold" data-label="Payment">{{ row.payment|money }}</td>
+              <td class="text-end" data-label="Closing">{{ row.closing_balance|money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% elif debt.interest_method == 'revolving' or debt.loan_type == 'Credit Card' %}
+    <div class="alert alert-info saas-alert mb-4"><i class="bi bi-info-circle me-1"></i>Revolving credit card debt is not auto-amortized with an EMI schedule. Use the Repayment Planner or record payments to reduce the balance.</div>
+  {% endif %}
+
+  <section class="saas-card" aria-label="Repayment history">
+    <div class="card-header-bar">
+      <h3 class="card-title mb-1">Repayment History</h3>
+      <p class="card-subtitle mb-0">Total paid {{ metrics.total_paid|money }} across {{ payments|length }} {{ "payment" if payments|length == 1 else "payments" }}</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Type</th>
+            <th scope="col" class="text-end">Principal</th>
+            <th scope="col" class="text-end">Interest</th>
+            <th scope="col" class="text-end">Total Amount</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in payments %}
+            <tr>
+              <td class="text-muted text-nowrap" data-label="Date">{{ payment.payment_date }}</td>
+              <td data-label="Type"><span class="badge text-bg-light border">{{ payment.payment_type.replace('_', ' ')|title }}</span></td>
+              <td class="text-end" data-label="Principal">{{ payment.principal_component|money }}</td>
+              <td class="text-end" data-label="Interest">{{ payment.interest_component|money }}</td>
+              <td class="text-end fw-semibold" data-label="Amount">{{ payment.amount|money }}</td>
+              <td class="text-muted" data-label="Notes">{{ payment.notes or "—" }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No repayments recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

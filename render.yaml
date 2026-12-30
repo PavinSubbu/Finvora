@@ -1,0 +1,68 @@
+# Render Blueprint for Cloud Expense Tracker (Phase 13 production-ready)
+#
+# Deploy using Neon PostgreSQL (free tier). Run migrations explicitly before
+# switching traffic:
+#   flask --app wsgi:app db upgrade head
+# Free-tier Render uses ephemeral disk, so RECEIPT_PERSIST_FILES=false keeps
+# local OCR working in memory while storing parsed data in Neon PostgreSQL.
+# Set RECEIPT_PERSIST_FILES=true only if you attach a persistent disk/volume.
+# Never expose local Ollama publicly; cloud AI stays disabled by default.
+services:
+  - type: web
+    name: cloud-expense-tracker
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /readyz
+    autoDeploy: false
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: ALLOW_PUBLIC_REGISTRATION
+        value: "true"
+      - key: SESSION_LIFETIME_HOURS
+        value: "12"
+      - key: AI_ENABLED
+        value: "false"
+      - key: AI_PROVIDER
+        value: "rules"
+      - key: AI_CLOUD_ENABLED
+        value: "false"
+      - key: AI_CLOUD_FALLBACK
+        value: "false"
+      - key: AI_CLOUD_OPT_IN
+        value: "false"
+      - key: RECEIPT_OCR_ENABLED
+        value: "true"
+      - key: RECEIPT_PERSIST_FILES
+        value: "false"
+      - key: RECEIPT_MAX_IMAGE_MB
+        value: "10"
+      - key: RECEIPT_MAX_PDF_MB
+        value: "15"
+      - key: RECEIPT_STORAGE_DIR
+        value: "/tmp/cloud-expense-receipts"
+      - key: MAIL_BACKEND
+        value: resend
+      - key: MAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_USE_TLS
+        value: "true"

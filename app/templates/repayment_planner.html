@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}Repayment Planner | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">Repayment Planner</h2>
+      <p class="page-subtitle mb-0">Compare Debt Snowball (smallest balance first) and Debt Avalanche (highest rate first) strategies.</p>
+    </div>
+    <div class="page-actions d-flex gap-2">
+      <a href="{{ url_for('phase9.debts_page') }}" class="btn btn-outline-secondary"><i class="bi bi-bank2 me-1"></i>Manage Debts</a>
+      <a href="{{ url_for('phase9.emi_calculator') }}" class="btn btn-outline-primary"><i class="bi bi-calculator me-1"></i>EMI Calculator</a>
+    </div>
+  </div>
+
+  <section class="saas-card mb-4" aria-label="Planner inputs">
+    <form method="get" action="{{ url_for('phase9.repayment_planner') }}" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="method" class="form-label fw-semibold">Strategy</label>
+        <select class="form-select" id="method" name="method">
+          <option value="avalanche" {% if method == 'avalanche' %}selected{% endif %}>Debt Avalanche — highest interest rate first</option>
+          <option value="snowball" {% if method == 'snowball' %}selected{% endif %}>Debt Snowball — smallest balance first</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="extra" class="form-label fw-semibold">Extra Monthly Budget (INR)</label>
+        <input type="number" step="0.01" min="0" inputmode="decimal" class="form-control {% if errors.get('extra') %}is-invalid{% endif %}" id="extra" name="extra" value="{{ extra_raw }}" placeholder="e.g. 5000">
+        {% if errors.get('extra') %}<div class="invalid-feedback">{{ errors['extra'] }}</div>{% endif %}
+      </div>
+      <div class="col-12 col-md-3">
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-play-fill me-1"></i>Build Plan</button>
+      </div>
+      <div class="col-12">
+        <div class="form-text">Uses active debts, their EMIs/minimum payments, and the extra monthly amount. Minimum payments are always respected before extra funds are directed to the priority debt.</div>
+      </div>
+    </form>
+  </section>
+
+  {% if not has_debts %}
+    <section class="saas-card text-center py-5">
+      <i class="bi bi-signpost-split fs-2 text-muted d-block mb-2"></i>
+      <p class="text-muted mb-3">No active debts with an outstanding balance are available to plan. Add a debt first to see a repayment strategy.</p>
+      <a href="{{ url_for('phase9.debt_add') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Debt</a>
+    </section>
+  {% else %}
+    {% if selected_plan.insufficient %}
+      <div class="alert alert-danger saas-alert d-flex align-items-start gap-2 mb-4" role="alert">
+        <i class="bi bi-exclamation-octagon-fill mt-1"></i>
+        <div>
+          <strong>Repayment budget is insufficient.</strong>
+          <div>{{ selected_plan.error or "Increase your extra monthly budget or minimum payments to create a viable plan." }}</div>
+          {% if selected_plan.negative_amortization %}<div class="small mt-1">Negative amortization detected: monthly payments do not cover accruing interest.</div>{% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <section class="row g-3 g-xl-4 mb-4" aria-label="Selected plan summary">
+      <div class="col-6 col-xl-3">
+        <div class="saas-card kpi-card h-100">
+          <div class="kpi-top"><span class="kpi-label">Strategy</span><span class="kpi-icon kpi-icon-primary"><i class="bi bi-signpost-split"></i></span></div>
+          <div class="kpi-value fs-4">{{ selected_plan.method_label }}</div>
+          <div class="kpi-foot text-muted">Monthly budget {{ selected_plan.monthly_budget|money }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="saas-card kpi-card h-100">
+          <div class="kpi-top"><span class="kpi-label">Estimated Debt-Free Date</span><span class="kpi-icon kpi-icon-emerald"><i class="bi bi-calendar2-check"></i></span></div>
+          <div class="kpi-value fs-4">{{ selected_plan.debt_free_date or "Not reached" }}</div>
+          <div class="kpi-foot text-muted">{{ selected_plan.months ~ " months" if selected_plan.months is not none else "Budget insufficient" }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="saas-card kpi-card h-100">
+          <div class="kpi-top"><span class="kpi-label">Estimated Interest Cost</span><span class="kpi-icon kpi-icon-amber"><i class="bi bi-percent"></i></span></div>
+          <div class="kpi-value">{{ selected_plan.total_interest|money }}</div>
+          <div class="kpi-foot text-muted">Total paid {{ selected_plan.total_paid|money }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="saas-card kpi-card h-100">
+          <div class="kpi-top"><span class="kpi-label">Payoff Order</span><span class="kpi-icon kpi-icon-indigo"><i class="bi bi-list-ol"></i></span></div>
+          <div class="kpi-value fs-6">{{ selected_plan.order|join(" → ") if selected_plan.order else "—" }}</div>
+          <div class="kpi-foot text-muted">Priority order for extra payments</div>
+        </div>
+      </div>
+    </section>
+
+    {% if comparison %}
+    <section class="saas-card mb-4" aria-label="Strategy comparison">
+      <div class="card-header-bar">
+        <h3 class="card-title mb-1">Method Comparison</h3>
+        <p class="card-subtitle mb-0">Estimates under the same monthly budget; no outcome is guaranteed.</p>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 saas-table">
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">Estimated Months</th>
+              <th scope="col">Estimated Debt-Free Date</th>
+              <th scope="col" class="text-end">Estimated Interest</th>
+              <th scope="col" class="text-end">Estimated Total Paid</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for key in ['snowball', 'avalanche'] %}
+              {% set plan = plans[key] %}
+              <tr class="{{ 'table-primary' if plan.method == method else '' }}">
+                <td class="fw-semibold" data-label="Method">{{ plan.method_label }} {% if plan.method == method %}<span class="badge bg-primary-subtle text-primary-emphasis">Selected</span>{% endif %}</td>
+                <td data-label="Months">{{ plan.months if plan.months is not none else "Insufficient budget" }}</td>
+                <td data-label="Debt-Free Date">{{ plan.debt_free_date or "—" }}</td>
+                <td class="text-end" data-label="Interest">{{ plan.total_interest|money }}</td>
+                <td class="text-end" data-label="Total Paid">{{ plan.total_paid|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="small text-muted mt-2">
+        {% if comparison.cheaper_method == 'tie' %}
+          Both strategies estimate the same interest cost for these debts and budget.
+        {% else %}
+          {{ comparison.cheaper_method|title }} estimates {{ comparison.interest_difference|money }} less interest and a {{ comparison.months_difference }} month difference in payoff time under these assumptions.
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="row g-4 mb-4">
+      <div class="col-12 col-xl-5">
+        <div class="saas-card h-100">
+          <div class="card-header-bar">
+            <h3 class="card-title mb-1">Active Debts in Plan</h3>
+            <p class="card-subtitle mb-0">Balances and minimum payments used</p>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0 saas-table">
+              <thead><tr><th scope="col">Debt</th><th scope="col" class="text-end">Balance</th><th scope="col" class="text-end">Rate</th><th scope="col" class="text-end">Minimum</th></tr></thead>
+              <tbody>
+                {% for row in debt_rows %}
+                  <tr>
+                    <td data-label="Debt"><a href="{{ url_for('phase9.debt_detail', debt_id=row.debt.id) }}" class="fw-semibold text-decoration-none">{{ row.debt.lender_name }}</a><div class="small text-muted">{{ row.debt.loan_type }}</div></td>
+                    <td class="text-end" data-label="Balance">{{ row.metrics.outstanding|money }}</td>
+                    <td class="text-end" data-label="Rate">{{ "%.3f"|format(row.debt.annual_interest_rate|float)|replace('.000', '') }}%</td>
+                    <td class="text-end" data-label="Minimum">{{ row.minimum_payment|money }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-7">
+        <div class="saas-card h-100">
+          <div class="card-header-bar">
+            <h3 class="card-title mb-1">Assumptions &amp; Disclaimer</h3>
+            <p class="card-subtitle mb-0">Read before relying on any estimate</p>
+          </div>
+          <ul class="assumption-list mb-2">
+            {% for item in selected_plan.assumptions %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+          <div class="alert alert-info py-2 small mb-0"><i class="bi bi-info-circle me-1"></i>This planner is an illustrative estimate based on the figures entered. It does not guarantee payoff dates, interest costs, or lender outcomes.</div>
+        </div>
+      </div>
+    </section>
+
+    {% if selected_plan.first_month_breakdown %}
+    <section class="saas-card mb-4" aria-label="First month payment breakdown">
+      <div class="card-header-bar">
+        <h3 class="card-title mb-1">First Month Breakdown</h3>
+        <p class="card-subtitle mb-0">How your first monthly budget is allocated (minimums + extra to priority debt)</p>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 saas-table">
+          <thead><tr><th scope="col">Debt</th><th scope="col" class="text-end">Minimum</th><th scope="col" class="text-end">Extra</th><th scope="col" class="text-end">Total Paid</th><th scope="col" class="text-end">Ending Balance</th></tr></thead>
+          <tbody>
+            {% for alloc in selected_plan.first_month_breakdown %}
+              <tr>
+                <td class="fw-semibold" data-label="Debt">{{ alloc.debt_name }}</td>
+                <td class="text-end" data-label="Minimum">{{ alloc.minimum_paid|money }}</td>
+                <td class="text-end" data-label="Extra">{{ alloc.extra_paid|money }}</td>
+                <td class="text-end fw-semibold" data-label="Total Paid">{{ alloc.total_paid|money }}</td>
+                <td class="text-end" data-label="Ending Balance">{{ alloc.ending_balance|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if selected_plan.schedule %}
+    <section class="saas-card" aria-label="Monthly repayment breakdown">
+      <div class="card-header-bar d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+        <div>
+          <h3 class="card-title mb-1">Monthly Breakdown</h3>
+          <p class="card-subtitle mb-0">Estimated payment, interest, principal, and remaining balance by month</p>
+        </div>
+        <span class="badge chart-period-badge">{{ selected_plan.schedule|length }} months</span>
+      </div>
+      <div class="table-responsive planner-schedule-wrap">
+        <table class="table align-middle mb-0 saas-table">
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="text-end">Payment</th>
+              <th scope="col" class="text-end">Interest</th>
+              <th scope="col" class="text-end">Principal</th>
+              <th scope="col" class="text-end">Remaining Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in selected_plan.schedule %}
+              <tr>
+                <td class="text-muted" data-label="Month">{{ row.month }}</td>
+                <td class="text-muted text-nowrap" data-label="Date">{{ row.date }}</td>
+                <td class="text-end fw-semibold" data-label="Payment">{{ row.payment|money }}</td>
+                <td class="text-end" data-label="Interest">{{ row.interest|money }}</td>
+                <td class="text-end" data-label="Principal">{{ row.principal|money }}</td>
+                <td class="text-end" data-label="Remaining Balance">{{ row.remaining_balance|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+  {% endif %}
+{% endblock %}

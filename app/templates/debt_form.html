@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ form_title }} | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-9 col-xl-8">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+          <h2 class="page-title mb-1">{{ form_title }}</h2>
+          <p class="page-subtitle mb-0">{{ form_subtitle }}</p>
+        </div>
+        <a href="{{ url_for('phase9.debts_page') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+      </div>
+
+      <section class="saas-card">
+        <form method="post" action="{{ form_action }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="lender_name" class="form-label fw-semibold">Lender / Institution <span class="text-danger">*</span></label>
+              <input type="text" class="form-control {% if errors.get('lender_name') %}is-invalid{% endif %}" id="lender_name" name="lender_name" value="{{ form_data.get('lender_name', '') }}" maxlength="120" placeholder="e.g. HDFC Bank" required>
+              {% if errors.get('lender_name') %}<div class="invalid-feedback">{{ errors['lender_name'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="loan_type" class="form-label fw-semibold">Loan Type <span class="text-danger">*</span></label>
+              <select class="form-select {% if errors.get('loan_type') %}is-invalid{% endif %}" id="loan_type" name="loan_type" required>
+                <option value="">Select loan type...</option>
+                {% for value in loan_types %}
+                  <option value="{{ value }}" {% if form_data.get('loan_type') == value %}selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+              </select>
+              {% if errors.get('loan_type') %}<div class="invalid-feedback">{{ errors['loan_type'] }}</div>{% endif %}
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="original_principal" class="form-label fw-semibold">Original Principal (INR) <span class="text-danger">*</span></label>
+              <input type="number" step="0.01" min="0.01" inputmode="decimal" class="form-control {% if errors.get('original_principal') %}is-invalid{% endif %}" id="original_principal" name="original_principal" value="{{ form_data.get('original_principal', '') }}" placeholder="0.00" required>
+              {% if errors.get('original_principal') %}<div class="invalid-feedback">{{ errors['original_principal'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="opening_outstanding_balance" class="form-label fw-semibold">Opening Outstanding Balance (INR)</label>
+              <input type="number" step="0.01" min="0.01" inputmode="decimal" class="form-control {% if errors.get('opening_outstanding_balance') %}is-invalid{% endif %}" id="opening_outstanding_balance" name="opening_outstanding_balance" value="{{ form_data.get('opening_outstanding_balance', '') }}" placeholder="Defaults to original principal">
+              <div class="form-text">For an existing loan, enter the balance currently owed.</div>
+              {% if errors.get('opening_outstanding_balance') %}<div class="invalid-feedback">{{ errors['opening_outstanding_balance'] }}</div>{% endif %}
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="annual_interest_rate" class="form-label fw-semibold">Annual Interest Rate (%)</label>
+              <input type="number" step="0.001" min="0" max="100" inputmode="decimal" class="form-control {% if errors.get('annual_interest_rate') %}is-invalid{% endif %}" id="annual_interest_rate" name="annual_interest_rate" value="{{ form_data.get('annual_interest_rate', '0') }}" placeholder="0">
+              <div class="form-text">Enter 0 for interest-free borrowing.</div>
+              {% if errors.get('annual_interest_rate') %}<div class="invalid-feedback">{{ errors['annual_interest_rate'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-4">
+              <label for="interest_method" class="form-label fw-semibold">Interest Method <span class="text-danger">*</span></label>
+              <select class="form-select {% if errors.get('interest_method') %}is-invalid{% endif %}" id="interest_method" name="interest_method" required>
+                {% for value in interest_methods %}
+                  <option value="{{ value }}" {% if form_data.get('interest_method', 'reducing_balance') == value %}selected{% endif %}>{{ value.replace('_', ' ')|title }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Credit cards are treated as revolving and are never auto-amortized with EMI.</div>
+              {% if errors.get('interest_method') %}<div class="invalid-feedback">{{ errors['interest_method'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-4">
+              <label for="tenure_months" class="form-label fw-semibold">Tenure (months) <span class="text-danger">*</span></label>
+              <input type="number" step="1" min="1" max="600" class="form-control {% if errors.get('tenure_months') %}is-invalid{% endif %}" id="tenure_months" name="tenure_months" value="{{ form_data.get('tenure_months', '12') }}" required>
+              {% if errors.get('tenure_months') %}<div class="invalid-feedback">{{ errors['tenure_months'] }}</div>{% endif %}
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="start_date" class="form-label fw-semibold">Start Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control {% if errors.get('start_date') %}is-invalid{% endif %}" id="start_date" name="start_date" value="{{ form_data.get('start_date', '') }}" required>
+              {% if errors.get('start_date') %}<div class="invalid-feedback">{{ errors['start_date'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="due_date" class="form-label fw-semibold">Next Due Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control {% if errors.get('due_date') %}is-invalid{% endif %}" id="due_date" name="due_date" value="{{ form_data.get('due_date', '') }}" required>
+              <div class="form-text">Advances automatically after each recorded EMI.</div>
+              {% if errors.get('due_date') %}<div class="invalid-feedback">{{ errors['due_date'] }}</div>{% endif %}
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="emi_amount" class="form-label fw-semibold">Monthly EMI (INR)</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" class="form-control {% if errors.get('emi_amount') %}is-invalid{% endif %}" id="emi_amount" name="emi_amount" value="{{ form_data.get('emi_amount', '') }}" placeholder="Leave blank to estimate">
+              <div class="form-text">Leave blank to estimate using the reducing-balance EMI formula. Estimates only; final installment clears the balance.</div>
+              {% if errors.get('emi_amount') %}<div class="invalid-feedback">{{ errors['emi_amount'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="minimum_payment" class="form-label fw-semibold">Minimum Payment (for revolving / planner)</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" class="form-control {% if errors.get('minimum_payment') %}is-invalid{% endif %}" id="minimum_payment" name="minimum_payment" value="{{ form_data.get('minimum_payment', '') }}" placeholder="e.g. credit card minimum due">
+              {% if errors.get('minimum_payment') %}<div class="invalid-feedback">{{ errors['minimum_payment'] }}</div>{% endif %}
+            </div>
+
+            <div class="col-12">
+              <label for="notes" class="form-label fw-semibold">Notes</label>
+              <textarea class="form-control {% if errors.get('notes') %}is-invalid{% endif %}" id="notes" name="notes" rows="2" maxlength="500" placeholder="Optional notes, account number reference, etc.">{{ form_data.get('notes', '') }}</textarea>
+              {% if errors.get('notes') %}<div class="invalid-feedback">{{ errors['notes'] }}</div>{% endif %}
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+              <a href="{{ url_for('phase9.debts_page') }}" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-primary btn-add-expense" data-loading-text="Saving..."><i class="bi bi-check2-circle me-1"></i>{{ submit_label }}</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}

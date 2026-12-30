@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ form_title }} | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+          <h2 class="page-title mb-1">{{ form_title }}</h2>
+          <p class="page-subtitle mb-0">{{ form_subtitle }}</p>
+        </div>
+        <a href="{{ url_for('phase9.calendar_page') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Calendar</a>
+      </div>
+
+      <section class="saas-card">
+        <form method="post" action="{{ form_action }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="title" class="form-label fw-semibold">Reminder Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control {% if errors.get('title') %}is-invalid{% endif %}" id="title" name="title" value="{{ form_data.get('title', '') }}" maxlength="120" placeholder="e.g. Electricity Bill" required>
+              {% if errors.get('title') %}<div class="invalid-feedback">{{ errors['title'] }}</div>{% endif %}
+              {% if errors.get('duplicate') %}<div class="text-danger small mt-1">{{ errors['duplicate'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="reminder_type" class="form-label fw-semibold">Reminder Type</label>
+              <select class="form-select {% if errors.get('reminder_type') %}is-invalid{% endif %}" id="reminder_type" name="reminder_type">
+                {% for value in reminder_types %}
+                  <option value="{{ value }}" {% if form_data.get('reminder_type', 'custom') == value %}selected{% endif %}>{{ value.replace('_', ' ')|title }}</option>
+                {% endfor %}
+              </select>
+              {% if errors.get('reminder_type') %}<div class="invalid-feedback">{{ errors['reminder_type'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="due_date" class="form-label fw-semibold">Due Date <span class="text-danger">*</span></label>
+              <input type="date" class="form-control {% if errors.get('due_date') %}is-invalid{% endif %}" id="due_date" name="due_date" value="{{ form_data.get('due_date', '') }}" required>
+              {% if errors.get('due_date') %}<div class="invalid-feedback">{{ errors['due_date'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="amount" class="form-label fw-semibold">Amount (INR)</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" class="form-control {% if errors.get('amount') %}is-invalid{% endif %}" id="amount" name="amount" value="{{ form_data.get('amount', '') }}" placeholder="Optional amount">
+              {% if errors.get('amount') %}<div class="invalid-feedback">{{ errors['amount'] }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="notes" class="form-label fw-semibold">Notes</label>
+              <input type="text" class="form-control {% if errors.get('notes') %}is-invalid{% endif %}" id="notes" name="notes" value="{{ form_data.get('notes', '') }}" maxlength="500" placeholder="Optional note">
+              {% if errors.get('notes') %}<div class="invalid-feedback">{{ errors['notes'] }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="is_recurring" name="is_recurring" {% if form_data.get('is_recurring') %}checked{% endif %}>
+                <label class="form-check-label fw-semibold" for="is_recurring">Recurring reminder</label>
+              </div>
+              <div class="form-text">When marked paid, the next occurrence is created automatically (duplicates are prevented).</div>
+            </div>
+            <div class="col-12" id="reminderRecurringFields">
+              <div class="row g-3 border rounded-3 p-3 m-0 bg-body-tertiary">
+                <div class="col-12 col-md-6">
+                  <label for="frequency" class="form-label fw-semibold">Frequency</label>
+                  <select class="form-select {% if errors.get('frequency') %}is-invalid{% endif %}" id="frequency" name="frequency">
+                    {% for value in frequencies %}
+                      <option value="{{ value }}" {% if form_data.get('frequency', 'none') == value %}selected{% endif %}>{{ 'One-time' if value == 'none' else value|title }}</option>
+                    {% endfor %}
+                  </select>
+                  {% if errors.get('frequency') %}<div class="invalid-feedback">{{ errors['frequency'] }}</div>{% endif %}
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="recurrence_end_date" class="form-label fw-semibold">Optional Recurrence End</label>
+                  <input type="date" class="form-control {% if errors.get('recurrence_end_date') %}is-invalid{% endif %}" id="recurrence_end_date" name="recurrence_end_date" value="{{ form_data.get('recurrence_end_date', '') }}">
+                  {% if errors.get('recurrence_end_date') %}<div class="invalid-feedback">{{ errors['recurrence_end_date'] }}</div>{% endif %}
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="alert alert-info py-2 small mb-0"><i class="bi bi-bell me-1"></i>Reminders appear in the notification bell and calendar with 7, 3, and 1 day windows, due-today and overdue states. All notifications are in-app; no paid external service is used.</div>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+              <a href="{{ url_for('phase9.calendar_page') }}" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-primary btn-add-expense" data-loading-text="Saving..."><i class="bi bi-check2-circle me-1"></i>{{ submit_label }}</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}

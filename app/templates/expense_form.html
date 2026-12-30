@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }} | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+          <h2 class="page-title mb-1">{{ form_title }}</h2>
+          <p class="page-subtitle mb-0">{{ form_subtitle }}</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('receipts.receipts_page') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-upc-scan me-1"></i>Scan Receipt
+          </a>
+          <a href="{{ url_for('expenses_page') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Back
+          </a>
+        </div>
+      </div>
+
+      <section class="saas-card">
+        <form method="post" action="{{ form_action }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="title" class="form-label fw-semibold">
+                Expense Title <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control {% if errors.get('title') %}is-invalid{% endif %}"
+                id="title"
+                name="title"
+                value="{{ form_data.get('title', '') }}"
+                placeholder="e.g. Grocery Market Run"
+                maxlength="120"
+                required
+              >
+              {% if errors.get('title') %}
+                <div class="invalid-feedback">{{ errors['title'] }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="amount" class="form-label fw-semibold">
+                Amount ({{ current_user.currency if current_user.is_authenticated else "INR" }}) <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                max="{{ max_expense_amount }}"
+                inputmode="decimal"
+                class="form-control {% if errors.get('amount') %}is-invalid{% endif %}"
+                id="amount"
+                name="amount"
+                value="{{ form_data.get('amount', '') }}"
+                placeholder="0.00"
+                required
+              >
+              {% if errors.get('amount') %}
+                <div class="invalid-feedback">{{ errors['amount'] }}</div>
+              {% else %}
+                <div class="form-text">Enter a positive amount up to {{ "%.0f"|format(max_expense_amount) }}.</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="category" class="form-label fw-semibold">
+                Category <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select {% if errors.get('category') %}is-invalid{% endif %}"
+                id="category"
+                name="category"
+                required
+              >
+                <option value="">Select a category...</option>
+                {% for cat in categories %}
+                  <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>
+                    {{ cat }}
+                  </option>
+                {% endfor %}
+              </select>
+              {% if errors.get('category') %}
+                <div class="invalid-feedback">{{ errors['category'] }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12">
+              <label for="date" class="form-label fw-semibold">
+                Date <span class="text-danger">*</span>
+              </label>
+              <input
+                type="date"
+                class="form-control {% if errors.get('date') %}is-invalid{% endif %}"
+                id="date"
+                name="date"
+                value="{{ form_data.get('date', '') }}"
+                required
+              >
+              {% if errors.get('date') %}
+                <div class="invalid-feedback">{{ errors['date'] }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12">
+              <label for="description" class="form-label fw-semibold">
+                Description
+              </label>
+              <textarea
+                class="form-control {% if errors.get('description') %}is-invalid{% endif %}"
+                id="description"
+                name="description"
+                rows="3"
+                maxlength="300"
+                placeholder="Optional notes about this expense..."
+              >{{ form_data.get('description', '') }}</textarea>
+              {% if errors.get('description') %}
+                <div class="invalid-feedback">{{ errors['description'] }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+              <a href="{{ url_for('expenses_page') }}" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-primary btn-add-expense" data-loading-text="Saving...">
+                <i class="bi bi-check2-circle me-1"></i>{{ submit_label }}
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}

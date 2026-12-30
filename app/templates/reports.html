@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <!-- Page Header -->
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">Analytics &amp; Reports</h2>
+      <p class="page-subtitle mb-0">
+        Inspect monthly trends, category breakdowns, and export real expense reports.
+      </p>
+    </div>
+    <div class="page-actions d-flex gap-2">
+      <a
+        href="{{ url_for('export_reports_csv', start_date=filters.raw.start_date, end_date=filters.raw.end_date, category=filters.raw.category, month=filters.raw.month, year=filters.raw.year) }}"
+        class="btn btn-outline-primary report-export-btn"
+        download
+      >
+        <i class="bi bi-download me-1"></i>
+        Export CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- Report Filters -->
+  <section class="saas-card mb-4" aria-label="Report filters">
+    <form method="get" action="{{ url_for('reports_page') }}" class="row g-3 align-items-end">
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label for="startDate" class="form-label small fw-semibold text-muted">Start Date</label>
+        <input
+          type="date"
+          class="form-control"
+          id="startDate"
+          name="start_date"
+          value="{{ filters.raw.start_date }}"
+        >
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label for="endDate" class="form-label small fw-semibold text-muted">End Date</label>
+        <input
+          type="date"
+          class="form-control"
+          id="endDate"
+          name="end_date"
+          value="{{ filters.raw.end_date }}"
+        >
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label for="reportCategory" class="form-label small fw-semibold text-muted">Category</label>
+        <select class="form-select" id="reportCategory" name="category">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if filters.raw.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label for="reportMonth" class="form-label small fw-semibold text-muted">Month</label>
+        <select class="form-select" id="reportMonth" name="month">
+          <option value="">All Months</option>
+          {% for month_num, month_name in month_choices %}
+            <option value="{{ month_num }}" {% if filters.month == month_num %}selected{% endif %}>
+              {{ month_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-2">
+        <label for="reportYear" class="form-label small fw-semibold text-muted">Year</label>
+        <select class="form-select" id="reportYear" name="year">
+          <option value="">All Years</option>
+          {% for yr in available_years %}
+            <option value="{{ yr }}" {% if filters.year == yr %}selected{% endif %}>{{ yr }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">
+          <i class="bi bi-funnel me-1"></i>Apply
+        </button>
+        {% if filters.raw.start_date or filters.raw.end_date or filters.raw.category or filters.raw.month or filters.raw.year %}
+          <a href="{{ url_for('reports_page') }}" class="btn btn-outline-secondary" title="Reset filters" aria-label="Reset filters">
+            <i class="bi bi-x-lg"></i>
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <!-- Phase 9 Report Center: downloadable CSV / PDF reports -->
+  <section class="saas-card mb-4 report-center" aria-label="Download financial reports">
+    <div class="card-header-bar d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+      <div>
+        <h3 class="card-title mb-1">Report Center</h3>
+        <p class="card-subtitle mb-0">Download Income, Expense, Savings, Debt, EMI schedule, Monthly, or Yearly reports as CSV or PDF.</p>
+      </div>
+      <span class="badge chart-period-badge">CSV &amp; PDF</span>
+    </div>
+    <form method="get" action="{{ url_for('phase9.report_download') }}" class="row g-3 align-items-end report-actions">
+      <div class="col-12 col-md-3">
+        <label for="reportType" class="form-label small fw-semibold text-muted">Report Type</label>
+        <select class="form-select" id="reportType" name="report_type">
+          {% for value, label in report_types.items() %}
+            <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="reportFormat" class="form-label small fw-semibold text-muted">Format</label>
+        <select class="form-select" id="reportFormat" name="format">
+          <option value="csv">CSV</option>
+          <option value="xlsx">Excel (.xlsx)</option>
+          <option value="pdf">PDF</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="downloadStartDate" class="form-label small fw-semibold text-muted">Start Date</label>
+        <input type="date" class="form-control" id="downloadStartDate" name="start_date" value="{{ filters.raw.start_date }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="downloadEndDate" class="form-label small fw-semibold text-muted">End Date</label>
+        <input type="date" class="form-control" id="downloadEndDate" name="end_date" value="{{ filters.raw.end_date }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="downloadCategory" class="form-label small fw-semibold text-muted">Category / Filter</label>
+        <input type="text" class="form-control" id="downloadCategory" name="category" value="{{ filters.raw.category }}" maxlength="60" placeholder="All categories">
+      </div>
+      <div class="col-12 col-md-1">
+        <button type="submit" class="btn btn-primary w-100" data-loading-text="Preparing..."><i class="bi bi-download"></i><span class="d-md-none ms-1">Download</span></button>
+      </div>
+    </form>
+    <div class="small text-muted mt-2">
+      PDF reports include your name, report period, generated date, totals, transaction details, and page numbers, with the INR symbol. Monthly/Yearly summaries ignore category filters.
+    </div>
+  </section>
+
+  <!-- Financial Summary Cards -->
+  <section class="row g-3 g-xl-4 mb-4" aria-label="Financial summary">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Spending</span>
+          <span class="kpi-icon kpi-icon-primary">
+            <i class="bi bi-cash-stack"></i>
+          </span>
+        </div>
+        <div class="kpi-value">{{ financial_summary.total_spending|money }}</div>
+        <div class="kpi-foot text-muted">Filtered total amount</div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top">
+          <span class="kpi-label">Highest Single Expense</span>
+          <span class="kpi-icon kpi-icon-amber">
+            <i class="bi bi-arrow-up-right-circle"></i>
+          </span>
+        </div>
+        {% if financial_summary.highest_expense %}
+          <div class="kpi-value">{{ financial_summary.highest_expense.amount|money }}</div>
+          <div class="kpi-foot text-muted text-truncate" title="{{ financial_summary.highest_expense.title }}">
+            {{ financial_summary.highest_expense.title }} ({{ financial_summary.highest_expense.date }})
+          </div>
+        {% else %}
+          <div class="kpi-value">{{ 0|money }}</div>
+          <div class="kpi-foot text-muted">No matching expenses</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top">
+          <span class="kpi-label">Lowest Single Expense</span>
+          <span class="kpi-icon kpi-icon-emerald">
+            <i class="bi bi-arrow-down-left-circle"></i>
+          </span>
+        </div>
+        {% if financial_summary.lowest_expense %}
+          <div class="kpi-value">{{ financial_summary.lowest_expense.amount|money }}</div>
+          <div class="kpi-foot text-muted text-truncate" title="{{ financial_summary.lowest_expense.title }}">
+            {{ financial_summary.lowest_expense.title }} ({{ financial_summary.lowest_expense.date }})
+          </div>
+        {% else %}
+          <div class="kpi-value">{{ 0|money }}</div>
+          <div class="kpi-foot text-muted">No matching expenses</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Transactions</span>
+          <span class="kpi-icon kpi-icon-indigo">
+            <i class="bi bi-receipt"></i>
+          </span>
+        </div>
+        <div class="kpi-value">{{ financial_summary.transaction_count }}</div>
+        <div class="kpi-foot text-muted">Matching expense records</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Monthly Analytics Highlight Cards -->
+  <section class="row g-3 g-xl-4 mb-4" aria-label="Monthly analytics highlights">
+    <div class="col-12 col-md-4">
+      <div class="saas-card h-100">
+        <div class="kpi-label mb-1">Current Month Expenses</div>
+        <div class="fs-4 fw-bold text-dark">{{ monthly_analytics.current_month_total|money }}</div>
+        <div class="small text-muted">Spending in the current calendar month</div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="saas-card h-100">
+        <div class="kpi-label mb-1">Average Monthly Expenses</div>
+        <div class="fs-4 fw-bold text-dark">{{ monthly_analytics.average_monthly|money }}</div>
+        <div class="small text-muted">
+          Across {{ monthly_analytics.active_months_count }} active {{ "month" if monthly_analytics.active_months_count == 1 else "months" }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="saas-card h-100">
+        <div class="kpi-label mb-1">Highest Spending Month</div>
+        {% if monthly_analytics.highest_month %}
+          <div class="fs-4 fw-bold text-dark">
+            {{ monthly_analytics.highest_month.label }}
+            <span class="fs-6 fw-semibold text-primary">({{ monthly_analytics.highest_month.total|money }})</span>
+          </div>
+          <div class="small text-muted">{{ monthly_analytics.highest_month.count }} transactions recorded</div>
+        {% else %}
+          <div class="fs-4 fw-bold text-dark">No data</div>
+          <div class="small text-muted">Add expenses to compare months</div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts Row 1: Monthly Bar Chart + Category Pie Chart -->
+  <section class="row g-4 mb-4" aria-label="Monthly and category charts">
+    <div class="col-12 col-xl-7">
+      <div class="saas-card h-100">
+        <div class="card-header-bar d-flex align-items-center justify-content-between gap-2">
+          <div>
+            <h3 class="card-title mb-1">Monthly Expenses</h3>
+            <p class="card-subtitle mb-0">Month-to-month spending comparison</p>
+          </div>
+          <span class="badge chart-period-badge">Bar Chart</span>
+        </div>
+        {% if monthly_analytics.rows %}
+          <div class="chart-container">
+            <div class="chart-loading" aria-hidden="true">
+              <span class="spinner-border spinner-border-sm" role="status"></span>
+              <span>Loading chart...</span>
+            </div>
+            <canvas id="monthlyBarChart" aria-label="Monthly expenses bar chart" role="img"></canvas>
+          </div>
+        {% else %}
+          <div class="empty-chart-state">
+            <i class="bi bi-bar-chart fs-2 mb-2"></i>
+            <p class="mb-0">No monthly expense data available for the selected filters.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <div class="saas-card h-100">
+        <div class="card-header-bar d-flex align-items-center justify-content-between gap-2">
+          <div>
+            <h3 class="card-title mb-1">Category Breakdown</h3>
+            <p class="card-subtitle mb-0">Share of spending by category</p>
+          </div>
+          <span class="badge chart-period-badge">Pie Chart</span>
+        </div>
+        {% if category_breakdown %}
+          <div class="chart-container chart-container-sm mb-3">
+            <div class="chart-loading" aria-hidden="true">
+              <span class="spinner-border spinner-border-sm" role="status"></span>
+              <span>Loading chart...</span>
+            </div>
+            <canvas id="categoryPieChart" aria-label="Category spending pie chart" role="img"></canvas>
+          </div>
+          <div class="category-share-list">
+            {% for item in category_breakdown %}
+              <div class="category-share-item">
+                <div class="d-flex align-items-center justify-content-between small mb-1">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="category-badge category-{{ item.category|lower }}">{{ item.category }}</span>
+                    <span class="text-muted">({{ item.count }})</span>
+                  </div>
+                  <div class="fw-semibold text-dark">
+                    {{ item.total|money }}
+                    <span class="text-muted fw-normal">({{ item.percentage }}%)</span>
+                  </div>
+                </div>
+                <div class="progress report-progress" role="progressbar" aria-valuenow="{{ item.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar" style="width: {{ item.percentage }}%"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-chart-state">
+            <i class="bi bi-pie-chart fs-2 mb-2"></i>
+            <p class="mb-0">No category data available for the selected filters.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Daily Spending Trends Line Chart -->
+  <section class="saas-card mb-4" aria-label="Daily spending trend">
+    <div class="card-header-bar d-flex align-items-center justify-content-between gap-2">
+      <div>
+        <h3 class="card-title mb-1">Daily Spending Trends</h3>
+        <p class="card-subtitle mb-0">Daily expenditure progression across matching dates</p>
+      </div>
+      <span class="badge chart-period-badge">Line Chart</span>
+    </div>
+    {% if chart_payload.daily.labels %}
+      <div class="chart-container">
+        <div class="chart-loading" aria-hidden="true">
+          <span class="spinner-border spinner-border-sm" role="status"></span>
+          <span>Loading chart...</span>
+        </div>
+        <canvas id="dailyLineChart" aria-label="Daily spending line chart" role="img"></canvas>
+      </div>
+    {% else %}
+      <div class="empty-chart-state">
+        <i class="bi bi-graph-up fs-2 mb-2"></i>
+        <p class="mb-0">No daily trend points available for the selected filters.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Monthly Comparison Table -->
+  <section class="saas-card" aria-label="Monthly comparison table">
+    <div class="card-header-bar">
+      <h3 class="card-title mb-1">Monthly Comparison</h3>
+      <p class="card-subtitle mb-0">Detailed breakdown of monthly spending and month-over-month change</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            <th scope="col">Transactions</th>
+            <th scope="col" class="text-end">Total Spending</th>
+            <th scope="col" class="text-end">vs Previous Month</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in monthly_analytics.rows %}
+            <tr>
+              <td class="fw-semibold text-dark" data-label="Month">{{ row.label }}</td>
+              <td class="text-muted" data-label="Transactions">{{ row.count }}</td>
+              <td class="text-end fw-semibold" data-label="Total Spending">{{ row.total|money }}</td>
+              <td class="text-end" data-label="vs Previous Month">
+                {% if row.change_pct is none %}
+                  <span class="badge text-bg-light border">Baseline</span>
+                {% elif row.change_pct > 0 %}
+                  <span class="badge bg-danger-subtle text-danger">+{{ row.change_pct }}%</span>
+                {% elif row.change_pct < 0 %}
+                  <span class="badge bg-success-subtle text-success">{{ row.change_pct }}%</span>
+                {% else %}
+                  <span class="badge text-bg-light border">0.0%</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                No monthly records found for the current filters.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Embed chart payloads safely from Flask/Jinja2 to JavaScript -->
+  <script id="reports-chart-data" type="application/json">{{ chart_payload | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

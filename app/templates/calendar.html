@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Calendar & Reminders | Cloud Expense Tracker{% endblock %}
+
+{% macro reminder_actions(item) %}
+  {% set rem = item.reminder %}
+  <div class="d-flex flex-wrap gap-1 align-items-center">
+    {% if rem.status == 'pending' and not rem.is_read %}
+      <form method="post" action="{{ url_for('phase9.reminder_read', reminder_id=rem.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mark read"><i class="bi bi-check2"></i><span class="d-none d-xl-inline ms-1">Read</span></button>
+      </form>
+    {% endif %}
+    {% if rem.status == 'pending' %}
+      <form method="post" action="{{ url_for('phase9.reminder_paid', reminder_id=rem.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-success" title="Mark paid"><i class="bi bi-cash-coin"></i><span class="d-none d-xl-inline ms-1">Paid</span></button>
+      </form>
+      <form method="post" action="{{ url_for('phase9.reminder_snooze', reminder_id=rem.id) }}" class="d-inline-flex align-items-center gap-1">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="number" name="days" min="1" max="30" value="3" class="form-control form-control-sm snooze-days-input" aria-label="Snooze days for {{ rem.title }}">
+        <button type="submit" class="btn btn-sm btn-outline-warning" title="Snooze"><i class="bi bi-alarm"></i></button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('phase9.reminder_edit', reminder_id=rem.id) }}" class="btn btn-sm btn-icon-action" title="Edit reminder" aria-label="Edit {{ rem.title }}"><i class="bi bi-pencil-square"></i></a>
+    <button type="button" class="btn btn-sm btn-icon-action btn-icon-danger" title="Delete reminder" aria-label="Delete {{ rem.title }}" data-bs-toggle="modal" data-bs-target="#confirmActionModal" data-confirm-title="Delete Reminder" data-confirm-message="Delete reminder &quot;{{ rem.title }}&quot;? This action cannot be undone." data-confirm-action="{{ url_for('phase9.reminder_delete', reminder_id=rem.id) }}" data-confirm-button="Delete Reminder"><i class="bi bi-trash3"></i></button>
+  </div>
+{% endmacro %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">Payment Calendar &amp; Reminders</h2>
+      <p class="page-subtitle mb-0">In-app reminders for EMIs, credit cards, rent, utilities, subscriptions, and custom payments. Reminder windows: 7, 3, and 1 days before, due today, and overdue.</p>
+    </div>
+    <div class="page-actions d-flex gap-2 flex-wrap">
+      <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+      <a href="{{ url_for('phase9.reminder_add') }}" class="btn btn-primary btn-add-expense"><i class="bi bi-plus-lg me-1"></i>Add Reminder</a>
+    </div>
+  </div>
+
+  {% if overdue_reminders %}
+    <div class="alert alert-danger saas-alert d-flex align-items-center gap-2 mb-4" role="alert">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ overdue_reminders|length }} overdue pending {{ "reminder needs" if overdue_reminders|length == 1 else "reminders need" }} attention.</span>
+      <a href="#overdueReminders" class="btn btn-sm btn-outline-danger ms-auto">Review</a>
+    </div>
+  {% endif %}
+
+  <section class="saas-card mb-4" aria-label="Monthly payment calendar" id="paymentCalendar">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3">
+      <div>
+        <h3 class="card-title mb-1">{{ month_name }}</h3>
+        <p class="card-subtitle mb-0">{{ month_reminders|length }} {{ "reminder" if month_reminders|length == 1 else "reminders" }} this month</p>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <a href="{{ url_for('phase9.calendar_page', year=prev_year, month=prev_month) }}" class="btn btn-sm btn-outline-secondary" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+        <a href="{{ url_for('phase9.calendar_page', year=today.year, month=today.month) }}" class="btn btn-sm btn-outline-secondary">Today</a>
+        <a href="{{ url_for('phase9.calendar_page', year=next_year, month=next_month) }}" class="btn btn-sm btn-outline-secondary" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+      </div>
+    </div>
+    <div class="calendar-grid" role="grid" aria-label="Calendar for {{ month_name }}">
+      {% for weekday in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+        <div class="calendar-weekday" role="columnheader">{{ weekday }}</div>
+      {% endfor %}
+      {% for week in weeks_data %}
+        {% for cell in week %}
+          <div class="calendar-cell {{ 'outside-month' if not cell.in_month else '' }} {{ 'is-today' if cell.is_today else '' }}" role="gridcell">
+            <div class="calendar-day-number">{{ cell.date.day }}</div>
+            <div class="calendar-reminders">
+              {% for item in cell.reminders %}
+                {% set rem = item.reminder %}
+                <a href="#reminder-{{ rem.id }}" class="calendar-reminder-chip status-{{ rem.status }} {{ 'is-overdue' if item.overdue else 'is-today' if item.due_today else '' }}" title="{{ rem.title }} — {{ item.interval_label or rem.status }}">
+                  <span class="chip-dot"></span>
+                  <span class="chip-title">{{ rem.title }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+    <div class="d-flex flex-wrap gap-3 small text-muted mt-3" aria-label="Reminder legend">
+      <span><span class="legend-dot legend-overdue"></span> Overdue</span>
+      <span><span class="legend-dot legend-today"></span> Due today / soon</span>
+      <span><span class="legend-dot legend-paid"></span> Paid</span>
+    </div>
+  </section>
+
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-xl-7">
+      <section class="saas-card h-100" aria-label="This month reminders">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Reminders in {{ month_name }}</h3>
+          <p class="card-subtitle mb-0">Mark read or paid, snooze, edit, or delete</p>
+        </div>
+        <div class="reminder-list" id="monthReminderList">
+          {% for item in month_reminders %}
+            {% set rem = item.reminder %}
+            <div class="reminder-row {{ 'reminder-overdue' if item.overdue else 'reminder-today' if item.due_today else '' }}" id="reminder-{{ rem.id }}">
+              <div class="d-flex align-items-start justify-content-between gap-2 flex-wrap">
+                <div class="min-w-0">
+                  <div class="fw-semibold text-dark">{{ rem.title }}</div>
+                  <div class="small text-muted">
+                    <span class="badge text-bg-light border me-1">{{ rem.reminder_type.replace('_', ' ')|title }}</span>
+                    {{ rem.due_date }}
+                    {% if item.interval_label %}<span class="badge {{ 'bg-danger-subtle text-danger' if item.overdue else 'bg-warning-subtle text-warning-emphasis' }} ms-1">{{ item.interval_label }}</span>{% endif %}
+                    {% if rem.amount %} &middot; <strong>{{ rem.amount|money }}</strong>{% endif %}
+                    {% if rem.is_recurring %}<span class="badge bg-info-subtle text-info-emphasis ms-1"><i class="bi bi-arrow-repeat me-1"></i>{{ rem.frequency|title }}</span>{% endif %}
+                    <span class="badge {{ 'bg-success-subtle text-success' if rem.status == 'paid' else 'bg-secondary-subtle text-secondary' if rem.status == 'dismissed' else 'bg-primary-subtle text-primary-emphasis' }} ms-1">{{ rem.status|title }}</span>
+                    {% if rem.snooze_until and rem.status == 'pending' %}<span class="small text-muted ms-1">Snoozed until {{ rem.snooze_until }}</span>{% endif %}
+                  </div>
+                  {% if rem.notes %}<div class="small text-muted mt-1">{{ rem.notes }}</div>{% endif %}
+                </div>
+                {{ reminder_actions(item) }}
+              </div>
+            </div>
+          {% else %}
+            <div class="text-center text-muted py-4"><i class="bi bi-calendar2-x fs-3 d-block mb-2"></i>No reminders scheduled for {{ month_name }}.</div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <section class="saas-card mb-4" aria-label="Overdue reminders" id="overdueReminders">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Overdue</h3>
+          <p class="card-subtitle mb-0">Pending reminders past their due date</p>
+        </div>
+        <div class="reminder-list">
+          {% for item in overdue_reminders %}
+            {% set rem = item.reminder %}
+            <div class="reminder-row reminder-overdue">
+              <div class="d-flex align-items-start justify-content-between gap-2 flex-wrap">
+                <div>
+                  <div class="fw-semibold text-dark">{{ rem.title }}</div>
+                  <div class="small text-muted">{{ rem.due_date }} &middot; <span class="text-danger fw-semibold">{{ item.interval_label }}</span>{% if rem.amount %} &middot; {{ rem.amount|money }}{% endif %}</div>
+                </div>
+                {{ reminder_actions(item) }}
+              </div>
+            </div>
+          {% else %}
+            <div class="small text-muted py-2">No overdue reminders. Nice work!</div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="saas-card" aria-label="Upcoming reminders">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Upcoming (next 30 days)</h3>
+          <p class="card-subtitle mb-0">Pending reminders due soon</p>
+        </div>
+        <div class="reminder-list">
+          {% for item in upcoming_reminders %}
+            {% set rem = item.reminder %}
+            <div class="reminder-row">
+              <div class="d-flex align-items-start justify-content-between gap-2 flex-wrap">
+                <div>
+                  <div class="fw-semibold text-dark">{{ rem.title }}</div>
+                  <div class="small text-muted">{{ rem.due_date }} &middot; <span class="badge {{ 'bg-warning-subtle text-warning-emphasis' if item.due_today else 'bg-light text-dark border' }}">{{ item.interval_label or ("Due in " ~ item.days_until ~ " days") }}</span>{% if rem.amount %} &middot; {{ rem.amount|money }}{% endif %}</div>
+                </div>
+                {{ reminder_actions(item) }}
+              </div>
+            </div>
+          {% else %}
+            <div class="small text-muted py-2">No upcoming reminders in the next 30 days.</div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="saas-card" aria-label="Paid reminders history">
+    <div class="card-header-bar">
+      <h3 class="card-title mb-1">Recently Paid Reminders</h3>
+      <p class="card-subtitle mb-0">Paid reminders are kept for history; recurring reminders spawn their next occurrence automatically.</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Due Date</th><th scope="col" class="text-end">Amount</th><th scope="col">Paid At</th><th scope="col" class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for item in recent_paid %}
+            {% set rem = item.reminder %}
+            <tr>
+              <td class="fw-semibold text-dark" data-label="Title">{{ rem.title }}</td>
+              <td data-label="Type">{{ rem.reminder_type.replace('_', ' ')|title }}</td>
+              <td class="text-muted" data-label="Due Date">{{ rem.due_date }}</td>
+              <td class="text-end" data-label="Amount">{{ rem.amount|money if rem.amount else "—" }}</td>
+              <td class="text-muted" data-label="Paid At">{{ rem.paid_at.strftime('%d %b %Y, %I:%M %p') if rem.paid_at else "—" }}</td>
+              <td class="text-end" data-label="Actions">{{ reminder_actions(item) }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No paid reminders yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

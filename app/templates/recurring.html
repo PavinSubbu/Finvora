@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Recurring &amp; Subscriptions | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1"><i class="bi bi-arrow-repeat text-primary me-2"></i>Recurring Transactions</h2>
+      <p class="page-subtitle mb-0">Detected subscriptions and repeated monthly bills with predicted due dates. Confirm to create duplicate-safe reminders.</p>
+    </div>
+    <a href="{{ url_for('phase9.calendar_page') }}" class="btn btn-outline-secondary btn-sm">Payment Calendar</a>
+  </div>
+
+  <div id="recAlertHost" class="mb-3" aria-live="polite"></div>
+
+  <section class="saas-card">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead>
+          <tr>
+            <th>Merchant / Bill</th>
+            <th>Category</th>
+            <th class="text-end">Avg Amount</th>
+            <th class="text-end">Occurrences</th>
+            <th>Next Predicted</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr data-key="{{ item.pattern_key }}" data-title="{{ item.title }}" data-amount="{{ item.average_amount }}" data-category="{{ item.category }}" data-due="{{ item.next_due_date }}">
+              <td class="fw-semibold">{{ item.title }}</td>
+              <td><span class="category-badge category-{{ item.category|lower }}">{{ item.category }}</span></td>
+              <td class="text-end fw-semibold">{{ current_user.display_currency_symbol }}{{ item.average_amount }}</td>
+              <td class="text-end">{{ item.occurrences }}</td>
+              <td class="text-nowrap">{{ item.next_due_date }}</td>
+              <td>
+                {% if item.status == 'confirmed' %}<span class="badge text-bg-success">Confirmed</span>
+                {% elif item.status == 'dismissed' %}<span class="badge text-bg-secondary">Dismissed</span>
+                {% else %}<span class="badge text-bg-warning">Detected</span>{% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-success me-1 js-rec-action" data-action="confirmed">Confirm</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary js-rec-action" data-action="dismissed">Dismiss</button>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-5">
+                <i class="bi bi-calendar-check fs-3 d-block mb-2"></i>
+                No repeated monthly expenses detected yet. Add at least 2 months of matching expenses or import a bank statement.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
+  var host = document.getElementById("recAlertHost");
+  function show(msg, cls) {
+    while (host.firstChild) host.removeChild(host.firstChild);
+    var d = document.createElement("div");
+    d.className = "alert alert-" + cls + " saas-alert";
+    d.textContent = msg;
+    host.appendChild(d);
+  }
+  document.querySelectorAll(".js-rec-action").forEach(function (btn) {
+    btn.addEventListener("click", async function () {
+      var tr = btn.closest("tr");
+      var action = btn.getAttribute("data-action");
+      var r = await fetch("/recurring/api/decide", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          pattern_key: tr.getAttribute("data-key"),
+          title: tr.getAttribute("data-title"),
+          amount: tr.getAttribute("data-amount"),
+          category: tr.getAttribute("data-category"),
+          next_due_date: tr.getAttribute("data-due"),
+          status: action,
+          create_reminder: action === "confirmed"
+        })
+      });
+      var data = await r.json();
+      if (r.ok && data.ok) {
+        show(action === "confirmed" ? "Recurring transaction confirmed & reminder ensured." : "Recurring suggestion dismissed.", "success");
+        setTimeout(function () { window.location.reload(); }, 450);
+      } else {
+        show(data.error || "Could not update recurring decision.", "danger");
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

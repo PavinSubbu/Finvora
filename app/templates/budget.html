@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Monthly Budget | Cloud Expense Tracker{% endblock %}
+
+{% block content %}
+  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="page-title mb-1">Monthly Budget</h2>
+      <p class="page-subtitle mb-0">Plan overall and category spending limits for {{ month_name }} {{ year }}.</p>
+    </div>
+    <div class="page-actions d-flex align-items-center gap-2">
+      <a href="{{ url_for('budget_page', year=(year - 1 if month == 1 else year), month=(12 if month == 1 else month - 1)) }}" class="btn btn-outline-secondary btn-sm" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+      <span class="fw-semibold px-2">{{ month_name }} {{ year }}</span>
+      <a href="{{ url_for('budget_page', year=(year + 1 if month == 12 else year), month=(1 if month == 12 else month + 1)) }}" class="btn btn-outline-secondary btn-sm" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+    </div>
+  </div>
+
+  <section class="row g-3 g-xl-4 mb-4" aria-label="Budget summary">
+    <div class="col-12 col-md-4">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Total Spending</span><span class="kpi-icon kpi-icon-primary"><i class="bi bi-wallet2"></i></span></div>
+        <div class="kpi-value">{{ overall_status.spent|money }}</div>
+        <div class="kpi-foot text-muted">For {{ month_name }} {{ year }}</div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Monthly Budget</span><span class="kpi-icon kpi-icon-amber"><i class="bi bi-piggy-bank"></i></span></div>
+        <div class="kpi-value">{% if overall_status.has_budget %}{{ overall_status.budget|money }}{% else %}Not set{% endif %}</div>
+        <div class="kpi-foot">
+          {% if overall_status.has_budget %}
+            <span class="budget-band budget-band-{{ overall_status.color }}">{{ overall_status.utilization }}% used</span>
+          {% else %}
+            Set a budget below to track utilization
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top"><span class="kpi-label">Remaining Balance</span><span class="kpi-icon kpi-icon-emerald"><i class="bi bi-cash-coin"></i></span></div>
+        <div class="kpi-value">{% if overall_status.remaining is not none %}{{ overall_status.remaining|money }}{% else %}—{% endif %}</div>
+        <div class="kpi-foot text-muted">
+          {% if overall_status.has_budget %}
+            {% if overall_status.overspent %}Overspent by {{ overall_status.overspent_by|money }}{% else %}{{ overall_status.label }}{% endif %}
+          {% else %}
+            Zero or unset budgets are handled safely
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if overall_status.has_budget %}
+  <section class="saas-card mb-4" aria-label="Overall budget utilization">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <h3 class="card-title mb-1">Overall Budget Utilization</h3>
+        <p class="card-subtitle mb-0">{{ overall_status.spent|money }} of {{ overall_status.budget|money }}</p>
+      </div>
+      <span class="budget-band budget-band-{{ overall_status.color }}">{{ overall_status.label }}</span>
+    </div>
+    <div class="progress budget-progress budget-progress-{{ overall_status.color }}" role="progressbar" aria-valuenow="{{ overall_status.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar" style="width: {{ overall_status.progress_percent }}%"></div>
+    </div>
+    <div class="d-flex justify-content-between small text-muted mt-2">
+      <span>{{ overall_status.utilization }}% utilized</span>
+      <span>{% if overall_status.overspent %}Over budget{% else %}{{ overall_status.remaining|money }} remaining{% endif %}</span>
+    </div>
+    {% if overall_status.alert %}
+      <div class="alert alert-{{ 'danger' if overall_status.overspent else 'warning' }} saas-alert mt-3 mb-0" role="alert"><i class="bi bi-bell me-1"></i>{{ overall_status.alert }}</div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="row g-4 mb-4" aria-label="Set budgets">
+    <div class="col-12 col-lg-5">
+      <div class="saas-card h-100">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Set Overall Monthly Budget</h3>
+          <p class="card-subtitle mb-0">Applies to {{ month_name }} {{ year }}. Enter 0 to clear tracking.</p>
+        </div>
+        <form method="post" action="{{ url_for('budget_page', year=year, month=month) }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="year" value="{{ year }}">
+          <input type="hidden" name="month" value="{{ month }}">
+          <input type="hidden" name="category" value="">
+          <div class="mb-3">
+            <label for="overallBudget" class="form-label fw-semibold">Budget Amount ({{ current_user.currency }})</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-currency-rupee"></i>
+              <input type="number" step="0.01" min="0" max="{{ max_budget_amount }}" inputmode="decimal" class="form-control {% if errors.get('amount') %}is-invalid{% endif %}" id="overallBudget" name="amount" value="{% if overall_status.has_budget %}{{ '%.2f'|format(overall_status.budget) }}{% endif %}" placeholder="e.g. 25000.00" required>
+            </div>
+            <div class="form-text">Maximum {{ max_budget_amount|money }}. Values use two-decimal precision.</div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100" data-loading-text="Saving..."><i class="bi bi-check2-circle me-1"></i>Save Overall Budget</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="saas-card h-100">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Category-wise Budgets</h3>
+          <p class="card-subtitle mb-0">Set per-category limits for {{ month_name }} {{ year }}.</p>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0 saas-table">
+            <thead><tr><th scope="col">Category</th><th scope="col">Spent</th><th scope="col">Budget</th><th scope="col">Status</th><th scope="col" class="text-end">Remaining</th></tr></thead>
+            <tbody>
+              {% for row in category_budgets %}
+                <tr>
+                  <td data-label="Category"><span class="category-badge category-{{ row.category|lower }}">{{ row.category }}</span></td>
+                  <td data-label="Spent" class="fw-semibold">{{ row.spent|money }}</td>
+                  <td data-label="Budget">
+                    <form method="post" action="{{ url_for('budget_page', year=year, month=month) }}" class="d-flex align-items-center gap-2 budget-inline-form" novalidate>
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="year" value="{{ year }}">
+                      <input type="hidden" name="month" value="{{ month }}">
+                      <input type="hidden" name="category" value="{{ row.category }}">
+                      <input type="number" step="0.01" min="0" max="{{ max_budget_amount }}" inputmode="decimal" class="form-control form-control-sm" name="amount" aria-label="{{ row.category }} budget" value="{% if row.configured %}{{ '%.2f'|format(row.budget) }}{% endif %}" placeholder="0.00">
+                      <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Save {{ row.category }} budget" data-loading-text="..."><i class="bi bi-check2"></i></button>
+                    </form>
+                  </td>
+                  <td data-label="Status">
+                    {% if row.has_budget %}
+                      <span class="budget-band budget-band-{{ row.color }}">{{ row.utilization }}%</span>
+                      {% if row.overspent %}<div class="small text-danger mt-1">Over by {{ row.overspent_by|money }}</div>{% endif %}
+                    {% else %}
+                      <span class="text-muted small">Not set</span>
+                    {% endif %}
+                  </td>
+                  <td data-label="Remaining" class="text-end text-nowrap">
+                    {% if row.has_budget %}{{ row.remaining|money }}{% else %}—{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex flex-wrap gap-3 small text-muted mt-3 budget-legend">
+          <span><i class="bi bi-circle-fill text-success"></i> Below 70% (Green)</span>
+          <span><i class="bi bi-circle-fill text-warning"></i> 70%–&lt;90% (Yellow)</span>
+          <span><i class="bi bi-circle-fill text-orange"></i> 90%–100% (Orange)</span>
+          <span><i class="bi bi-circle-fill text-danger"></i> Above 100% (Red)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="saas-card" aria-label="Budget history">
+    <div class="card-header-bar">
+      <h3 class="card-title mb-1">Monthly Budget History</h3>
+      <p class="card-subtitle mb-0">Overall budget compared with actual spending over the last six months</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 saas-table">
+        <thead><tr><th scope="col">Month</th><th scope="col" class="text-end">Budget</th><th scope="col" class="text-end">Spent</th><th scope="col" class="text-end">Remaining</th><th scope="col" class="text-end">Utilization</th></tr></thead>
+        <tbody>
+          {% for item in history %}
+            <tr>
+              <td data-label="Month" class="fw-semibold text-dark">
+                <a href="{{ url_for('budget_page', year=item.year, month=item.month) }}" class="text-decoration-none">{{ item.label }}</a>
+              </td>
+              <td data-label="Budget" class="text-end">{% if item.status.has_budget %}{{ item.budget|money }}{% else %}—{% endif %}</td>
+              <td data-label="Spent" class="text-end fw-semibold">{{ item.spent|money }}</td>
+              <td data-label="Remaining" class="text-end">{% if item.status.remaining is not none %}{{ item.status.remaining|money }}{% else %}—{% endif %}</td>
+              <td data-label="Utilization" class="text-end">
+                {% if item.status.has_budget %}
+                  <span class="budget-band budget-band-{{ item.status.color }}">{{ item.status.utilization }}%</span>
+                {% else %}
+                  <span class="text-muted small">No budget</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

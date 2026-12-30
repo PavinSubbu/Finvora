@@ -1,0 +1,91 @@
+/* Safe PWA Service Worker — NEVER caches private financial data or API responses. */
+const SHELL_CACHE = "cet-public-shell-v1";
+const PUBLIC_ASSETS = [
+  "/offline",
+  "/static/css/style.css",
+  "/static/js/app.js",
+  "/static/icons/icon.svg",
+  "/static/manifest.webmanifest"
+];
+
+const PRIVATE_PREFIXES = [
+  "/api/",
+  "/astra",
+  "/receipts",
+  "/statements",
+  "/recurring",
+  "/expenses",
+  "/income",
+  "/budget",
+  "/savings",
+  "/debts",
+  "/reports",
+  "/dashboard",
+  "/profile",
+  "/settings",
+  "/calendar",
+  "/analytics",
+  "/healthz",
+  "/readyz"
+];
+
+self.addEventListener("install", function (event) {
+  event.waitUntil(
+    caches.open(SHELL_CACHE).then(function (cache) {
+      return cache.addAll(PUBLIC_ASSETS).catch(function () { return null; });
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.filter(function (k) { return k !== SHELL_CACHE; }).map(function (k) { return caches.delete(k); })
+      );
+    })
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", function (event) {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Never cache private financial pages or authenticated API responses.
+  const isPrivate = PRIVATE_PREFIXES.some(function (prefix) {
+    return url.pathname === prefix || url.pathname.startsWith(prefix);
+  });
+
+  if (isPrivate) {
+    if (req.mode === "navigate") {
+      event.respondWith(
+        fetch(req).catch(function () {
+          return caches.match("/offline");
+        })
+      );
+    }
+    return;
+  }
+
+  // Only public static shell assets are served cache-first.
+  if (url.pathname.startsWith("/static/") || url.pathname === "/offline") {
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        return cached || fetch(req).then(function (resp) {
+          if (resp && resp.status === 200 && resp.type === "basic") {
+            const copy = resp.clone();
+            caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, copy); });
+          }
+          return resp;
+        });
+      }).catch(function () {
+        return caches.match("/offline");
+      })
+    );
+  }
+});
