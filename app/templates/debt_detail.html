@@ -2,12 +2,16 @@
 {% block title %}{{ debt.lender_name }} | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">{{ debt.lender_name }}</h2>
-      <p class="page-subtitle mb-0"><span class="category-badge category-income">{{ debt.loan_type }}</span> &middot; {{ debt.interest_method.replace('_', ' ')|title }} &middot; {{ "%.3f"|format(debt.annual_interest_rate|float)|replace('.000', '') }}% annual rate</p>
+  <header class="fv-page-hero" aria-label="Debt account header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-debt" aria-hidden="true"><i class="bi bi-bank2"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-credit-card-2-front"></i> {{ debt.loan_type }}</span>
+        <h2 class="page-title">{{ debt.lender_name }}</h2>
+        <p class="page-subtitle">{{ debt.interest_method.replace('_', ' ')|title }} &middot; {{ "%.3f"|format(debt.annual_interest_rate|float)|replace('.000', '') }}% annual rate</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2 flex-wrap">
+    <div class="fv-page-hero-actions">
       <a href="{{ url_for('phase9.debts_page') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>All Debts</a>
       <a href="{{ url_for('phase9.debt_edit', debt_id=debt.id) }}" class="btn btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Edit</a>
       {% if debt.status == 'active' and metrics.outstanding <= 0 %}
@@ -17,7 +21,7 @@
         <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#confirmActionModal" data-confirm-title="Archive Debt" data-confirm-message="Archive &quot;{{ debt.lender_name }}&quot;? Payment history is preserved and the balance is excluded from active metrics." data-confirm-action="{{ url_for('phase9.debt_archive', debt_id=debt.id) }}" data-confirm-button="Archive Debt"><i class="bi bi-archive me-1"></i>Archive</button>
       {% endif %}
     </div>
-  </div>
+  </header>
 
   {% if metrics.overdue %}
     <div class="alert alert-danger saas-alert d-flex align-items-center gap-2 mb-4" role="alert">

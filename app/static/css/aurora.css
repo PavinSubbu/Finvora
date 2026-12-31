@@ -1085,19 +1085,614 @@ body.fv-intro-stagger .fv-hero-card .fv-quick-pills { animation-delay: 0.16s; }
   }
 }
 
+/* ==========================================================================
+   PHASE 16.3 — UNIFIED AURORA MODULES (TRANSACTIONS, ANALYTICS, ADVANCED)
+   ========================================================================== */
+
+/* Hero Page Header Banner for Inner Modules */
+.fv-page-hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.25rem;
+  border-radius: 22px;
+  border: 1px solid var(--fv-border);
+  background: var(--fv-hero-grad);
+  box-shadow: var(--fv-shadow-sm);
+  overflow: hidden;
+}
+
+.fv-page-hero-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.fv-page-hero-icon {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--fv-primary), var(--fv-indigo));
+  box-shadow: 0 8px 20px rgba(86, 69, 218, 0.24);
+}
+
+.fv-page-hero-icon.is-income {
+  background: linear-gradient(135deg, #059669, #0F766E);
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.22);
+}
+
+.fv-page-hero-icon.is-debt {
+  background: linear-gradient(135deg, #4338CA, #6D28D9);
+  box-shadow: 0 8px 20px rgba(67, 56, 202, 0.22);
+}
+
+.fv-page-hero-icon.is-analytics {
+  background: linear-gradient(135deg, #0B5FB8, #5645DA);
+  box-shadow: 0 8px 20px rgba(11, 95, 184, 0.22);
+}
+
+.fv-page-hero-icon.is-ocr {
+  background: linear-gradient(135deg, #0F766E, #0B5FB8);
+  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.22);
+}
+
+.fv-page-hero-icon.is-warm {
+  background: linear-gradient(135deg, #B83A14, #C2410C);
+  box-shadow: 0 8px 20px rgba(184, 58, 20, 0.22);
+}
+
+.fv-page-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fv-primary);
+  margin-bottom: 0.15rem;
+}
+
+[data-bs-theme="dark"] .fv-page-hero-eyebrow {
+  color: #C4B5FD;
+}
+
+.fv-page-hero .page-title {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: clamp(1.25rem, 2.3vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--fv-text);
+  margin: 0;
+}
+
+.fv-page-hero .page-subtitle {
+  font-size: 0.875rem;
+  color: var(--fv-text-muted);
+  margin: 0.15rem 0 0;
+}
+
+.fv-page-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Summary KPI Strip (Transactions, Debts, Recurring, Insights) */
+.fv-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.fv-summary-tile {
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  border: 1px solid var(--fv-border);
+  background: var(--fv-surface);
+  box-shadow: var(--fv-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.fv-summary-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--fv-shadow-md);
+}
+
+.fv-summary-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fv-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fv-summary-value {
+  font-family: "Manrope", "Inter", sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: clamp(1.05rem, 2vw, 1.32rem);
+  font-weight: 800;
+  color: var(--fv-text);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.fv-summary-value.is-income { color: var(--fv-income); }
+.fv-summary-value.is-expense { color: var(--fv-expense); }
+.fv-summary-value.is-savings { color: var(--fv-savings); }
+
+[data-bs-theme="dark"] .fv-summary-value.is-income { color: #6EE7B7; }
+[data-bs-theme="dark"] .fv-summary-value.is-expense { color: #FDA4AF; }
+[data-bs-theme="dark"] .fv-summary-value.is-savings { color: #C4B5FD; }
+
+.fv-summary-meta {
+  font-size: 0.75rem;
+  color: var(--fv-text-muted);
+}
+
+/* Glass Filter Bar & Quick Chips */
+.fv-glass-filter {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--fv-border);
+  border-radius: var(--fv-radius-card);
+  box-shadow: var(--fv-shadow-sm);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1.25rem;
+}
+
+[data-bs-theme="dark"] .fv-glass-filter {
+  background: rgba(21, 27, 46, 0.86);
+}
+
+.fv-search-wrap {
+  position: relative;
+}
+
+.fv-search-wrap > i {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--fv-text-muted);
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+
+.fv-search-wrap > .form-control {
+  padding-left: 2.35rem;
+}
+
+.fv-chip-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  scrollbar-width: none;
+}
+
+.fv-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.fv-chip-row.is-wrap {
+  flex-wrap: wrap;
+}
+
+.fv-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.82rem;
+  border-radius: var(--fv-radius-pill);
+  border: 1px solid var(--fv-border);
+  background: var(--fv-surface-subtle);
+  color: var(--fv-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 36px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.fv-filter-chip:hover {
+  border-color: var(--fv-primary);
+  color: var(--fv-primary);
+}
+
+.fv-filter-chip.is-active {
+  background: var(--fv-primary);
+  border-color: var(--fv-primary);
+  color: #FFFFFF;
+}
+
+[data-bs-theme="dark"] .fv-filter-chip {
+  color: #E2E8F0;
+}
+
+[data-bs-theme="dark"] .fv-filter-chip:hover {
+  color: #FFFFFF;
+}
+
+[data-bs-theme="dark"] .fv-filter-chip.is-active {
+  color: #FFFFFF;
+}
+
+/* Transaction Category Avatar Circle */
+.fv-tx-avatar {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  background: var(--fv-soft);
+  color: var(--fv-primary);
+}
+
+.fv-tx-avatar.cat-food { background: rgba(245, 158, 11, 0.14); color: #92400E; }
+.fv-tx-avatar.cat-travel { background: rgba(14, 165, 233, 0.14); color: #075985; }
+.fv-tx-avatar.cat-shopping { background: rgba(236, 72, 153, 0.14); color: #9D174D; }
+.fv-tx-avatar.cat-bills { background: rgba(124, 58, 237, 0.14); color: #5B21B6; }
+.fv-tx-avatar.cat-others { background: rgba(100, 116, 139, 0.14); color: #334155; }
+.fv-tx-avatar.cat-income { background: rgba(16, 185, 129, 0.15); color: #065F46; }
+
+[data-bs-theme="dark"] .fv-tx-avatar.cat-food { color: #FCD34D; }
+[data-bs-theme="dark"] .fv-tx-avatar.cat-travel { color: #7DD3FC; }
+[data-bs-theme="dark"] .fv-tx-avatar.cat-shopping { color: #F9A8D4; }
+[data-bs-theme="dark"] .fv-tx-avatar.cat-bills { color: #C4B5FD; }
+[data-bs-theme="dark"] .fv-tx-avatar.cat-others { color: #CBD5E1; }
+[data-bs-theme="dark"] .fv-tx-avatar.cat-income { color: #6EE7B7; }
+
+/* Semantic Tabular Money Figures */
+.fv-amount {
+  font-family: "Manrope", "Inter", sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fv-amount.is-income { color: var(--fv-income); }
+.fv-amount.is-expense { color: var(--fv-expense); }
+
+[data-bs-theme="dark"] .fv-amount.is-income { color: #6EE7B7; }
+[data-bs-theme="dark"] .fv-amount.is-expense { color: #FDA4AF; }
+
+/* Modern Mobile Transaction Timeline */
+.fv-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.fv-timeline-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fv-text-muted);
+  padding: 0.25rem 0.2rem;
+  border-bottom: 1px dashed var(--fv-border);
+  margin-bottom: 0.45rem;
+}
+
+.fv-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fv-tx-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.85rem;
+  border-radius: 16px;
+  border: 1px solid var(--fv-border);
+  background: var(--fv-surface);
+  color: var(--fv-text);
+  text-align: left;
+  cursor: pointer;
+  min-height: 58px;
+  box-shadow: 0 1px 2px rgba(21, 24, 43, 0.03);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.fv-tx-card:hover,
+.fv-tx-card:focus-visible {
+  border-color: var(--fv-primary);
+  box-shadow: var(--fv-shadow-sm);
+}
+
+.fv-tx-card:active {
+  transform: scale(0.985);
+}
+
+.fv-tx-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fv-tx-card-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--fv-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fv-tx-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.16rem;
+  font-size: 0.75rem;
+  color: var(--fv-text-muted);
+}
+
+.fv-tx-card-amount {
+  flex: 0 0 auto;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+}
+
+.fv-tx-chevron {
+  font-size: 0.7rem;
+  color: var(--fv-text-muted);
+}
+
+/* Mobile Debt Cards */
+.fv-debt-card {
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px solid var(--fv-border);
+  background: var(--fv-surface);
+  box-shadow: var(--fv-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* Aurora Bottom Sheet Modal for Transaction Details */
+.fv-sheet-modal {
+  z-index: 1065;
+}
+
+.fv-sheet-modal .modal-dialog {
+  margin: 0;
+  max-width: 100%;
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.fv-sheet-modal .modal-content {
+  width: 100%;
+  border-radius: 26px 26px 0 0;
+  border: 1px solid var(--fv-border);
+  background: var(--fv-surface);
+  color: var(--fv-text);
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.22);
+}
+
+@media (min-width: 576px) {
+  .fv-sheet-modal .modal-dialog {
+    margin: 1.75rem auto;
+    max-width: 440px;
+    min-height: auto;
+    align-items: center;
+  }
+  .fv-sheet-modal .modal-content {
+    border-radius: 24px;
+  }
+}
+
+.fv-tx-detail-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.75rem 0 1rem;
+  border-bottom: 1px solid var(--fv-border);
+  margin-bottom: 0.9rem;
+}
+
+.fv-tx-detail-amount {
+  font-family: "Manrope", "Inter", sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 1.85rem;
+  font-weight: 800;
+  margin-top: 0.45rem;
+}
+
+.fv-tx-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  font-size: 0.875rem;
+  border-bottom: 1px dashed var(--fv-border);
+}
+
+.fv-tx-detail-row:last-child {
+  border-bottom: none;
+}
+
+/* Analytics Insight Comparison Strip */
+.fv-insights-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.fv-insight-pill-card {
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  border: 1px solid var(--fv-border);
+  background: var(--fv-hero-grad);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.fv-insight-pill-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fv-surface);
+  color: var(--fv-primary);
+  box-shadow: var(--fv-shadow-sm);
+  font-size: 1rem;
+}
+
+[data-bs-theme="dark"] .fv-insight-pill-icon {
+  color: #C4B5FD;
+}
+
+/* Supported Bank Pills (Statements) */
+.fv-bank-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.fv-bank-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.62rem;
+  border-radius: var(--fv-radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: var(--fv-surface);
+  border: 1px solid var(--fv-border);
+  color: var(--fv-text-muted);
+}
+
+/* Finvora AI (ASTRA) Aurora Harmony Overrides */
+.astra-shell .astra-chat-panel,
+.astra-shell .astra-history-panel {
+  border-radius: 22px;
+  border-color: var(--fv-border);
+  box-shadow: var(--fv-shadow-sm);
+}
+
+.astra-shell .astra-welcome-eyebrow {
+  background: var(--fv-soft);
+  color: var(--fv-primary);
+}
+
+[data-bs-theme="dark"] .astra-shell .astra-welcome-eyebrow {
+  color: #C4B5FD;
+}
+
+.astra-shell .astra-suggestion-card:hover {
+  border-color: var(--fv-primary);
+  box-shadow: var(--fv-shadow-sm);
+}
+
+/* Receipt Dropzone Aurora Upgrade */
+.receipt-dropzone {
+  border-radius: 20px;
+  border-color: rgba(86, 69, 218, 0.28);
+  background: var(--fv-hero-grad);
+}
+
+/* Form Card Elevation & Rounded Controls */
+.fv-form-card {
+  border-radius: 24px;
+  border: 1px solid var(--fv-border);
+  box-shadow: var(--fv-shadow-md);
+}
+
+/* Responsive Breakpoints for Phase 16.3 Utilities */
+@media (max-width: 991.98px) {
+  .fv-summary-strip,
+  .fv-insights-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .fv-page-hero {
+    padding: 1rem;
+    border-radius: 18px;
+  }
+  .fv-page-hero-icon {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+  }
+  .fv-page-hero-actions {
+    width: 100%;
+  }
+  .fv-page-hero-actions > .btn {
+    flex: 1 1 auto;
+  }
+  .fv-glass-filter {
+    padding: 0.9rem;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .fv-summary-strip,
+  .fv-insights-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .fv-intro-overlay,
-  .fv-intro-backdrop,
-  .fv-intro-wordmark,
-  .fv-intro-dot,
-  .fv-orb-reaction-toast,
-  .brand-icon-fv::after,
-  .fv-hero-card::before,
-  .saas-card,
-  .btn,
-  .fv-pill-action,
-  .fv-sheet-tile,
-  .fv-theme-swatch {
+  .fv-summary-tile,
+  .fv-filter-chip,
+  .fv-tx-card {
     transition: none !important;
     animation: none !important;
   }

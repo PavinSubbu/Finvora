@@ -2,16 +2,20 @@
 {% block title %}Settings | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Settings</h2>
-      <p class="page-subtitle mb-0">Manage account preferences, security, and application setup.</p>
+  <header class="fv-page-hero" aria-label="Settings header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon" aria-hidden="true"><i class="bi bi-sliders"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-palette"></i> Personalization &amp; Security</span>
+        <h2 class="page-title">Settings</h2>
+        <p class="page-subtitle">Customize your Aurora theme, Living Orb experience, privacy masking, and account controls.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2">
+    <div class="fv-page-hero-actions">
       <a href="{{ url_for('profile_page') }}" class="btn btn-primary"><i class="bi bi-person me-1"></i>Edit Profile</a>
       <a href="{{ url_for('change_password') }}" class="btn btn-outline-secondary"><i class="bi bi-key me-1"></i>Change Password</a>
     </div>
-  </div>
+  </header>
 
   <section class="row g-4">
     <div class="col-12 col-lg-6">

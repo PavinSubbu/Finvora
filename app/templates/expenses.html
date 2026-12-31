@@ -3,41 +3,90 @@
 {% block title %}All Expenses | Finvora{% endblock %}
 
 {% block content %}
-  <!-- Page Header -->
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">All Expenses</h2>
-      <p class="page-subtitle mb-0">
-        Search, filter, edit, or delete your recorded expenses.
-      </p>
+  {% set cat_icons = {
+    'Food': 'bi-cup-hot',
+    'Travel': 'bi-airplane',
+    'Shopping': 'bi-bag-heart',
+    'Bills': 'bi-lightning-charge',
+    'Others': 'bi-tag'
+  } %}
+  {% set ns = namespace(avg=0, top_cat='—', top_total=0, cats={}) %}
+  {% if expenses %}
+    {% set ns.avg = (filtered_total / (expenses|length)) %}
+    {% for exp in expenses %}
+      {% set prev = ns.cats.get(exp.category, 0) %}
+      {% set _ = ns.cats.update({exp.category: prev + (exp.amount|float)}) %}
+    {% endfor %}
+    {% for cname, cval in ns.cats.items() %}
+      {% if cval > ns.top_total %}
+        {% set ns.top_total = cval %}
+        {% set ns.top_cat = cname %}
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
+  <!-- Aurora Hero Header -->
+  <header class="fv-page-hero" aria-label="Expenses header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-warm" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-activity"></i> Transaction Activity</span>
+        <h2 class="page-title">All Expenses</h2>
+        <p class="page-subtitle">Search, filter, sort, and review every recorded expense across desktop and mobile.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex flex-wrap gap-2">
+    <div class="fv-page-hero-actions">
       <a href="{{ url_for('receipts.receipts_page') }}" class="btn btn-outline-primary">
-        <i class="bi bi-upc-scan me-1"></i>
-        Scan Receipt
+        <i class="bi bi-upc-scan me-1"></i>Scan Receipt
       </a>
       <a href="{{ url_for('add_expense') }}" class="btn btn-primary btn-add-expense">
-        <i class="bi bi-plus-lg me-1"></i>
-        Add Expense
+        <i class="bi bi-plus-lg me-1"></i>Add Expense
       </a>
     </div>
-  </div>
+  </header>
 
-  <!-- Search and Filter Controls -->
-  <section class="saas-card mb-4" aria-label="Search and filter expenses">
+  <!-- Summary Strip -->
+  <section class="fv-summary-strip" aria-label="Filtered expense summary">
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-arrow-down-circle"></i> Filtered Total</span>
+      <span class="fv-summary-value is-expense money-value">{{ filtered_total|money }}</span>
+      <span class="fv-summary-meta">{{ "Current selection" if (search_query or selected_category or selected_date) else "All recorded" }}</span>
+    </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-list-check"></i> Transactions</span>
+      <span class="fv-summary-value">{{ expenses|length }}</span>
+      <span class="fv-summary-meta">{{ "Matching record" if expenses|length == 1 else "Matching records" }}</span>
+    </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-calculator"></i> Average Spend</span>
+      <span class="fv-summary-value money-value">{{ ns.avg|money }}</span>
+      <span class="fv-summary-meta">Per expense entry</span>
+    </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-pie-chart"></i> Top Category</span>
+      <span class="fv-summary-value">{{ ns.top_cat }}</span>
+      <span class="fv-summary-meta">{% if ns.top_total > 0 %}{{ ns.top_total|money }}{% else %}No spend yet{% endif %}</span>
+    </div>
+  </section>
+
+  <!-- Modern Glass Search & Filter Bar -->
+  <section class="fv-glass-filter" aria-label="Search and filter expenses">
     <form method="get" action="{{ url_for('expenses_page') }}" class="row g-3 align-items-end">
       <div class="col-12 col-md-4">
         <label for="filterTitle" class="form-label small fw-semibold text-muted">Search Title</label>
-        <input
-          type="search"
-          class="form-control"
-          id="filterTitle"
-          name="q"
-          value="{{ search_query }}"
-          placeholder="e.g. Coffee, Grocery..."
-          maxlength="100"
-          autocomplete="off"
-        >
+        <div class="fv-search-wrap">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            type="search"
+            class="form-control"
+            id="filterTitle"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="e.g. Coffee, Grocery..."
+            maxlength="100"
+            autocomplete="off"
+          >
+        </div>
       </div>
 
       <div class="col-12 col-sm-6 col-md-3">
@@ -72,81 +121,214 @@
         {% endif %}
       </div>
     </form>
+
+    <!-- Quick Category Filter Chips -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top">
+      <div class="fv-chip-row" role="navigation" aria-label="Quick category filter">
+        <a href="{{ url_for('expenses_page', q=search_query, date=selected_date) }}" class="fv-filter-chip {{ 'is-active' if not selected_category else '' }}">
+          <i class="bi bi-grid" aria-hidden="true"></i>All
+        </a>
+        {% for cat in categories %}
+          <a href="{{ url_for('expenses_page', q=search_query, category=cat, date=selected_date) }}" class="fv-filter-chip {{ 'is-active' if selected_category == cat else '' }}">
+            <i class="bi {{ cat_icons.get(cat, 'bi-tag') }}" aria-hidden="true"></i>{{ cat }}
+          </a>
+        {% endfor %}
+      </div>
+      {% if search_query or selected_category or selected_date %}
+        <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">Filtered view active</span>
+      {% endif %}
+    </div>
   </section>
 
-  <!-- Expenses Table -->
-  <section class="saas-card" aria-label="All expenses list">
-    <div class="card-header-bar d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+  <!-- Expense Records (Desktop Table + Mobile Timeline) -->
+  <section class="saas-card" aria-label="All expenses list" data-tx-sort-scope>
+    <div class="card-header-bar d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
       <div>
-        <h3 class="card-title mb-1">Expense Records</h3>
+        <h3 class="card-title mb-1">Expense Timeline</h3>
         <p class="card-subtitle mb-0" aria-live="polite">
           Showing {{ expenses|length }} matching {{ "expense" if expenses|length == 1 else "expenses" }}
-          &middot; Filtered total: <strong>{{ filtered_total|money }}</strong>
+          &middot; Filtered total: <strong class="money-value">{{ filtered_total|money }}</strong>
         </p>
       </div>
+      {% if expenses|length > 1 %}
+        <div class="fv-chip-row" role="group" aria-label="Sort expenses">
+          <button type="button" class="fv-filter-chip is-active" data-tx-sort="date-desc" aria-pressed="true"><i class="bi bi-clock-history" aria-hidden="true"></i>Newest</button>
+          <button type="button" class="fv-filter-chip" data-tx-sort="amount-desc" aria-pressed="false"><i class="bi bi-sort-numeric-down-alt" aria-hidden="true"></i>Highest</button>
+          <button type="button" class="fv-filter-chip" data-tx-sort="amount-asc" aria-pressed="false"><i class="bi bi-sort-numeric-up" aria-hidden="true"></i>Lowest</button>
+        </div>
+      {% endif %}
     </div>
 
-    <div class="table-responsive">
-      <table class="table align-middle mb-0 saas-table">
-        <thead>
-          <tr>
-            <th scope="col">Title</th>
-            <th scope="col">Description</th>
-            <th scope="col">Category</th>
-            <th scope="col">Date</th>
-            <th scope="col" class="text-end">Amount</th>
-            <th scope="col" class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for expense in expenses %}
+    {% if expenses %}
+      <!-- Desktop Table View -->
+      <div class="table-responsive d-none d-md-block">
+        <table class="table align-middle mb-0 saas-table">
+          <thead>
             <tr>
-              <td class="fw-semibold text-dark" data-label="Title">{{ expense.title }}</td>
-              <td class="text-muted expense-description" data-label="Description">{{ expense.description or "—" }}</td>
-              <td data-label="Category">
-                <span class="category-badge category-{{ expense.category|lower }}">
-                  {{ expense.category }}
-                </span>
-              </td>
-              <td class="text-muted text-nowrap" data-label="Date">{{ expense.date }}</td>
-              <td class="text-end fw-semibold text-nowrap" data-label="Amount">{{ expense.amount|money }}</td>
-              <td class="text-end text-nowrap" data-label="Actions">
-                <a
-                  href="{{ url_for('edit_expense', expense_id=expense.id) }}"
-                  class="btn btn-sm btn-icon-action"
-                  title="Edit expense"
-                  aria-label="Edit {{ expense.title }}"
-                >
-                  <i class="bi bi-pencil-square"></i>
-                </a>
+              <th scope="col">Transaction</th>
+              <th scope="col">Description</th>
+              <th scope="col">Category</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="text-end">Amount</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody data-tx-sortable>
+            {% for expense in expenses %}
+              <tr data-tx-date="{{ expense.date }}" data-tx-amount-num="{{ expense.amount|float }}">
+                <td data-label="Title">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fv-tx-avatar cat-{{ expense.category|lower }}" aria-hidden="true">
+                      <i class="bi {{ cat_icons.get(expense.category, 'bi-tag') }}"></i>
+                    </span>
+                    <span class="fw-semibold text-dark">{{ expense.title }}</span>
+                  </div>
+                </td>
+                <td class="text-muted expense-description" data-label="Description">{{ expense.description or "—" }}</td>
+                <td data-label="Category">
+                  <span class="category-badge category-{{ expense.category|lower }}">
+                    {{ expense.category }}
+                  </span>
+                </td>
+                <td class="text-muted text-nowrap" data-label="Date">{{ expense.date }}</td>
+                <td class="text-end text-nowrap" data-label="Amount">
+                  <span class="fv-amount is-expense money-value">-{{ expense.amount|money }}</span>
+                </td>
+                <td class="text-end text-nowrap" data-label="Actions">
+                  <a
+                    href="{{ url_for('edit_expense', expense_id=expense.id) }}"
+                    class="btn btn-sm btn-icon-action"
+                    title="Edit expense"
+                    aria-label="Edit {{ expense.title }}"
+                  >
+                    <i class="bi bi-pencil-square"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-icon-action btn-icon-danger js-delete-trigger"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteExpenseModal"
+                    data-expense-title="{{ expense.title }}"
+                    data-delete-url="{{ url_for('delete_expense', expense_id=expense.id) }}"
+                    title="Delete expense"
+                    aria-label="Delete {{ expense.title }}"
+                  >
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Modern Date-Grouped Timeline -->
+      <div class="fv-timeline d-md-none" data-tx-mobile-list>
+        <div class="fv-timeline-list d-none" data-tx-flat-list></div>
+        {% for date_key, group in expenses | groupby('date') | reverse %}
+          {% set gns = namespace(sum=0) %}
+          {% for gexp in group %}{% set gns.sum = gns.sum + (gexp.amount|float) %}{% endfor %}
+          <div data-tx-group="{{ date_key }}">
+            <div class="fv-timeline-group-header">
+              <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ date_key }}</span>
+              <span class="fv-amount is-expense money-value">-{{ gns.sum|money }}</span>
+            </div>
+            <div class="fv-timeline-list">
+              {% for expense in group %}
                 <button
                   type="button"
-                  class="btn btn-sm btn-icon-action btn-icon-danger js-delete-trigger"
+                  class="fv-tx-card"
+                  data-tx-date="{{ expense.date }}"
+                  data-tx-amount-num="{{ expense.amount|float }}"
                   data-bs-toggle="modal"
-                  data-bs-target="#deleteExpenseModal"
-                  data-expense-title="{{ expense.title }}"
-                  data-delete-url="{{ url_for('delete_expense', expense_id=expense.id) }}"
-                  title="Delete expense"
-                  aria-label="Delete {{ expense.title }}"
+                  data-bs-target="#fvTxDetailModal"
+                  data-tx-kind="expense"
+                  data-tx-title="{{ expense.title }}"
+                  data-tx-amount="-{{ expense.amount|money }}"
+                  data-tx-category="{{ expense.category }}"
+                  data-tx-date-display="{{ expense.date }}"
+                  data-tx-desc="{{ expense.description or '' }}"
+                  data-tx-icon="{{ cat_icons.get(expense.category, 'bi-tag') }}"
+                  data-tx-cat-class="cat-{{ expense.category|lower }}"
+                  data-tx-edit-url="{{ url_for('edit_expense', expense_id=expense.id) }}"
+                  data-tx-delete-url="{{ url_for('delete_expense', expense_id=expense.id) }}"
+                  data-tx-delete-title="{{ expense.title }}"
+                  aria-label="View details for {{ expense.title }}, {{ expense.amount|money }}"
                 >
-                  <i class="bi bi-trash3"></i>
+                  <span class="fv-tx-avatar cat-{{ expense.category|lower }}" aria-hidden="true">
+                    <i class="bi {{ cat_icons.get(expense.category, 'bi-tag') }}"></i>
+                  </span>
+                  <span class="fv-tx-card-body">
+                    <span class="fv-tx-card-title d-block">{{ expense.title }}</span>
+                    <span class="fv-tx-card-meta">
+                      <span class="category-badge category-{{ expense.category|lower }}">{{ expense.category }}</span>
+                      {% if expense.description %}<span class="text-truncate" style="max-width: 140px;">{{ expense.description }}</span>{% endif %}
+                    </span>
+                  </span>
+                  <span class="fv-tx-card-amount">
+                    <span class="fv-amount is-expense money-value">-{{ expense.amount|money }}</span>
+                    <span class="fv-tx-chevron"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                  </span>
                 </button>
-              </td>
-            </tr>
-          {% else %}
-            <tr>
-              <td colspan="6" class="text-center text-muted py-5">
-                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-                {% if search_query or selected_category or selected_date %}
-                  No expenses match your current search or filter criteria.
-                {% else %}
-                  No expenses recorded yet. Click <strong>Add Expense</strong> to create your first one!
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+        {% if search_query or selected_category or selected_date %}
+          <p class="mb-2">No expenses match your current search or filter criteria.</p>
+          <a href="{{ url_for('expenses_page') }}" class="btn btn-sm btn-outline-primary">Clear Filters</a>
+        {% else %}
+          <p class="mb-2">No expenses recorded yet. Start tracking your spending in seconds.</p>
+          <a href="{{ url_for('add_expense') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Add First Expense</a>
+        {% endif %}
+      </div>
+    {% endif %}
   </section>
+
+  <!-- Mobile Transaction Detail Bottom Sheet -->
+  <div class="modal fade fv-sheet-modal" id="fvTxDetailModal" tabindex="-1" aria-labelledby="fvTxDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content shadow-lg">
+        <div class="modal-header border-0 pb-0">
+          <span class="small fw-semibold text-muted text-uppercase" style="letter-spacing:0.06em;">Transaction Details</span>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close details"></button>
+        </div>
+        <div class="modal-body pt-1">
+          <div class="fv-tx-detail-hero">
+            <span class="fv-tx-avatar cat-others" id="fvTxDetailAvatar" style="width:52px;height:52px;font-size:1.35rem;border-radius:16px;" aria-hidden="true">
+              <i class="bi bi-receipt"></i>
+            </span>
+            <h4 class="h5 fw-bold mt-2 mb-0" id="fvTxDetailTitle">Expense</h4>
+            <div class="fv-tx-detail-amount is-expense money-value" id="fvTxDetailAmount">₹0.00</div>
+          </div>
+          <div>
+            <div class="fv-tx-detail-row"><span class="text-muted">Category</span><strong id="fvTxDetailCategory">—</strong></div>
+            <div class="fv-tx-detail-row"><span class="text-muted">Date</span><strong id="fvTxDetailDate">—</strong></div>
+            <div class="fv-tx-detail-row d-none" id="fvTxDetailStatusRow"><span class="text-muted">Status</span><strong id="fvTxDetailStatus">—</strong></div>
+            <div class="fv-tx-detail-row d-none" id="fvTxDetailExtraRow"><span class="text-muted" id="fvTxDetailExtraLabel">Details</span><strong id="fvTxDetailExtraValue">—</strong></div>
+            <div class="fv-tx-detail-row"><span class="text-muted">Description</span><span class="text-end text-break" id="fvTxDetailDesc">—</span></div>
+          </div>
+          <div class="d-grid gap-2 mt-4">
+            <a href="#" id="fvTxDetailEdit" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Edit Transaction</a>
+            <button
+              type="button"
+              id="fvTxDetailDelete"
+              class="btn btn-outline-danger js-delete-trigger"
+              data-bs-dismiss="modal"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteExpenseModal"
+              data-expense-title=""
+              data-delete-url=""
+            >
+              <i class="bi bi-trash3 me-1"></i>Delete Transaction
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}

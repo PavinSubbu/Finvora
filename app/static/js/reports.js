@@ -62,16 +62,42 @@ function reportFormatMoney(value) {
   return (negative ? "-" : "") + reportCurrencySymbol() + formatted;
 }
 
+function reportCssVar(name, fallback) {
+  const val = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+  return (val && val.trim()) || fallback;
+}
+
 function reportThemeColors() {
   const dark = document.documentElement.getAttribute("data-bs-theme") === "dark";
   return {
-    ticks: dark ? "#cbd5e1" : "#475569",
-    legend: dark ? "#e2e8f0" : "#334155",
-    grid: dark ? "rgba(148, 163, 184, 0.16)" : "#f1f5f9",
-    border: dark ? "#1e293b" : "#ffffff",
-    tooltipBg: dark ? "#020617" : "#0f172a"
+    primary: reportCssVar("--fv-primary", "#5645DA"),
+    sky: reportCssVar("--fv-sky", "#0284c7"),
+    mint: reportCssVar("--fv-mint", "#52E5C2"),
+    ticks: dark ? "#cbd5e1" : "#4B5368",
+    legend: dark ? "#e2e8f0" : "#15182B",
+    grid: dark ? "rgba(148, 163, 184, 0.14)" : "rgba(21, 24, 43, 0.06)",
+    border: dark ? "#151B2E" : "#ffffff",
+    tooltipBg: dark ? "#070b18" : "#15182B"
   };
 }
+
+function rerenderReportCharts() {
+  const dataEl = document.getElementById("reports-chart-data");
+  if (!dataEl || typeof Chart === "undefined") return;
+  let payload = {};
+  try { payload = JSON.parse(dataEl.textContent); } catch (_e) { return; }
+  ["monthlyBarChart", "categoryPieChart", "dailyLineChart"].forEach(function (id) {
+    const ch = Chart.getChart(id);
+    if (ch) ch.destroy();
+  });
+  initMonthlyBarChart(payload.monthly);
+  initCategoryPieChart(payload.category);
+  initDailyLineChart(payload.daily);
+}
+
+window.addEventListener("finvora:themechange", function () {
+  window.setTimeout(rerenderReportCharts, 40);
+});
 
 /**
  * Render the Monthly Expenses Bar Chart.
@@ -97,9 +123,9 @@ function initMonthlyBarChart(monthlyData) {
         {
           label: "Monthly Expenses (" + sym + ")",
           data: monthlyData.totals,
-          backgroundColor: "rgba(79, 70, 229, 0.85)",
-          hoverBackgroundColor: "#4338ca",
-          borderRadius: 8,
+          backgroundColor: colors.primary,
+          hoverBackgroundColor: colors.primary,
+          borderRadius: 10,
           maxBarThickness: 48
         }
       ]

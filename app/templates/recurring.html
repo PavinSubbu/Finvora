@@ -3,13 +3,53 @@
 {% block title %}Recurring &amp; Subscriptions | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1"><i class="bi bi-arrow-repeat text-primary me-2"></i>Recurring Transactions</h2>
-      <p class="page-subtitle mb-0">Detected subscriptions and repeated monthly bills with predicted due dates. Confirm to create duplicate-safe reminders.</p>
+  {% set rns = namespace(confirmed=0, pending=0, monthly=0.0) %}
+  {% for it in items %}
+    {% if it.status == 'confirmed' %}
+      {% set rns.confirmed = rns.confirmed + 1 %}
+      {% set rns.monthly = rns.monthly + (it.average_amount|float) %}
+    {% elif it.status != 'dismissed' %}
+      {% set rns.pending = rns.pending + 1 %}
+      {% set rns.monthly = rns.monthly + (it.average_amount|float) %}
+    {% endif %}
+  {% endfor %}
+
+  <header class="fv-page-hero" aria-label="Recurring transactions header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon" aria-hidden="true"><i class="bi bi-arrow-repeat"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-calendar-check"></i> Pattern Detection</span>
+        <h2 class="page-title">Recurring &amp; Subscriptions</h2>
+        <p class="page-subtitle">Review repeated monthly bills and convert confirmed subscriptions into duplicate-safe reminders.</p>
+      </div>
     </div>
-    <a href="{{ url_for('phase9.calendar_page') }}" class="btn btn-outline-secondary btn-sm">Payment Calendar</a>
-  </div>
+    <div class="fv-page-hero-actions">
+      <a href="{{ url_for('phase9.calendar_page') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-calendar-event me-1"></i>Payment Calendar</a>
+    </div>
+  </header>
+
+  <section class="fv-summary-strip" aria-label="Recurring summary">
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-list-ul"></i> Detected</span>
+      <span class="fv-summary-value">{{ items|length }}</span>
+      <span class="fv-summary-meta">Patterns analyzed</span>
+    </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-check-circle"></i> Confirmed</span>
+      <span class="fv-summary-value is-income">{{ rns.confirmed }}</span>
+      <span class="fv-summary-meta">Active reminders</span>
+    </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-hourglass-split"></i> Pending Review</span>
+      <span class="fv-summary-value">{{ rns.pending }}</span>
+      <span class="fv-summary-meta">Awaiting confirmation</span>
+    </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-cash-coin"></i> Est. Monthly Total</span>
+      <span class="fv-summary-value is-expense money-value">{{ rns.monthly|money }}</span>
+      <span class="fv-summary-meta">Active &amp; detected bills</span>
+    </div>
+  </section>
 
   <div id="recAlertHost" class="mb-3" aria-live="polite"></div>
 

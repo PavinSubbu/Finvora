@@ -3,28 +3,32 @@
 {% block title %}Reports & Analytics | Finvora{% endblock %}
 
 {% block content %}
-  <!-- Page Header -->
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Analytics &amp; Reports</h2>
-      <p class="page-subtitle mb-0">
-        Inspect monthly trends, category breakdowns, and export real expense reports.
-      </p>
+  <!-- Aurora Hero Header -->
+  <header class="fv-page-hero" aria-label="Reports header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-analytics" aria-hidden="true"><i class="bi bi-file-earmark-bar-graph"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-download"></i> Exports &amp; Breakdowns</span>
+        <h2 class="page-title">Analytics &amp; Reports</h2>
+        <p class="page-subtitle">Inspect monthly trends, category breakdowns, and export CSV, Excel, or PDF reports.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2">
+    <div class="fv-page-hero-actions">
+      <a href="{{ url_for('phase9.analytics_page') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-graph-up-arrow me-1"></i>Advanced Analytics
+      </a>
       <a
         href="{{ url_for('export_reports_csv', start_date=filters.raw.start_date, end_date=filters.raw.end_date, category=filters.raw.category, month=filters.raw.month, year=filters.raw.year) }}"
         class="btn btn-outline-primary report-export-btn"
         download
       >
-        <i class="bi bi-download me-1"></i>
-        Export CSV
+        <i class="bi bi-download me-1"></i>Export CSV
       </a>
     </div>
-  </div>
+  </header>
 
   <!-- Report Filters -->
-  <section class="saas-card mb-4" aria-label="Report filters">
+  <section class="fv-glass-filter" aria-label="Report filters">
     <form method="get" action="{{ url_for('reports_page') }}" class="row g-3 align-items-end">
       <div class="col-12 col-sm-6 col-lg-2">
         <label for="startDate" class="form-label small fw-semibold text-muted">Start Date</label>

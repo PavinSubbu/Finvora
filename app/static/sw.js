@@ -1,5 +1,5 @@
 /* Safe PWA Service Worker — NEVER caches private financial data or API responses. */
-const SHELL_CACHE = "finvora-public-shell-v5";
+const SHELL_CACHE = "finvora-public-shell-v6";
 const PUBLIC_ASSETS = [
   "/offline",
   "/static/css/style.css",

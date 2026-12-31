@@ -2,15 +2,20 @@
 {% block title %}Profile | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Profile</h2>
-      <p class="page-subtitle mb-0">Manage your personal info, preferences, and account security.</p>
+  <header class="fv-page-hero" aria-label="Profile header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon" aria-hidden="true"><i class="bi bi-person-circle"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-shield-lock"></i> Account Identity</span>
+        <h2 class="page-title">Profile</h2>
+        <p class="page-subtitle">Manage your personal details, currency, Aurora theme, and session security.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2">
+    <div class="fv-page-hero-actions">
+      <a href="{{ url_for('settings_page') }}" class="btn btn-outline-primary"><i class="bi bi-sliders me-1"></i>Settings</a>
       <a href="{{ url_for('change_password') }}" class="btn btn-outline-secondary"><i class="bi bi-key me-1"></i>Change Password</a>
     </div>
-  </div>
+  </header>
 
   <section class="row g-4 mb-4">
     <div class="col-12 col-lg-4">

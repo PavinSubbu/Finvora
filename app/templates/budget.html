@@ -2,17 +2,21 @@
 {% block title %}Monthly Budget | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Monthly Budget</h2>
-      <p class="page-subtitle mb-0">Plan overall and category spending limits for {{ month_name }} {{ year }}.</p>
+  <header class="fv-page-hero" aria-label="Monthly budget header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-income" aria-hidden="true"><i class="bi bi-piggy-bank"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-shield-check"></i> Spending Guardrails</span>
+        <h2 class="page-title">Monthly Budget</h2>
+        <p class="page-subtitle">Plan overall and category spending limits for {{ month_name }} {{ year }}.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex align-items-center gap-2">
+    <div class="fv-page-hero-actions">
       <a href="{{ url_for('budget_page', year=(year - 1 if month == 1 else year), month=(12 if month == 1 else month - 1)) }}" class="btn btn-outline-secondary btn-sm" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
       <span class="fw-semibold px-2">{{ month_name }} {{ year }}</span>
       <a href="{{ url_for('budget_page', year=(year + 1 if month == 12 else year), month=(1 if month == 12 else month + 1)) }}" class="btn btn-outline-secondary btn-sm" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
     </div>
-  </div>
+  </header>
 
   <section class="row g-3 g-xl-4 mb-4" aria-label="Budget summary">
     <div class="col-12 col-md-4">

@@ -27,16 +27,20 @@
 {% endmacro %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Payment Calendar &amp; Reminders</h2>
-      <p class="page-subtitle mb-0">In-app reminders for EMIs, credit cards, rent, utilities, subscriptions, and custom payments. Reminder windows: 7, 3, and 1 day before, due today, and overdue.</p>
+  <header class="fv-page-hero" aria-label="Payment calendar header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-warm" aria-hidden="true"><i class="bi bi-calendar-event"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-bell"></i> Bills &amp; Due Dates</span>
+        <h2 class="page-title">Payment Calendar &amp; Reminders</h2>
+        <p class="page-subtitle">Track EMIs, cards, rent, utilities, and subscriptions with smart 7, 3, and 1-day alerts.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2 flex-wrap">
+    <div class="fv-page-hero-actions">
       <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
       <a href="{{ url_for('phase9.reminder_add') }}" class="btn btn-primary btn-add-expense"><i class="bi bi-plus-lg me-1"></i>Add Reminder</a>
     </div>
-  </div>
+  </header>
 
   {% if overdue_reminders %}
     <div class="alert alert-danger saas-alert d-flex align-items-center gap-2 mb-4" role="alert">

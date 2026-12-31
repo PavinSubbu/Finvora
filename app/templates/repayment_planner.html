@@ -2,18 +2,22 @@
 {% block title %}Repayment Planner | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Repayment Planner</h2>
-      <p class="page-subtitle mb-0">Compare Debt Snowball (smallest balance first) and Debt Avalanche (highest rate first) strategies.</p>
+  <header class="fv-page-hero" aria-label="Repayment planner header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-debt" aria-hidden="true"><i class="bi bi-signpost-split"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-graph-down-arrow"></i> Debt Freedom Strategy</span>
+        <h2 class="page-title">Repayment Planner</h2>
+        <p class="page-subtitle">Compare Debt Snowball (smallest balance first) and Debt Avalanche (highest rate first) strategies.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2">
+    <div class="fv-page-hero-actions">
       <a href="{{ url_for('phase9.debts_page') }}" class="btn btn-outline-secondary"><i class="bi bi-bank2 me-1"></i>Manage Debts</a>
       <a href="{{ url_for('phase9.emi_calculator') }}" class="btn btn-outline-primary"><i class="bi bi-calculator me-1"></i>EMI Calculator</a>
     </div>
-  </div>
+  </header>
 
-  <section class="saas-card mb-4" aria-label="Planner inputs">
+  <section class="fv-glass-filter" aria-label="Planner inputs">
     <form method="get" action="{{ url_for('phase9.repayment_planner') }}" class="row g-3 align-items-end">
       <div class="col-12 col-md-4">
         <label for="method" class="form-label fw-semibold">Strategy</label>

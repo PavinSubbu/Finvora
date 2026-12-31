@@ -2,12 +2,17 @@
 {% block title %}Income | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Income</h2>
-      <p class="page-subtitle mb-0">Track received and expected income, recurring schedules, and monthly or yearly totals.</p>
+  <!-- Aurora Hero Header -->
+  <header class="fv-page-hero" aria-label="Income header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-income" aria-hidden="true"><i class="bi bi-cash-stack"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-arrow-up-right-circle"></i> Cash Inflows</span>
+        <h2 class="page-title">Income</h2>
+        <p class="page-subtitle">Track received and expected income, recurring schedules, and monthly or yearly totals.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2 flex-wrap">
+    <div class="fv-page-hero-actions">
       <a href="{{ url_for('phase9.income_export', q=filters.raw.q, category=filters.raw.category, status=filters.raw.status, start_date=filters.raw.start_date, end_date=filters.raw.end_date) }}" class="btn btn-outline-primary" download>
         <i class="bi bi-download me-1"></i>Export CSV
       </a>
@@ -15,44 +20,39 @@
         <i class="bi bi-plus-lg me-1"></i>Add Income
       </a>
     </div>
-  </div>
+  </header>
 
-  <section class="row g-3 g-xl-4 mb-4" aria-label="Income summary">
-    <div class="col-6 col-xl-3">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top"><span class="kpi-label">This Month Received</span><span class="kpi-icon kpi-icon-emerald"><i class="bi bi-cash-stack"></i></span></div>
-        <div class="kpi-value">{{ month_received|money }}</div>
-        <div class="kpi-foot text-muted">Marked as received</div>
-      </div>
+  <section class="fv-summary-strip" aria-label="Income summary">
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-check2-circle"></i> This Month Received</span>
+      <span class="fv-summary-value is-income money-value">{{ month_received|money }}</span>
+      <span class="fv-summary-meta">Marked as received</span>
     </div>
-    <div class="col-6 col-xl-3">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top"><span class="kpi-label">This Month Expected</span><span class="kpi-icon kpi-icon-amber"><i class="bi bi-hourglass-split"></i></span></div>
-        <div class="kpi-value">{{ month_expected|money }}</div>
-        <div class="kpi-foot text-muted">Scheduled but not yet received</div>
-      </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-hourglass-split"></i> This Month Expected</span>
+      <span class="fv-summary-value money-value">{{ month_expected|money }}</span>
+      <span class="fv-summary-meta">Scheduled, pending receipt</span>
     </div>
-    <div class="col-6 col-xl-3">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top"><span class="kpi-label">This Year Received</span><span class="kpi-icon kpi-icon-primary"><i class="bi bi-calendar3"></i></span></div>
-        <div class="kpi-value">{{ year_received|money }}</div>
-        <div class="kpi-foot text-muted">Calendar year to date</div>
-      </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-calendar3"></i> This Year Received</span>
+      <span class="fv-summary-value is-income money-value">{{ year_received|money }}</span>
+      <span class="fv-summary-meta">Calendar year to date</span>
     </div>
-    <div class="col-6 col-xl-3">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top"><span class="kpi-label">This Year Expected</span><span class="kpi-icon kpi-icon-indigo"><i class="bi bi-calendar-plus"></i></span></div>
-        <div class="kpi-value">{{ year_expected|money }}</div>
-        <div class="kpi-foot text-muted">Expected entries this year</div>
-      </div>
+    <div class="fv-summary-tile">
+      <span class="fv-summary-label"><i class="bi bi-calendar-plus"></i> This Year Expected</span>
+      <span class="fv-summary-value money-value">{{ year_expected|money }}</span>
+      <span class="fv-summary-meta">Expected this year</span>
     </div>
   </section>
 
-  <section class="saas-card mb-4" aria-label="Filter income">
+  <section class="fv-glass-filter" aria-label="Filter income">
     <form method="get" action="{{ url_for('phase9.income_page') }}" class="row g-3 align-items-end">
       <div class="col-12 col-md-3">
         <label for="incomeSearch" class="form-label small fw-semibold text-muted">Search Title</label>
-        <input type="search" class="form-control" id="incomeSearch" name="q" value="{{ filters.raw.q }}" placeholder="Salary, freelance..." maxlength="100" autocomplete="off">
+        <div class="fv-search-wrap">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" id="incomeSearch" name="q" value="{{ filters.raw.q }}" placeholder="Salary, freelance..." maxlength="100" autocomplete="off">
+        </div>
       </div>
       <div class="col-6 col-md-2">
         <label for="incomeCategoryFilter" class="form-label small fw-semibold text-muted">Category</label>
@@ -87,71 +87,148 @@
         {% endif %}
       </div>
     </form>
+
+    <div class="fv-chip-row mt-3 pt-2 border-top" role="navigation" aria-label="Quick status filter">
+      <a href="{{ url_for('phase9.income_page', q=filters.raw.q, category=filters.raw.category, start_date=filters.raw.start_date, end_date=filters.raw.end_date) }}" class="fv-filter-chip {{ 'is-active' if not filters.raw.status else '' }}">All Statuses</a>
+      {% for status in income_statuses %}
+        <a href="{{ url_for('phase9.income_page', q=filters.raw.q, category=filters.raw.category, status=status, start_date=filters.raw.start_date, end_date=filters.raw.end_date) }}" class="fv-filter-chip {{ 'is-active' if filters.raw.status == status else '' }}">{{ status|title }}</a>
+      {% endfor %}
+    </div>
   </section>
 
-  <section class="saas-card mb-4" aria-label="Income records">
-    <div class="card-header-bar d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+  <section class="saas-card mb-4" aria-label="Income records" data-tx-sort-scope>
+    <div class="card-header-bar d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
       <div>
         <h3 class="card-title mb-1">Income History</h3>
         <p class="card-subtitle mb-0">
           Showing {{ incomes|length }} matching {{ "entry" if incomes|length == 1 else "entries" }}
-          &middot; Received <strong>{{ filtered_received|money }}</strong>
-          &middot; Expected <strong>{{ filtered_expected|money }}</strong>
+          &middot; Received <strong class="money-value">{{ filtered_received|money }}</strong>
+          &middot; Expected <strong class="money-value">{{ filtered_expected|money }}</strong>
         </p>
       </div>
+      {% if incomes|length > 1 %}
+        <div class="fv-chip-row" role="group" aria-label="Sort income">
+          <button type="button" class="fv-filter-chip is-active" data-tx-sort="date-desc" aria-pressed="true"><i class="bi bi-clock-history" aria-hidden="true"></i>Newest</button>
+          <button type="button" class="fv-filter-chip" data-tx-sort="amount-desc" aria-pressed="false"><i class="bi bi-sort-numeric-down-alt" aria-hidden="true"></i>Highest</button>
+          <button type="button" class="fv-filter-chip" data-tx-sort="amount-asc" aria-pressed="false"><i class="bi bi-sort-numeric-up" aria-hidden="true"></i>Lowest</button>
+        </div>
+      {% endif %}
     </div>
-    <div class="table-responsive">
-      <table class="table align-middle mb-0 saas-table" id="incomeTable">
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Title</th>
-            <th scope="col">Category</th>
-            <th scope="col">Payment Method</th>
-            <th scope="col">Status</th>
-            <th scope="col" class="text-end">Amount</th>
-            <th scope="col" class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for income in incomes %}
+
+    {% if incomes %}
+      <div class="table-responsive d-none d-md-block">
+        <table class="table align-middle mb-0 saas-table" id="incomeTable">
+          <thead>
             <tr>
-              <td class="text-muted text-nowrap" data-label="Date">{{ income.income_date }}</td>
-              <td data-label="Title">
-                <div class="fw-semibold text-dark">{{ income.title }}</div>
-                {% if income.description %}<div class="small text-muted">{{ income.description }}</div>{% endif %}
-                {% if income.is_recurring %}
-                  <span class="badge bg-primary-subtle text-primary-emphasis mt-1"><i class="bi bi-arrow-repeat me-1"></i>{{ (income.recurring_frequency or "recurring")|title }}</span>
-                {% endif %}
-              </td>
-              <td data-label="Category"><span class="category-badge category-income">{{ income.category }}</span></td>
-              <td class="text-muted" data-label="Payment Method">{{ income.payment_method }}</td>
-              <td data-label="Status">
-                <span class="badge {{ 'bg-success-subtle text-success' if income.income_status == 'received' else 'bg-warning-subtle text-warning-emphasis' }}">
-                  {{ income.income_status|title }}
-                </span>
-              </td>
-              <td class="text-end fw-semibold text-nowrap" data-label="Amount">{{ income.amount|money }}</td>
-              <td class="text-end text-nowrap" data-label="Actions">
-                <a href="{{ url_for('phase9.income_edit', income_id=income.id) }}" class="btn btn-sm btn-icon-action" title="Edit income" aria-label="Edit {{ income.title }}"><i class="bi bi-pencil-square"></i></a>
-                <button type="button" class="btn btn-sm btn-icon-action btn-icon-danger js-confirm-action" data-bs-toggle="modal" data-bs-target="#confirmActionModal" data-confirm-title="Delete Income" data-confirm-message="Delete income &quot;{{ income.title }}&quot;? This action cannot be undone." data-confirm-action="{{ url_for('phase9.income_delete', income_id=income.id) }}" data-confirm-button="Delete Income" title="Delete income" aria-label="Delete {{ income.title }}"><i class="bi bi-trash3"></i></button>
-              </td>
+              <th scope="col">Date</th>
+              <th scope="col">Title</th>
+              <th scope="col">Category</th>
+              <th scope="col">Payment Method</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="text-end">Amount</th>
+              <th scope="col" class="text-end">Actions</th>
             </tr>
-          {% else %}
-            <tr>
-              <td colspan="7" class="text-center text-muted py-5">
-                <i class="bi bi-cash-stack fs-3 d-block mb-2"></i>
-                {% if filters.raw.q or filters.raw.category or filters.raw.status or filters.raw.start_date or filters.raw.end_date %}
-                  No income records match your current filters.
-                {% else %}
-                  No income recorded yet. Click <strong>Add Income</strong> to add your first entry.
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody data-tx-sortable>
+            {% for income in incomes %}
+              <tr data-tx-date="{{ income.income_date }}" data-tx-amount-num="{{ income.amount|float }}">
+                <td class="text-muted text-nowrap" data-label="Date">{{ income.income_date }}</td>
+                <td data-label="Title">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fv-tx-avatar cat-income" aria-hidden="true"><i class="bi bi-arrow-down-left"></i></span>
+                    <div>
+                      <div class="fw-semibold text-dark">{{ income.title }}</div>
+                      {% if income.description %}<div class="small text-muted">{{ income.description }}</div>{% endif %}
+                      {% if income.is_recurring %}
+                        <span class="badge bg-primary-subtle text-primary-emphasis mt-1"><i class="bi bi-arrow-repeat me-1"></i>{{ (income.recurring_frequency or "recurring")|title }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+                <td data-label="Category"><span class="category-badge category-income">{{ income.category }}</span></td>
+                <td class="text-muted" data-label="Payment Method">{{ income.payment_method }}</td>
+                <td data-label="Status">
+                  <span class="badge {{ 'bg-success-subtle text-success' if income.income_status == 'received' else 'bg-warning-subtle text-warning-emphasis' }}">
+                    {{ income.income_status|title }}
+                  </span>
+                </td>
+                <td class="text-end text-nowrap" data-label="Amount"><span class="fv-amount is-income money-value">+{{ income.amount|money }}</span></td>
+                <td class="text-end text-nowrap" data-label="Actions">
+                  <a href="{{ url_for('phase9.income_edit', income_id=income.id) }}" class="btn btn-sm btn-icon-action" title="Edit income" aria-label="Edit {{ income.title }}"><i class="bi bi-pencil-square"></i></a>
+                  <button type="button" class="btn btn-sm btn-icon-action btn-icon-danger js-confirm-action" data-bs-toggle="modal" data-bs-target="#confirmActionModal" data-confirm-title="Delete Income" data-confirm-message="Delete income &quot;{{ income.title }}&quot;? This action cannot be undone." data-confirm-action="{{ url_for('phase9.income_delete', income_id=income.id) }}" data-confirm-button="Delete Income" title="Delete income" aria-label="Delete {{ income.title }}"><i class="bi bi-trash3"></i></button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Grouped Income Timeline -->
+      <div class="fv-timeline d-md-none" data-tx-mobile-list>
+        <div class="fv-timeline-list d-none" data-tx-flat-list></div>
+        {% for date_key, group in incomes | groupby('income_date') | reverse %}
+          {% set gns = namespace(sum=0) %}
+          {% for ginc in group %}{% set gns.sum = gns.sum + (ginc.amount|float) %}{% endfor %}
+          <div data-tx-group="{{ date_key }}">
+            <div class="fv-timeline-group-header">
+              <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ date_key }}</span>
+              <span class="fv-amount is-income money-value">+{{ gns.sum|money }}</span>
+            </div>
+            <div class="fv-timeline-list">
+              {% for income in group %}
+                <button
+                  type="button"
+                  class="fv-tx-card"
+                  data-tx-date="{{ income.income_date }}"
+                  data-tx-amount-num="{{ income.amount|float }}"
+                  data-bs-toggle="modal"
+                  data-bs-target="#fvTxDetailModal"
+                  data-tx-kind="income"
+                  data-tx-title="{{ income.title }}"
+                  data-tx-amount="+{{ income.amount|money }}"
+                  data-tx-category="{{ income.category }}"
+                  data-tx-date-display="{{ income.income_date }}"
+                  data-tx-desc="{{ income.description or '' }}"
+                  data-tx-status="{{ income.income_status|title }}"
+                  data-tx-extra-label="Payment Method"
+                  data-tx-extra-value="{{ income.payment_method }}"
+                  data-tx-icon="bi-arrow-down-left"
+                  data-tx-cat-class="cat-income"
+                  data-tx-edit-url="{{ url_for('phase9.income_edit', income_id=income.id) }}"
+                  data-tx-delete-url="{{ url_for('phase9.income_delete', income_id=income.id) }}"
+                  data-tx-delete-title="{{ income.title }}"
+                  aria-label="View details for {{ income.title }}, {{ income.amount|money }}"
+                >
+                  <span class="fv-tx-avatar cat-income" aria-hidden="true"><i class="bi bi-arrow-down-left"></i></span>
+                  <span class="fv-tx-card-body">
+                    <span class="fv-tx-card-title d-block">{{ income.title }}</span>
+                    <span class="fv-tx-card-meta">
+                      <span class="badge {{ 'bg-success-subtle text-success' if income.income_status == 'received' else 'bg-warning-subtle text-warning-emphasis' }}">{{ income.income_status|title }}</span>
+                      <span>{{ income.category }}</span>
+                    </span>
+                  </span>
+                  <span class="fv-tx-card-amount">
+                    <span class="fv-amount is-income money-value">+{{ income.amount|money }}</span>
+                    <span class="fv-tx-chevron"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                  </span>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-cash-stack fs-2 d-block mb-2"></i>
+        {% if filters.raw.q or filters.raw.category or filters.raw.status or filters.raw.start_date or filters.raw.end_date %}
+          <p class="mb-2">No income records match your current filters.</p>
+          <a href="{{ url_for('phase9.income_page') }}" class="btn btn-sm btn-outline-primary">Clear Filters</a>
+        {% else %}
+          <p class="mb-2">No income recorded yet. Add your first salary or inflow entry.</p>
+          <a href="{{ url_for('phase9.income_add') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Income</a>
+        {% endif %}
+      </div>
+    {% endif %}
   </section>
 
   <section class="saas-card" aria-label="Recurring income schedules">
@@ -181,7 +258,7 @@
               <td data-label="Frequency">{{ schedule.frequency|title }}{% if not schedule.is_active %} <span class="badge text-bg-light border">Inactive</span>{% endif %}</td>
               <td class="text-muted" data-label="Start">{{ schedule.start_date }}</td>
               <td class="text-muted" data-label="End">{{ schedule.end_date or "No end date" }}</td>
-              <td class="text-end fw-semibold" data-label="Amount">{{ schedule.amount|money }}</td>
+              <td class="text-end" data-label="Amount"><span class="fv-amount is-income money-value">{{ schedule.amount|money }}</span></td>
             </tr>
           {% else %}
             <tr><td colspan="6" class="text-center text-muted py-4">No recurring income schedules yet. Enable recurring income when adding an entry to create one.</td></tr>
@@ -190,4 +267,49 @@
       </table>
     </div>
   </section>
+
+  <!-- Mobile Income Detail Bottom Sheet -->
+  <div class="modal fade fv-sheet-modal" id="fvTxDetailModal" tabindex="-1" aria-labelledby="fvTxDetailTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content shadow-lg">
+        <div class="modal-header border-0 pb-0">
+          <span class="small fw-semibold text-muted text-uppercase" style="letter-spacing:0.06em;">Income Details</span>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close details"></button>
+        </div>
+        <div class="modal-body pt-1">
+          <div class="fv-tx-detail-hero">
+            <span class="fv-tx-avatar cat-income" id="fvTxDetailAvatar" style="width:52px;height:52px;font-size:1.35rem;border-radius:16px;" aria-hidden="true">
+              <i class="bi bi-arrow-down-left"></i>
+            </span>
+            <h4 class="h5 fw-bold mt-2 mb-0" id="fvTxDetailTitle">Income</h4>
+            <div class="fv-tx-detail-amount is-income money-value" id="fvTxDetailAmount">₹0.00</div>
+          </div>
+          <div>
+            <div class="fv-tx-detail-row"><span class="text-muted">Category</span><strong id="fvTxDetailCategory">—</strong></div>
+            <div class="fv-tx-detail-row"><span class="text-muted">Date</span><strong id="fvTxDetailDate">—</strong></div>
+            <div class="fv-tx-detail-row d-none" id="fvTxDetailStatusRow"><span class="text-muted">Status</span><strong id="fvTxDetailStatus">—</strong></div>
+            <div class="fv-tx-detail-row d-none" id="fvTxDetailExtraRow"><span class="text-muted" id="fvTxDetailExtraLabel">Payment Method</span><strong id="fvTxDetailExtraValue">—</strong></div>
+            <div class="fv-tx-detail-row"><span class="text-muted">Description</span><span class="text-end text-break" id="fvTxDetailDesc">—</span></div>
+          </div>
+          <div class="d-grid gap-2 mt-4">
+            <a href="#" id="fvTxDetailEdit" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Edit Income</a>
+            <button
+              type="button"
+              id="fvTxDetailDelete"
+              class="btn btn-outline-danger js-confirm-action"
+              data-bs-dismiss="modal"
+              data-bs-toggle="modal"
+              data-bs-target="#confirmActionModal"
+              data-confirm-title="Delete Income"
+              data-confirm-message=""
+              data-confirm-action=""
+              data-confirm-button="Delete Income"
+            >
+              <i class="bi bi-trash3 me-1"></i>Delete Income
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}
