@@ -290,23 +290,94 @@ def build_phase9_dashboard(user_id, today=None, recorded_month_expenses=None):
     monthly_income = income_by_status.get("received", ZERO)
     expected_income = income_by_status.get("expected", ZERO)
 
-    savings_rows = (
+    # Combined query: monthly savings cash flow + cumulative non-archived goal progress
+    # (preserves strict dashboard query budget <= 12).
+    goal_agg_rows = (
         db.session.query(
-            SavingsTransaction.transaction_type,
-            func.coalesce(func.sum(SavingsTransaction.amount), 0),
+            SavingsGoal.id,
+            SavingsGoal.target_amount,
+            SavingsGoal.status,
+            func.coalesce(
+                func.sum(
+                    case(
+                        (SavingsTransaction.transaction_type == "contribution", SavingsTransaction.amount),
+                        (SavingsTransaction.transaction_type == "withdrawal", -SavingsTransaction.amount),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (
+                            (SavingsTransaction.transaction_type == "contribution")
+                            & (SavingsTransaction.transaction_date >= month_start)
+                            & (SavingsTransaction.transaction_date <= month_end),
+                            SavingsTransaction.amount,
+                        ),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (
+                            (SavingsTransaction.transaction_type == "withdrawal")
+                            & (SavingsTransaction.transaction_date >= month_start)
+                            & (SavingsTransaction.transaction_date <= month_end),
+                            SavingsTransaction.amount,
+                        ),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
         )
-        .filter(
-            SavingsTransaction.user_id == user_id,
-            SavingsTransaction.transaction_date >= month_start,
-            SavingsTransaction.transaction_date <= month_end,
+        .outerjoin(
+            SavingsTransaction,
+            (SavingsTransaction.goal_id == SavingsGoal.id)
+            & (SavingsTransaction.user_id == user_id),
         )
-        .group_by(SavingsTransaction.transaction_type)
+        .filter(SavingsGoal.user_id == user_id)
+        .group_by(SavingsGoal.id, SavingsGoal.target_amount, SavingsGoal.status)
         .all()
     )
-    savings_by_type = {kind: q2(total) for kind, total in savings_rows}
-    monthly_savings_contributions = savings_by_type.get("contribution", ZERO)
-    monthly_savings_withdrawals = savings_by_type.get("withdrawal", ZERO)
+    monthly_savings_contributions = ZERO
+    monthly_savings_withdrawals = ZERO
+    savings_goals_total_target = ZERO
+    savings_goals_total_saved = ZERO
+    savings_goals_count = 0
+    active_savings_goals_count = 0
+    completed_savings_goals_count = 0
+    for _gid, raw_target, g_status, raw_saved, raw_m_contrib, raw_m_withdraw in goal_agg_rows:
+        monthly_savings_contributions += q2(raw_m_contrib)
+        monthly_savings_withdrawals += q2(raw_m_withdraw)
+        if g_status == "archived":
+            continue
+        savings_goals_count += 1
+        target = q2(raw_target)
+        saved = q2(max(q2(raw_saved), ZERO))
+        savings_goals_total_target += target
+        savings_goals_total_saved += min(saved, target) if target > 0 else saved
+        if g_status == "completed" or (target > 0 and saved >= target):
+            completed_savings_goals_count += 1
+        else:
+            active_savings_goals_count += 1
+    monthly_savings_contributions = q2(monthly_savings_contributions)
+    monthly_savings_withdrawals = q2(monthly_savings_withdrawals)
     net_savings = q2(monthly_savings_contributions - monthly_savings_withdrawals)
+    savings_goals_progress_pct = None
+    if savings_goals_total_target > 0:
+        savings_goals_progress_pct = float(
+            min(
+                ((savings_goals_total_saved / savings_goals_total_target) * Decimal("100"))
+                .quantize(Decimal("0.1")),
+                Decimal("100.0"),
+            )
+        )
 
     debts = Debt.query.filter_by(user_id=user_id).all()
     payment_rows = (
@@ -468,6 +539,12 @@ def build_phase9_dashboard(user_id, today=None, recorded_month_expenses=None):
         "monthly_savings_contributions": monthly_savings_contributions,
         "monthly_savings_withdrawals": monthly_savings_withdrawals,
         "net_savings": net_savings,
+        "savings_goals_count": savings_goals_count,
+        "active_savings_goals_count": active_savings_goals_count,
+        "completed_savings_goals_count": completed_savings_goals_count,
+        "savings_goals_total_target": q2(savings_goals_total_target),
+        "savings_goals_total_saved": q2(savings_goals_total_saved),
+        "savings_goals_progress_pct": savings_goals_progress_pct,
         "total_outstanding_debt": total_outstanding_debt,
         "monthly_emi_obligations": monthly_emi_obligations,
         "monthly_debt_obligations": monthly_debt_obligations,

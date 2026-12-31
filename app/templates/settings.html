@@ -73,6 +73,15 @@
           <div class="col-12 col-lg-5">
             <div class="small fw-semibold text-muted mb-2">Experience Controls</div>
             <div class="d-grid gap-3">
+              <div>
+                <div class="small text-muted mb-1">Appearance Mode</div>
+                <form method="post" action="{{ url_for('update_theme') }}" class="btn-group btn-group-sm w-100" role="group" aria-label="Appearance mode">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" name="theme" value="light" class="btn {{ 'btn-primary' if current_user.theme == 'light' else 'btn-outline-secondary' }}"><i class="bi bi-sun me-1"></i>Light</button>
+                  <button type="submit" name="theme" value="dark" class="btn {{ 'btn-primary' if current_user.theme == 'dark' else 'btn-outline-secondary' }}"><i class="bi bi-moon-stars me-1"></i>Dark</button>
+                  <button type="submit" name="theme" value="system" class="btn {{ 'btn-primary' if current_user.theme == 'system' else 'btn-outline-secondary' }}"><i class="bi bi-laptop me-1"></i>System</button>
+                </form>
+              </div>
               <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" id="settingsPrivacySwitch" data-privacy-switch>
                 <label class="form-check-label" for="settingsPrivacySwitch">Privacy Mode (mask financial amounts)</label>
@@ -83,6 +92,7 @@
               </div>
               <div class="d-flex flex-wrap gap-2 pt-1">
                 <button type="button" class="btn btn-outline-primary btn-sm" data-replay-intro><i class="bi bi-play-circle me-1"></i>Replay Opening Animation</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#finvoraOnboardingModal"><i class="bi bi-compass me-1"></i>Replay Interactive Tour</button>
                 <a href="{{ url_for('home') }}?replay_intro=1" class="btn btn-outline-secondary btn-sm"><i class="bi bi-stars me-1"></i>Preview on Dashboard</a>
               </div>
               <div class="small text-muted">Palette and display toggles are stored locally in your browser. No financial data is cached in localStorage.</div>

@@ -2,29 +2,45 @@
 {% block title %}Dashboard | Finvora{% endblock %}
 
 {% block content %}
-  {% set orb_mood = 'empty' %}
-  {% set orb_mood_label = 'Calm & Ready' %}
-  {% set orb_fill = 0.25 %}
-  {% if overall_budget.overspent %}
-    {% set orb_mood = 'warning' %}
-    {% set orb_mood_label = 'Budget Warning' %}
-    {% set orb_fill = 0.85 %}
-  {% elif overall_budget.has_budget and overall_budget.utilization >= 90 %}
-    {% set orb_mood = 'warning' %}
-    {% set orb_mood_label = 'Near Budget Limit' %}
-    {% set orb_fill = 0.72 %}
-  {% elif summary.savings_rate is not none and summary.savings_rate >= 30 %}
-    {% set orb_mood = 'complete' %}
+  {% set orb_mood = 'idle' %}
+  {% set orb_mood_label = 'Calm & Balanced' %}
+  {% set orb_fill = 0.40 %}
+  {% if overall_budget.has_budget and overall_budget.overspent %}
+    {% set orb_mood = 'budget_exceeded' %}
+    {% set orb_mood_label = 'Budget Exceeded' %}
+    {% set orb_fill = 0.90 %}
+  {% elif overall_budget.has_budget and overall_budget.utilization is not none and overall_budget.utilization >= 90 %}
+    {% set orb_mood = 'budget_warning' %}
+    {% set orb_mood_label = 'Approaching Budget Limit' %}
+    {% set orb_fill = 0.78 %}
+  {% elif summary.completed_savings_goals_count > 0 and summary.active_savings_goals_count == 0 %}
+    {% set orb_mood = 'goal_completed_calm' %}
+    {% set orb_mood_label = 'Goal Achieved' %}
+    {% set orb_fill = 0.86 %}
+  {% elif summary.savings_goals_progress_pct is not none and summary.savings_goals_progress_pct > 0 %}
+    {% set orb_mood = 'active_goal' %}
+    {% set orb_mood_label = 'Savings Growing (' ~ (summary.savings_goals_progress_pct|round(0)|int) ~ '%)' %}
+    {% set orb_fill = [0.22 + (summary.savings_goals_progress_pct / 100.0 * 0.68), 0.90]|min %}
+  {% elif summary.savings_rate is not none and summary.savings_rate >= 25 %}
+    {% set orb_mood = 'savings_thriving' %}
     {% set orb_mood_label = 'Thriving Flow' %}
-    {% set orb_fill = [0.45 + (summary.savings_rate / 100.0 * 0.45), 0.90]|min %}
+    {% set orb_fill = [0.46 + (summary.savings_rate / 100.0 * 0.42), 0.90]|min %}
   {% elif summary.monthly_income > 0 and summary.available_cash_flow > 0 %}
-    {% set orb_mood = 'income' %}
+    {% set orb_mood = 'positive_flow' %}
     {% set orb_mood_label = 'Positive Momentum' %}
-    {% set orb_fill = 0.60 %}
+    {% set orb_fill = 0.58 %}
   {% elif summary.available_cash_flow < 0 %}
-    {% set orb_mood = 'expense' %}
+    {% set orb_mood = 'high_outflow' %}
     {% set orb_mood_label = 'High Outflow' %}
     {% set orb_fill = 0.34 %}
+  {% elif overall_budget.has_budget %}
+    {% set orb_mood = 'budget_active' %}
+    {% set orb_mood_label = 'Budget On Track' %}
+    {% set orb_fill = 0.50 %}
+  {% elif summary.savings_goals_count == 0 and summary.transaction_count == 0 and summary.monthly_income == 0 %}
+    {% set orb_mood = 'no_goal' %}
+    {% set orb_mood_label = 'Ready to Begin' %}
+    {% set orb_fill = 0.26 %}
   {% endif %}
 
   <section class="fv-hero-card mb-4" aria-label="Finvora Aurora financial overview">
@@ -62,7 +78,7 @@
       </div>
 
       <div class="fv-orb-stage">
-        <button type="button" class="fv-orb-button" aria-label="Interactive Living Orb — {{ orb_mood_label }}. Tap for liquid ripple feedback.">
+        <button type="button" class="fv-orb-button" data-orb-state="{{ orb_mood }}" aria-label="Interactive Living Orb — {{ orb_mood_label }}. Tap for liquid ripple feedback.">
           <canvas class="fv-orb-canvas" data-living-orb width="210" height="210" aria-hidden="true"></canvas>
         </button>
         <div class="fv-orb-caption">
@@ -98,13 +114,13 @@
     </div>
     <a href="{{ url_for('astra_insights.insights_page') }}" class="btn btn-sm btn-outline-secondary flex-shrink-0">Explore</a>
   </section>
-  <script id="living-orb-data" type="application/json">{{ {"mood": orb_mood, "label": orb_mood_label, "fillRatio": orb_fill} | tojson }}</script>
+  <script id="living-orb-data" type="application/json">{{ {"mood": orb_mood, "label": orb_mood_label, "fillRatio": orb_fill, "hasBudget": overall_budget.has_budget, "savingsProgressPct": summary.savings_goals_progress_pct, "completedGoalsCount": summary.completed_savings_goals_count} | tojson }}</script>
 
   {% if not is_guest_demo and not current_user.onboarding_completed %}
     <section class="saas-card onboarding-card mb-4" aria-label="Getting started checklist">
       <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
         <div>
-          <span class="badge bg-primary-subtle text-primary mb-2">Welcome to Finvora</span>
+          <span class="badge bg-primary-subtle text-primary-emphasis mb-2">Welcome to Finvora</span>
           <h3 class="h5 fw-bold mb-1">Set up your private finance workspace</h3>
           <p class="text-muted small mb-0">Your account starts completely empty and isolated to you. Add your first entries whenever you are ready.</p>
         </div>
@@ -496,61 +512,6 @@
 
   <script id="monthly-chart-data" type="application/json">{{ monthly_trend | tojson }}</script>
   <script id="dashboard-chart-data" type="application/json">{{ dashboard_charts | tojson }}</script>
-
-  <!-- 3-Screen Onboarding Experience (Phase 16.5) -->
-  <div class="modal fade" id="finvoraOnboardingModal" tabindex="-1" aria-labelledby="finvoraOnboardingLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
-        <div class="modal-header border-bottom-0 pb-0">
-          <h5 class="modal-title fw-bold" id="finvoraOnboardingLabel">Welcome to Finvora</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body py-4">
-          <div data-onboard-slide="0" class="text-center">
-            <canvas class="fv-orb-canvas mx-auto mb-3" data-living-orb data-orb-static="true" width="140" height="140" style="width:140px;height:140px;" aria-hidden="true"></canvas>
-            <h6 class="fw-bold fs-5 mb-2">Meet your Living Orb</h6>
-            <p class="text-muted small mb-0">It reflects your real financial momentum — aqua mint for healthy income, soft peach for spending, rising liquid as you save.</p>
-          </div>
-          <div data-onboard-slide="1" class="d-none">
-            <h6 class="fw-bold fs-5 mb-2 text-center">Make Finvora yours</h6>
-            <p class="text-muted small text-center mb-3">Choose from 6 inclusive Aurora themes and toggle amount privacy anytime.</p>
-            <div class="fv-theme-grid mb-3">
-              <button type="button" class="fv-theme-swatch" data-set-fv-theme="aurora"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#5645DA;"></span><span class="fv-swatch-dot" style="background:#52E5C2;"></span></span><strong>Aurora</strong></button>
-              <button type="button" class="fv-theme-swatch" data-set-fv-theme="ocean"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0B5FB8;"></span><span class="fv-swatch-dot" style="background:#22D3EE;"></span></span><strong>Ocean</strong></button>
-              <button type="button" class="fv-theme-swatch" data-set-fv-theme="forest"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0F6E56;"></span><span class="fv-swatch-dot" style="background:#6EE7B7;"></span></span><strong>Forest</strong></button>
-              <button type="button" class="fv-theme-swatch" data-set-fv-theme="sunset"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#B83A14;"></span><span class="fv-swatch-dot" style="background:#FFAA89;"></span></span><strong>Sunset</strong></button>
-              <button type="button" class="fv-theme-swatch" data-set-fv-theme="midnight"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#4338CA;"></span><span class="fv-swatch-dot" style="background:#A78BFA;"></span></span><strong>Midnight</strong></button>
-              <button type="button" class="fv-theme-swatch" data-set-fv-theme="minimal"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#1E293B;"></span><span class="fv-swatch-dot" style="background:#94A3B8;"></span></span><strong>Minimal</strong></button>
-            </div>
-            <div class="form-check form-switch d-flex justify-content-center gap-2">
-              <input class="form-check-input" type="checkbox" id="onboardPrivacySwitch" data-privacy-switch>
-              <label class="form-check-label small" for="onboardPrivacySwitch">Hide financial amounts (Privacy Mode)</label>
-            </div>
-          </div>
-          <div data-onboard-slide="2" class="d-none text-center">
-            <div class="mb-3"><span class="brand-icon-fv mx-auto" style="width:56px;height:56px;"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo"></span></div>
-            <h6 class="fw-bold fs-5 mb-2">Take your first step</h6>
-            <p class="text-muted small mb-3">Your data stays strictly private and isolated to your account.</p>
-            <div class="d-grid gap-2">
-              <a href="{{ url_for('phase9.income_add') }}" class="btn btn-primary"><i class="bi bi-cash-stack me-1"></i>Add Income</a>
-              <a href="{{ url_for('add_expense') }}" class="btn btn-outline-primary"><i class="bi bi-receipt me-1"></i>Add Expense</a>
-              <a href="{{ url_for('phase9.savings_add') }}" class="btn btn-outline-secondary"><i class="bi bi-bullseye me-1"></i>Create Savings Goal</a>
-            </div>
-          </div>
-          <div class="d-flex justify-content-center gap-2 mt-4" aria-hidden="true">
-            <span data-onboard-dot class="rounded-circle bg-primary" style="width:8px;height:8px;"></span>
-            <span data-onboard-dot class="rounded-circle bg-secondary-subtle" style="width:8px;height:8px;"></span>
-            <span data-onboard-dot class="rounded-circle bg-secondary-subtle" style="width:8px;height:8px;"></span>
-          </div>
-        </div>
-        <div class="modal-footer border-top-0 pt-0 justify-content-between">
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-onboard-prev>Back</button>
-          <button type="button" class="btn btn-sm btn-primary" data-onboard-next>Next</button>
-          <button type="button" class="btn btn-sm btn-primary d-none" data-bs-dismiss="modal" data-onboard-done>Get Started</button>
-        </div>
-      </div>
-    </div>
-  </div>
 {% endblock %}
 
 {% block scripts %}

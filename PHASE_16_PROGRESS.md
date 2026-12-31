@@ -1,28 +1,27 @@
 # Phase 16 Progress Log — Finvora 2.0
 
 **Branch:** `feature/finvora-2-premium-redesign`  
-**Checkpoint:** `30fc700` (Phase 15.1 verified baseline)
+**Checkpoints:** `30fc700` (Phase 15.1 baseline) → `b11d73b` (Phase 16) → **Phase 16.2 implemented & verified locally**
 
 | Subphase | Status | Notes |
 | --- | --- | --- |
-| Checkpoint & Branch | DONE | Committed `30fc700` on `phase-14-production-fixes`, branched `feature/finvora-2-premium-redesign` |
-| 16.1 Centralized Design System | DONE | `aurora.css` tokens, 6 palettes, light/dark, Plus Jakarta Sans / Inter / Manrope |
-| 16.2 Animated Finvora Logo & Branding | DONE | Original geometric `F` ribbon SVG, `"Money in Motion"` tagline, auth/sidebar/mobile marks |
-| 16.3 Cinematic 5-Second Opening Experience | DONE | `intro.js` 5-stage sequence, calibrated ring framing, skip/Esc/replay/reduced-motion |
-| 16.4 Interactive Liquid Glass Living Orb | DONE | `living_orb.js` Canvas fluid simulation wired to real `#living-orb-data`, ripples, low-perf mode |
-| 16.5 Three-Screen Onboarding | DONE | Dismissible `#finvoraOnboardingModal` tour triggered from onboarding checklist |
-| 16.6 Login & Registration Redesign | DONE | Aurora split hero, new mobile & desktop logo marks, preserved guest demo flow |
-| 16.7 Complete Home Dashboard Redesign | DONE | Hero balance + Orb, Privacy Toggle, quick pills, accurate `Aurora Insight`, preserved KPIs |
-| 16.8 Native Mobile Bottom Navigation | DONE | Translucent 5-tab `Home \| Activity \| + \| Insights \| More` bar with safe-area padding |
-| 16.9 Fast Transaction Entry | DONE | `#fvQuickAddModal` sheet with 6 touch-friendly quick tiles |
-| 16.10 Transaction History & Filtering | DONE | Inherited Aurora typography/tokens & tabular Manrope figures; zero regression |
-| 16.11 Analytics & Financial Insights | DONE | Real-data `Aurora Insight` strip + Explore link; dark-mode contrast verified |
-| 16.12 Savings Goals & Achievements | DONE | Milestone badges (`Starter` → `Achieved`), contrast fixed, form truncation fixed |
-| 16.13 Advanced Feature Redesign | DONE | Unified Aurora styling across AI, OCR, statements, recurring, debts, EMI, calendar, settings; fixed `"Finvora AI  Chat"` badge |
-| 16.14 Six Customizable Themes | DONE | Aurora, Ocean, Forest, Sunset, Midnight, Minimal + Light/Dark/System in Settings |
-| 16.15 Premium Micro-Interactions | DONE | Tactile card lifts, button press scale, glass sheet transitions, reduced-motion guard |
-| 16.16 Native Mobile & PWA Experience | DONE | Updated `manifest.webmanifest`, bumped `sw.js` to `finvora-public-shell-v5`, zero private cache |
-| 16.17 Desktop & Tablet Experience | DONE | Verified 14 viewports (`320×640` → `1920×1080`) with `0` page/header overflows |
-| 16.18 Performance, Security & Accessibility | DONE | `12.4 KB` gzip new JS/CSS, `0` new deps, `40/40` `axe-core` WCAG 2.2 AA scans = `0` violations |
-| 16.19 Regression & Visual QA | DONE (Chromium) | 15 Python suites `2,690 passed, 0 failed, 1 skipped`; Chromium QA `84/84` viewports, `40/40` a11y, screenshots inspected. *WebKit/Docker/Postgres/Neon/Ollama remain pending/blocked.* |
-| 16.20 Documentation & Final Release Audit | DONE | `UI_UX_CHANGELOG.md`, `RESPONSIVE_QA.md`, `ACCESSIBILITY_REPORT.md`, `PERFORMANCE_REPORT.md`, `TEST_REPORT.md` finalized |
+| 16.1 Centralized Design System | DONE & VERIFIED | `aurora.css` tokens, 6 palettes, light/dark, Plus Jakarta Sans / Inter / Manrope, `0` a11y violations |
+| 16.2 Animated Finvora Logo & Branding | DONE & VERIFIED | Geometric `F` ribbon SVG, animated sheen, inline SVG stroke-draw in intro, `"Money in Motion"` |
+| 16.3 Cinematic 5-Second Opening Experience | DONE & VERIFIED | Particle convergence → SVG `stroke-dashoffset` draw → 64-particle morph into real Living Orb → reveal → FLIP glide + `~550ms` returning-user transition |
+| 16.4 Interactive Liquid Glass Living Orb | DONE & VERIFIED | P0 `budget_status()` fix, 4-layer Canvas glass optics, 10 explicit states, `window.FinvoraOrb` controller, one-time session events, mini-Orb reaction toasts |
+| 16.5 Three-Screen Onboarding | DONE & VERIFIED | Global `#finvoraOnboardingModal` replayable by all users via Settings `Replay Interactive Tour` |
+| 16.6 Login & Registration Redesign | DONE & VERIFIED | Aurora split hero, new desktop & mobile `F` marks, preserved auth & live demo |
+| 16.7 Complete Home Dashboard Redesign | DONE & VERIFIED | Hero balance + fixed Orb, Privacy Toggle, quick pills, `Aurora Insight`, `dashboard_queries <= 12` |
+| 16.8 Native Mobile Bottom Navigation | DONE & VERIFIED | 5-tab `Home \| Activity \| + \| Insights \| More` bar, verified in `mobile_complete_journey.webm` |
+| 16.9 Fast Transaction Entry | DONE & VERIFIED | `#fvQuickAddModal` sheet with 6 tiles + Aurora forms |
+| 16.10 Transaction History & Filtering | PARTIAL | Aurora tokens & live reaction toast applied; inner DOM structure retained |
+| 16.11 Analytics & Financial Insights | PARTIAL | Aurora tokens applied; inner chart layouts retained |
+| 16.12 Savings Goals & Achievements | DONE & VERIFIED | Milestone badges, contrast fixed, `.fv-goal-complete-glow`, one-time aurora celebration verified E2E |
+| 16.13 Advanced Feature Redesign | PARTIAL | Aurora skin across all advanced modules; individual DOM layouts retained |
+| 16.14 Six Customizable Themes | DONE & VERIFIED | 6 palettes + Light/Dark/System mode on Settings + 6 swatches on Profile |
+| 16.15 Premium Micro-Interactions | DONE & VERIFIED | Card lifts, button scale, hero shimmer, brand sheen, toasts, ripples, reduced-motion guard |
+| 16.16 Native Mobile & PWA Experience | IMPLEMENTED | `manifest.webmanifest`, `sw.js` `v5`, safe-area insets; real-device/WebKit SW pending |
+| 16.17 Desktop & Tablet Experience | DONE & VERIFIED | `320×640` → `1920×1080` Chromium `0` overflows; Firefox `0` console errors |
+| 16.18 Performance, Security & Accessibility | DONE & VERIFIED | `dashboard_queries <= 12`, `144 ms` warm dev load, signed session events, `0` `axe-core` violations |
+| 16.19 Regression & Visual QA | PARTIAL (host gates) | 16 Python suites `2,740/2,740`, `14/14` E2E, `9` WebM demos, Chromium + Firefox pass. WebKit/Docker/Postgres/Neon/Ollama blocked. |
+| 16.20 Documentation & Final Release Audit | DONE & VERIFIED | All Phase 16, 16.1, and 16.2 reports delivered |

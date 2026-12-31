@@ -406,6 +406,7 @@ def register_core_routes(app):
         from app.utils.security import is_mail_configured
 
         is_guest_demo = bool(current_user.is_authenticated and current_user.is_guest)
+        from app.utils.orb_events import consume_orb_events as _consume_orb_events
         demo_remaining_seconds = (
             current_user.demo_remaining_seconds if is_guest_demo else 0
         )
@@ -429,6 +430,7 @@ def register_core_routes(app):
             "is_guest_demo": is_guest_demo,
             "demo_remaining_seconds": demo_remaining_seconds,
             "demo_expires_iso": demo_expires_iso,
+            "consume_orb_events": _consume_orb_events,
         }
 
 
@@ -1164,6 +1166,12 @@ def register_core_routes(app):
                 "active_debts": 0,
                 "overdue_debts": 0,
                 "monthly_debt_paid": Decimal("0.00"),
+                "savings_goals_count": 0,
+                "active_savings_goals_count": 0,
+                "completed_savings_goals_count": 0,
+                "savings_goals_total_target": Decimal("0.00"),
+                "savings_goals_total_saved": Decimal("0.00"),
+                "savings_goals_progress_pct": None,
             }
             monthly_trend = {"labels": [], "totals": []}
             recent_transactions = []
@@ -1306,6 +1314,26 @@ def register_core_routes(app):
                     errors={},
                     status_code=500,
                 )
+
+            from app.services.finance import get_budget as _get_budget
+            from app.utils.orb_events import queue_orb_event
+
+            queue_orb_event("finvora:expense-added", label="Expense recorded")
+            try:
+                _cat_spend, _month_total = _current_month_spending(current_user.id)
+                _budget_row = _get_budget(
+                    current_user.id, date.today().year, date.today().month, ""
+                )
+                _overall_budget = budget_status(
+                    _budget_row.amount if _budget_row else None,
+                    _month_total,
+                )
+                if _overall_budget["has_budget"] and _overall_budget["overspent"]:
+                    queue_orb_event("finvora:budget-warning", label="Monthly budget exceeded", level="exceeded")
+                elif _overall_budget["has_budget"] and _overall_budget["utilization"] >= Decimal("90"):
+                    queue_orb_event("finvora:budget-warning", label="Approaching budget limit", level="warning")
+            except SQLAlchemyError:
+                db.session.rollback()
 
             flash(f'Added expense "{new_expense.title}".', "success")
             return redirect(url_for("expenses_page"))
@@ -1548,6 +1576,20 @@ def register_core_routes(app):
                     db.session.rollback()
                     flash("Could not save the budget due to a database error.", "danger")
                 else:
+                    from app.utils.orb_events import queue_orb_event
+
+                    if not category:
+                        try:
+                            _, _m_total = _current_month_spending(current_user.id)
+                            _b_status = budget_status(amount, _m_total)
+                            if _b_status["has_budget"] and _b_status["overspent"]:
+                                queue_orb_event("finvora:budget-warning", label="Monthly budget exceeded", level="exceeded")
+                            elif _b_status["has_budget"] and _b_status["utilization"] >= Decimal("90"):
+                                queue_orb_event("finvora:budget-warning", label="Approaching budget limit", level="warning")
+                            else:
+                                queue_orb_event("finvora:financial-data-updated", label="Budget updated")
+                        except SQLAlchemyError:
+                            db.session.rollback()
                     label = category or "Overall monthly"
                     flash(f"{label} budget saved for {month:02d}/{year}.", "success")
                     return redirect(url_for("budget_page", year=year, month=month))

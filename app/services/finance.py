@@ -104,8 +104,8 @@ def budget_status(budget_amount, spent_amount):
             "band": "unset",
             "color": "secondary",
             "label": "No budget set",
-            "overspent": spent > 0,
-            "overspent_by": spent if spent > 0 else Decimal("0.00"),
+            "overspent": False,
+            "overspent_by": Decimal("0.00"),
             "alert": None,
             "monthly_budget": budget,
         }

@@ -439,14 +439,73 @@
       </div>
     </div>
   </div>
+  <!-- 3-Screen Onboarding Experience (Phase 16.5 — accessible from Dashboard & Settings) -->
+  <div class="modal fade" id="finvoraOnboardingModal" tabindex="-1" aria-labelledby="finvoraOnboardingLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-bold" id="finvoraOnboardingLabel">Welcome to Finvora</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-4">
+          <div data-onboard-slide="0" class="text-center">
+            <canvas class="fv-orb-canvas mx-auto mb-3" data-living-orb data-orb-static="true" width="140" height="140" style="width:140px;height:140px;" aria-hidden="true"></canvas>
+            <h6 class="fw-bold fs-5 mb-2">Meet your Living Orb</h6>
+            <p class="text-muted small mb-0">It reflects your real financial momentum — aqua mint for healthy income, soft peach for spending, rising liquid as you save.</p>
+          </div>
+          <div data-onboard-slide="1" class="d-none">
+            <h6 class="fw-bold fs-5 mb-2 text-center">Make Finvora yours</h6>
+            <p class="text-muted small text-center mb-3">Choose from 6 inclusive Aurora themes and toggle amount privacy anytime.</p>
+            <div class="fv-theme-grid mb-3">
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="aurora"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#5645DA;"></span><span class="fv-swatch-dot" style="background:#52E5C2;"></span></span><strong>Aurora</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="ocean"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0B5FB8;"></span><span class="fv-swatch-dot" style="background:#22D3EE;"></span></span><strong>Ocean</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="forest"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0F6E56;"></span><span class="fv-swatch-dot" style="background:#6EE7B7;"></span></span><strong>Forest</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="sunset"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#B83A14;"></span><span class="fv-swatch-dot" style="background:#FFAA89;"></span></span><strong>Sunset</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="midnight"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#4338CA;"></span><span class="fv-swatch-dot" style="background:#A78BFA;"></span></span><strong>Midnight</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="minimal"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#1E293B;"></span><span class="fv-swatch-dot" style="background:#94A3B8;"></span></span><strong>Minimal</strong></button>
+            </div>
+            <div class="form-check form-switch d-flex justify-content-center gap-2">
+              <input class="form-check-input" type="checkbox" id="onboardPrivacySwitch" data-privacy-switch>
+              <label class="form-check-label small" for="onboardPrivacySwitch">Hide financial amounts (Privacy Mode)</label>
+            </div>
+          </div>
+          <div data-onboard-slide="2" class="d-none text-center">
+            <div class="mb-3"><span class="brand-icon-fv mx-auto" style="width:56px;height:56px;"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo"></span></div>
+            <h6 class="fw-bold fs-5 mb-2">Take your first step</h6>
+            <p class="text-muted small mb-3">Your data stays strictly private and isolated to your account.</p>
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('phase9.income_add') }}" class="btn btn-primary"><i class="bi bi-cash-stack me-1"></i>Add Income</a>
+              <a href="{{ url_for('add_expense') }}" class="btn btn-outline-primary"><i class="bi bi-receipt me-1"></i>Add Expense</a>
+              <a href="{{ url_for('phase9.savings_add') }}" class="btn btn-outline-secondary"><i class="bi bi-bullseye me-1"></i>Create Savings Goal</a>
+            </div>
+          </div>
+          <div class="d-flex justify-content-center gap-2 mt-4" aria-hidden="true">
+            <span data-onboard-dot class="rounded-circle bg-primary" style="width:8px;height:8px;"></span>
+            <span data-onboard-dot class="rounded-circle bg-secondary-subtle" style="width:8px;height:8px;"></span>
+            <span data-onboard-dot class="rounded-circle bg-secondary-subtle" style="width:8px;height:8px;"></span>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0 justify-content-between">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-onboard-prev>Back</button>
+          <button type="button" class="btn btn-sm btn-primary" data-onboard-next>Next</button>
+          <button type="button" class="btn btn-sm btn-primary d-none" data-bs-dismiss="modal" data-onboard-done>Get Started</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% set _pending_orb_events = consume_orb_events() %}
+  {% if _pending_orb_events %}
+    <script id="fv-orb-pending-events" type="application/json">{{ _pending_orb_events | tojson }}</script>
+  {% endif %}
   {% endif %}
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
   {% block scripts %}{% endblock %}
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
   <script src="{{ url_for('static', filename='js/aurora.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/intro.js') }}"></script>
   <script src="{{ url_for('static', filename='js/living_orb.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/intro.js') }}"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
       navigator.serviceWorker.register("/sw.js").catch(function () {});

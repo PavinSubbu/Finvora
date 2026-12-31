@@ -56,7 +56,7 @@
       {% set goal = item.goal %}
       {% set metrics = item.metrics %}
       <div class="col-12 col-xl-6">
-        <div class="saas-card h-100 savings-goal-card">
+        <div class="saas-card h-100 savings-goal-card {{ 'fv-goal-complete-glow' if metrics.completed else '' }}">
           <div class="d-flex align-items-start justify-content-between gap-3 mb-2">
             <div>
               <h3 class="card-title mb-1">{{ goal.goal_name }}</h3>
