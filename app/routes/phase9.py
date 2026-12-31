@@ -2411,7 +2411,8 @@ def report_download():
             mimetype = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             extension = "xlsx"
         else:
-            content = build_report_csv(report_data)
+            csv_text = build_report_csv(report_data)
+            content = csv_text.encode("utf-8") if isinstance(csv_text, str) else csv_text
             mimetype = "text/csv; charset=utf-8"
             extension = "csv"
     except (SQLAlchemyError, ValueError):
@@ -2424,6 +2425,7 @@ def report_download():
         mimetype=mimetype,
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Content-Type-Options": "nosniff",
             "Cache-Control": "no-store",
         },
     )

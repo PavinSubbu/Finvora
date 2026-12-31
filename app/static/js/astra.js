@@ -707,10 +707,8 @@
 
         const main = createEl("button", "astra-conversation-main");
         main.type = "button";
-        main.setAttribute(
-          "aria-label",
-          "Open conversation " + (conversation.title || "New conversation")
-        );
+        const convLabel = conversation.title || "New conversation";
+        main.setAttribute("title", convLabel);
         const titleRow = createEl("span", "astra-conv-title-row");
         if (conversation.pinned) {
           const pinMark = createEl("i", "bi bi-pin-angle-fill astra-conv-pin");
@@ -1254,7 +1252,7 @@
       content.appendChild(cards);
 
       const meta = createEl("div", "astra-message-meta");
-      meta.appendChild(createEl("span", "", role === "user" ? "You" : "ASTRA"));
+      meta.appendChild(createEl("span", "", role === "user" ? "You" : "Finvora AI"));
       const timeText = formatTime(message.created_at);
       if (timeText) {
         meta.appendChild(createEl("span", "", "·"));

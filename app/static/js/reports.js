@@ -47,6 +47,32 @@ function setChartEmpty(canvas, message) {
   overlay.classList.add("chart-loading-empty");
 }
 
+function reportCurrencySymbol() {
+  const meta = document.querySelector('meta[name="currency-symbol"]');
+  return (meta && meta.getAttribute("content")) || "₹";
+}
+
+function reportFormatMoney(value) {
+  const num = Number(value || 0);
+  const negative = num < 0;
+  const formatted = Math.abs(num).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  return (negative ? "-" : "") + reportCurrencySymbol() + formatted;
+}
+
+function reportThemeColors() {
+  const dark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+  return {
+    ticks: dark ? "#cbd5e1" : "#475569",
+    legend: dark ? "#e2e8f0" : "#334155",
+    grid: dark ? "rgba(148, 163, 184, 0.16)" : "#f1f5f9",
+    border: dark ? "#1e293b" : "#ffffff",
+    tooltipBg: dark ? "#020617" : "#0f172a"
+  };
+}
+
 /**
  * Render the Monthly Expenses Bar Chart.
  */
@@ -60,13 +86,16 @@ function initMonthlyBarChart(monthlyData) {
     return;
   }
 
+  const colors = reportThemeColors();
+  const sym = reportCurrencySymbol();
+
   new Chart(canvas.getContext("2d"), {
     type: "bar",
     data: {
       labels: monthlyData.labels,
       datasets: [
         {
-          label: "Monthly Expenses ($)",
+          label: "Monthly Expenses (" + sym + ")",
           data: monthlyData.totals,
           backgroundColor: "rgba(79, 70, 229, 0.85)",
           hoverBackgroundColor: "#4338ca",
@@ -81,12 +110,12 @@ function initMonthlyBarChart(monthlyData) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#0f172a",
+          backgroundColor: colors.tooltipBg,
           padding: 10,
           cornerRadius: 8,
           callbacks: {
             label: function (context) {
-              return ` $${Number(context.parsed.y || 0).toFixed(2)}`;
+              return " " + reportFormatMoney(context.parsed.y);
             }
           }
         }
@@ -94,16 +123,16 @@ function initMonthlyBarChart(monthlyData) {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: "#64748b" }
+          ticks: { color: colors.ticks }
         },
         y: {
           beginAtZero: true,
-          grid: { color: "#f1f5f9" },
+          grid: { color: colors.grid },
           border: { display: false },
           ticks: {
-            color: "#64748b",
+            color: colors.ticks,
             callback: function (value) {
-              return "$" + value;
+              return sym + Number(value).toLocaleString("en-IN");
             }
           }
         }
@@ -127,6 +156,7 @@ function initCategoryPieChart(categoryData) {
     return;
   }
 
+  const theme = reportThemeColors();
   const categoryColorMap = {
     Food: "#f59e0b",
     Travel: "#0284c7",
@@ -147,7 +177,7 @@ function initCategoryPieChart(categoryData) {
         {
           data: categoryData.totals,
           backgroundColor: colors,
-          borderColor: "#ffffff",
+          borderColor: theme.border,
           borderWidth: 2
         }
       ]
@@ -161,18 +191,17 @@ function initCategoryPieChart(categoryData) {
           labels: {
             usePointStyle: true,
             padding: 14,
-            color: "#334155"
+            color: theme.legend
           }
         },
         tooltip: {
-          backgroundColor: "#0f172a",
+          backgroundColor: theme.tooltipBg,
           padding: 10,
           cornerRadius: 8,
           callbacks: {
             label: function (context) {
-              const amount = Number(context.parsed || 0).toFixed(2);
               const pct = categoryData.percentages[context.dataIndex] ?? 0;
-              return ` ${context.label}: $${amount} (${pct}%)`;
+              return " " + context.label + ": " + reportFormatMoney(context.parsed) + " (" + pct + "%)";
             }
           }
         }
@@ -196,6 +225,8 @@ function initDailyLineChart(dailyData) {
     return;
   }
 
+  const theme = reportThemeColors();
+  const sym = reportCurrencySymbol();
   const ctx = canvas.getContext("2d");
   const gradient = ctx.createLinearGradient(0, 0, 0, 300);
   gradient.addColorStop(0, "rgba(14, 165, 233, 0.25)");
@@ -207,14 +238,14 @@ function initDailyLineChart(dailyData) {
       labels: dailyData.labels,
       datasets: [
         {
-          label: "Daily Spending ($)",
+          label: "Daily Spending (" + sym + ")",
           data: dailyData.totals,
           borderColor: "#0284c7",
           backgroundColor: gradient,
           borderWidth: 2.5,
           fill: true,
           tension: 0.3,
-          pointBackgroundColor: "#ffffff",
+          pointBackgroundColor: theme.border,
           pointBorderColor: "#0284c7",
           pointBorderWidth: 2,
           pointRadius: 4,
@@ -228,12 +259,12 @@ function initDailyLineChart(dailyData) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#0f172a",
+          backgroundColor: theme.tooltipBg,
           padding: 10,
           cornerRadius: 8,
           callbacks: {
             label: function (context) {
-              return ` $${Number(context.parsed.y || 0).toFixed(2)}`;
+              return " " + reportFormatMoney(context.parsed.y);
             }
           }
         }
@@ -241,16 +272,16 @@ function initDailyLineChart(dailyData) {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: "#64748b" }
+          ticks: { color: theme.ticks }
         },
         y: {
           beginAtZero: true,
-          grid: { color: "#f1f5f9" },
+          grid: { color: theme.grid },
           border: { display: false },
           ticks: {
-            color: "#64748b",
+            color: theme.ticks,
             callback: function (value) {
-              return "$" + value;
+              return sym + Number(value).toLocaleString("en-IN");
             }
           }
         }

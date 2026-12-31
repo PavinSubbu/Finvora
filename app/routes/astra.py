@@ -1893,7 +1893,7 @@ def export_conversation(conversation_id):
     else:
         lines = [f"# {conversation.title}", ""]
         for message in messages:
-            role = "You" if message.role == "user" else "ASTRA"
+            role = "You" if message.role == "user" else "Finvora AI"
             stamp = _iso(message.created_at) or ""
             lines.append(f"## {role} ({stamp})")
             lines.append("")

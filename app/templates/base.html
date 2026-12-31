@@ -125,33 +125,6 @@
       JavaScript is disabled. Core expense features still work, but charts and password tools need JavaScript.
     </div>
   </noscript>
-
-  {% if is_guest_demo %}
-  <script>
-    (function () {
-      var banner = document.querySelector("[data-demo-remaining]");
-      var label = document.getElementById("demoCountdown");
-      if (!banner || !label) return;
-      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
-      function render() {
-        if (secs <= 0) {
-          label.textContent = "00:00";
-          return;
-        }
-        var m = Math.floor(secs / 60);
-        var s = secs % 60;
-        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-      }
-      render();
-      setInterval(function () {
-        if (secs > 0) {
-          secs -= 1;
-          render();
-        }
-      }, 1000);
-    })();
-  </script>
-  {% endif %}
   {% if current_user.is_authenticated %}
   <div class="app-shell">
     <aside class="sidebar d-none d-lg-flex flex-column" aria-label="Sidebar Navigation">
@@ -163,7 +136,7 @@
       </div>
       {{ render_sidebar_nav(active_page) }}
       <div class="sidebar-footer">
-        <div class="env-badge"><span class="status-dot"></span><span>{% if is_guest_demo %}Guest Demo (Temporary){% else %}{{ db_backend_label }}{% endif %}</span></div>
+        <div class="env-badge"><span class="status-dot"></span><span>{% if is_guest_demo %}Guest Demo (Temporary){% else %}Private Workspace{% endif %}</span></div>
         <form method="post" action="{{ url_for('logout') }}" class="mt-2">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="sidebar-link w-100 border-0 bg-transparent">
@@ -239,10 +212,13 @@
           </form>
 
           <div class="dropdown notification-dropdown">
-            <button class="btn btn-icon notif-btn" type="button" id="notificationBellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Reminders and notifications ({{ notification_summary.unread_count }} unread)">
-              <i class="bi bi-bell"></i>
+            <button class="btn btn-icon notif-btn" type="button" id="notificationBellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+              <i class="bi bi-bell" aria-hidden="true"></i>
               {% if notification_summary.unread_count %}
-                <span class="notif-badge" id="notificationUnreadCount">{{ notification_summary.unread_count }}</span>
+                <span class="notif-badge" id="notificationUnreadCount" aria-hidden="true">{{ notification_summary.unread_count }}</span>
+                <span class="visually-hidden">Notifications ({{ notification_summary.unread_count }} unread)</span>
+              {% else %}
+                <span class="visually-hidden">Notifications</span>
               {% endif %}
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 notif-menu" aria-labelledby="notificationBellBtn">
@@ -295,8 +271,8 @@
                 <span class="profile-role">{{ current_user.email }}</span>
               </span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-              <li><h6 class="dropdown-header">{{ current_user.email }}</h6></li>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 profile-dropdown-menu">
+              <li><h6 class="dropdown-header text-break">{{ current_user.email }}</h6></li>
               <li><a class="dropdown-item" href="{{ url_for('profile_page') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
               <li><a class="dropdown-item" href="{{ url_for('settings_page') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
               <li><a class="dropdown-item" href="{{ url_for('budget_page') }}"><i class="bi bi-piggy-bank me-2"></i>Monthly Budget</a></li>
@@ -323,13 +299,13 @@
             Temporary isolated session with sample Indian finances. Uploads &amp; external AI are disabled.
           </span>
           <span class="demo-timer" id="demoTimerLabel" aria-live="off">
-            <i class="bi bi-clock me-1"></i><span id="demoCountdown">--:--</span> left
+            <i class="bi bi-clock me-1"></i>Expires in <span id="demoCountdown">--:--</span>
           </span>
         </div>
         <div class="demo-banner-actions">
-          <form method="post" action="{{ url_for('demo.reset_demo') }}" class="d-inline">
+          <form method="post" action="{{ url_for('demo.reset_demo') }}" class="d-inline" data-confirm-message="Reset your demo workspace to fresh 3-month sample data? Any custom transactions you added will be deleted.">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Demo</button>
+            <button type="submit" class="btn btn-sm btn-outline-light" aria-label="Reset demo workspace"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Demo</button>
           </form>
           <a href="{{ url_for('demo.convert_demo') }}" class="btn btn-sm btn-light fw-semibold"><i class="bi bi-person-plus me-1"></i>Create Account</a>
         </div>
@@ -345,32 +321,6 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% if is_guest_demo %}
-  <script>
-    (function () {
-      var banner = document.querySelector("[data-demo-remaining]");
-      var label = document.getElementById("demoCountdown");
-      if (!banner || !label) return;
-      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
-      function render() {
-        if (secs <= 0) {
-          label.textContent = "00:00";
-          return;
-        }
-        var m = Math.floor(secs / 60);
-        var s = secs % 60;
-        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-      }
-      render();
-      setInterval(function () {
-        if (secs > 0) {
-          secs -= 1;
-          render();
-        }
-      }, 1000);
-    })();
-  </script>
-  {% endif %}
   {% if current_user.is_authenticated %}
     </div>
   </div>
@@ -437,32 +387,6 @@
       navigator.serviceWorker.register("/sw.js").catch(function () {});
     }
   </script>
-  {% if is_guest_demo %}
-  <script>
-    (function () {
-      var banner = document.querySelector("[data-demo-remaining]");
-      var label = document.getElementById("demoCountdown");
-      if (!banner || !label) return;
-      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
-      function render() {
-        if (secs <= 0) {
-          label.textContent = "00:00";
-          return;
-        }
-        var m = Math.floor(secs / 60);
-        var s = secs % 60;
-        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-      }
-      render();
-      setInterval(function () {
-        if (secs > 0) {
-          secs -= 1;
-          render();
-        }
-      }, 1000);
-    })();
-  </script>
-  {% endif %}
   {% if current_user.is_authenticated %}
   <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
   <script src="{{ url_for('static', filename='js/phase9.js') }}"></script>

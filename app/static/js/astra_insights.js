@@ -391,7 +391,13 @@
           const row = el("div", "insights-list-item");
           row.appendChild(el("strong", "", text(item.title, "Insight")));
           row.appendChild(el("span", "", " " + text(item.text, "")));
-          if (item.date_range) row.appendChild(el("small", "", text(item.date_range)));
+          if (item.date_range) {
+            const dr = item.date_range;
+            const drText = typeof dr === "object"
+              ? [dr.start_date, dr.end_date].filter(Boolean).join(" to ")
+              : text(dr, "");
+            if (drText) row.appendChild(el("small", "", drText));
+          }
           highlights.appendChild(row);
         });
       }

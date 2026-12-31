@@ -86,7 +86,10 @@ _LANGUAGE_TEXTS = {
         "highest": "Your highest spending category this month is {category} at {amount}.",
         "comparison": "This month's spending is {current} compared with {previous} last month ({change}).",
         "missing": "I don't have verified data for that yet. Try again after adding records.",
-        "greeting": "Hello! I am Finvora AI in rule-based mode. I can answer verified questions about your income, expenses, budgets, debt, EMIs, savings and monthly comparisons.",
+        "cash_flow": "Your available cash flow this month is {amount}.",
+        "category_breakdown": "Your category-wise spending this month is: {breakdown}.",
+        "upcoming_payments": "Upcoming payments due soon: {summary}.",
+        "greeting": "Hello! I am Finvora AI in offline rule-based mode (external AI is currently unavailable). I can answer verified questions about your income, expenses, budgets, savings, debt, EMIs, cash flow, category spending, upcoming payments and monthly comparisons.",
         "help": "In offline rule-based mode I can answer total expenses, total income, budget, remaining budget, outstanding debt, upcoming EMI, savings progress, highest category and monthly comparisons. I can also prepare a basic expense preview for confirmation.",
         "preview": "Expense preview: {items}. Total: {total}. Nothing has been saved yet; please confirm in Finvora AI.",
         "unsupported": "I can only answer supported financial questions in offline rule-based mode. Advanced AI is unavailable right now.",
@@ -107,7 +110,10 @@ _LANGUAGE_TEXTS = {
         "highest": "Indha maasam highest spending category {category}, amount {amount}.",
         "comparison": "Indha maasam selavu {current}; last month {previous} ({change}).",
         "missing": "Indha question ku verified data innum illa. Records add pannitu try pannunga.",
-        "greeting": "Vanakkam! Naan Finvora AI rule-based mode. Income, expense, budget, debt, EMI, savings, monthly comparison pathi verified answers solla mudiyum.",
+        "cash_flow": "Indha maasam available cash flow {amount}.",
+        "category_breakdown": "Indha maasam category-wise spending: {breakdown}.",
+        "upcoming_payments": "Seekiram vara koodiya payments: {summary}.",
+        "greeting": "Vanakkam! Naan Finvora AI offline rule-based mode (external AI ippothu available illa). Income, expense, budget, debt, EMI, savings, cash flow, monthly comparison pathi verified answers solla mudiyum.",
         "help": "Offline rule-based mode la total expense, income, budget, remaining budget, outstanding debt, upcoming EMI, savings progress, highest category, monthly comparison kekkalaam. Basic expense preview kum prepare pannalaam.",
         "preview": "Expense preview: {items}. Total: {total}. Ithu innum save aagala; Finvora AI la confirm pannunga.",
         "unsupported": "Offline rule-based mode la supported financial questions ku mattum answer solla mudiyum. Advanced AI ippothu available illa.",
@@ -128,9 +134,12 @@ _LANGUAGE_TEXTS = {
         "highest": "இந்த மாதம் அதிக செலவு செய்த பிரிவு {category}, தொகை {amount}.",
         "comparison": "இந்த மாத செலவு {current}; கடந்த மாதம் {previous} ({change}).",
         "missing": "இந்தக் கேள்விக்கு உறுதிப்படுத்தப்பட்ட தரவு இன்னும் இல்லை. பதிவுகளைச் சேர்த்த பிறகு முயற்சிக்கவும்.",
-        "greeting": "வணக்கம்! நான் விதி அடிப்படையிலான ASTRA. வருமானம், செலவு, பட்ஜெட், கடன், EMI, சேமிப்பு, மாத ஒப்பீடு பற்றிய உறுதிப்படுத்தப்பட்ட பதில்களை வழங்க முடியும்.",
+        "cash_flow": "இந்த மாதம் கிடைக்கும் பணப்புழக்கம் (cash flow) {amount}.",
+        "category_breakdown": "இந்த மாத பிரிவு வாரியான செலவு: {breakdown}.",
+        "upcoming_payments": "விரைவில் செலுத்த வேண்டியவை: {summary}.",
+        "greeting": "வணக்கம்! நான் ஆஃப்லைன் விதி அடிப்படையிலான Finvora AI (வெளிப்புற AI இப்போது கிடைக்கவில்லை). வருமானம், செலவு, பட்ஜெட், கடன், EMI, சேமிப்பு, பணப்புழக்கம், மாத ஒப்பீடு பற்றிய உறுதிப்படுத்தப்பட்ட பதில்களை வழங்க முடியும்.",
         "help": "ஆஃப்லைன் விதி முறையில் மொத்த செலவு, வருமானம், பட்ஜெட், மீதமுள்ள பட்ஜெட், நிலுவை கடன், வரவிருக்கும் EMI, சேமிப்பு முன்னேற்றம், அதிக செலவு பிரிவு, மாத ஒப்பீடு ஆகியவற்றுக்கு பதில் அளிக்க முடியும். அடிப்படை செலவு முன்னோட்டத்தையும் தயார் செய்ய முடியும்.",
-        "preview": "செலவு முன்னோட்டம்: {items}. மொத்தம்: {total}. இன்னும் சேமிக்கப்படவில்லை; ASTRA-வில் உறுதிப்படுத்தவும்.",
+        "preview": "செலவு முன்னோட்டம்: {items}. மொத்தம்: {total}. இன்னும் சேமிக்கப்படவில்லை; Finvora AI-ல் உறுதிப்படுத்தவும்.",
         "unsupported": "ஆஃப்லைன் விதி முறையில் ஆதரிக்கப்படும் நிதி கேள்விகளுக்கு மட்டுமே பதில் அளிக்க முடியும். மேம்பட்ட AI இப்போது கிடைக்கவில்லை.",
         "edu_expense_tracker": "செலவு கண்காணிப்பு என்பது எங்கு, எப்போது, எந்தப் பிரிவில், எவ்வளவு பணம் செலவழித்தீர்கள் என்பதைப் பதிவு செய்வது. இது செலவுப் பழக்கங்களைப் பார்க்கவும், மாதங்களை ஒப்பிடவும், பட்ஜெட்டில் இருக்கவும் உதவுகிறது. Finvora-இல் ஒவ்வொரு செலவையும் பதிவு செய்தால் டாஷ்போர்டு சுருக்கத்தைக் காட்டும்.",
         "edu_budget": "மாதாந்திர பட்ஜெட் என்பது மாதம் தொடங்கும் முன் உங்கள் வருமானத்தை எப்படி பயன்படுத்துவது என்பதைத் திட்டமிடுவது. முதலில் நிலையான பில்களைப் பட்டியலிடுங்கள், உணவு மற்றும் பயணம் போன்ற மாறும் செலவுகளை மதிப்பிடுங்கள், பிறகு நடைமுறை சேமிப்பு இலக்கை நிர்ணயியுங்கள். மாத இறுதியில் உண்மையான செலவைப் பார்த்து அடுத்த மாதத்திற்குத் திருத்துங்கள்.",
@@ -275,6 +284,22 @@ class RulesProvider(AIProvider):
                 return t["budget"].format(budget=budget, remaining=remaining, used=used or format_inr(0))
             return t["missing"]
 
+        # Category-wise breakdown
+        if contains("category-wise", "category wise", "by category", "category breakdown", "category spending", "all categories"):
+            breakdown = _context_value(context, "current_month.category_breakdown", "category_breakdown")
+            if isinstance(breakdown, list) and breakdown:
+                parts = []
+                for item in breakdown[:8]:
+                    if not isinstance(item, dict):
+                        continue
+                    cat = str(item.get("category") or "Others")
+                    amt = format_inr(item.get("amount"))
+                    if amt:
+                        parts.append(f"{cat} {amt}")
+                if parts:
+                    return t["category_breakdown"].format(breakdown="; ".join(parts))
+            return t["missing"]
+
         # Highest category
         if contains("highest category", "highest spending", "most spent", "adhigam selavu", "அதிக செலவு"):
             category = _context_value(context, "current_month.highest_category.category", "highest_category.category")
@@ -300,13 +325,35 @@ class RulesProvider(AIProvider):
             value = format_inr(_context_value(context, "total_outstanding_debt", "debt.total_outstanding"))
             return t["debt"].format(amount=value) if value else t["missing"]
 
+        # Available cash flow
+        if contains("cash flow", "cashflow", "available cash", "surplus", "net cash"):
+            value = format_inr(
+                _context_value(
+                    context,
+                    "current_month.available_cash_flow",
+                    "available_cash_flow",
+                    "cash_flow",
+                )
+            )
+            return t["cash_flow"].format(amount=value) if value else t["missing"]
+
+        # Upcoming payments (distinct from EMI total when detailed data exists)
+        if contains("upcoming payment", "upcoming bills", "due soon", "next payment"):
+            summary_txt = _context_value(context, "upcoming_payments_text", "upcoming_payments_summary")
+            if summary_txt:
+                return t["upcoming_payments"].format(summary=str(summary_txt))
+            total_due = format_inr(_context_value(context, "upcoming_payments_total", "upcoming_emi_total", "current_month.upcoming_emi_total"))
+            if total_due:
+                return t["emi"].format(amount=total_due)
+            return t["missing"]
+
         # Upcoming EMI
-        if contains("emi", "upcoming payment", "upcoming obligation"):
+        if contains("emi", "upcoming obligation"):
             value = format_inr(_context_value(context, "upcoming_emi_total", "current_month.upcoming_emi_total"))
             return t["emi"].format(amount=value) if value else t["missing"]
 
-        # Savings progress
-        if contains("savings progress", "savings goal", "emergency fund", "savings evlo", "சேமிப்பு"):
+        # Savings progress / total savings
+        if contains("savings progress", "savings goal", "emergency fund", "total savings", "my savings", "savings evlo", "சேமிப்பு"):
             summary = _context_value(context, "savings_summary_text", "savings.summary")
             if summary:
                 return t["savings"].format(summary=summary)

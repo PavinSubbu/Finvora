@@ -46,8 +46,8 @@ BANDS = (
     (0, "Needs Attention"),
 )
 DISCLAIMER = (
-    "This is an internal application wellness indicator for Cloud Expense "
-    "Tracker. It is not an official credit score, CIBIL score, or professional "
+    "This is an internal application wellness indicator for Finvora. "
+    "It is not an official credit score, CIBIL score, or professional "
     "financial assessment."
 )
 

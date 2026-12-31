@@ -26,12 +26,6 @@
       <h2 class="auth-title">Create Free Account</h2>
       <p class="auth-subtitle">Start fresh with your private workspace, or try the live demo first.</p>
 
-      <div class="auth-choice-group mb-4" role="group" aria-label="Onboarding options">
-        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm flex-fill"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In</a>
-        <a href="#registerForm" class="btn btn-primary btn-sm flex-fill"><i class="bi bi-person-plus me-1"></i>Create Free Account</a>
-        <a href="{{ url_for('demo.start_demo') }}" class="btn btn-demo-cta btn-sm flex-fill"><i class="bi bi-play-circle-fill me-1"></i>Try Live Demo</a>
-      </div>
-
       <form method="post" action="{{ url_for('register') }}" novalidate id="registerForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
@@ -83,6 +77,12 @@
           <i class="bi bi-person-plus me-1"></i>Create Free Account
         </button>
       </form>
+
+      <div class="auth-divider my-3"><span>or explore first</span></div>
+
+      <a href="{{ url_for('demo.start_demo') }}" class="btn btn-demo-cta w-100 mb-2">
+        <i class="bi bi-play-circle-fill me-1"></i>Try Live Demo <span class="small opacity-75">(No signup &middot; 30 min)</span>
+      </a>
 
       <p class="auth-switch mb-0">
         Already have an account?

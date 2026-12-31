@@ -13,7 +13,7 @@
         <i class="bi bi-upc-scan text-primary me-2"></i>Receipt Scanner &amp; OCR
       </h2>
       <p class="page-subtitle mb-0">
-        Scan paper bills, phone photos, or PDF invoices locally and review before saving as an expense.
+        Scan paper bills, phone photos, or PDF invoices using server-side Tesseract OCR (no third-party cloud OCR) and review before saving as an expense.
       </p>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -24,9 +24,9 @@
       >
         <span class="status-dot-sm"></span>
         {% if ocr_status.available %}
-          Tesseract {{ ocr_status.version }} Ready &middot; Local Only
+          Tesseract {{ ocr_status.version }} Ready &middot; Server-Side OCR
         {% else %}
-          Local OCR Unavailable
+          OCR Unavailable
         {% endif %}
       </span>
       <a href="{{ url_for('expenses_page') }}" class="btn btn-outline-secondary btn-sm">
@@ -45,24 +45,33 @@
     </div>
   {% endif %}
 
+  {% if is_guest_demo %}
+    <div class="alert alert-info saas-alert d-flex align-items-start gap-2 mb-4" role="alert">
+      <i class="bi bi-info-circle-fill mt-1"></i>
+      <div>
+        <strong>Uploads are disabled in Guest Demo Mode.</strong> Explore the preloaded sample receipts in <strong>Recent Scans</strong> below, or <a href="{{ url_for('demo.convert_demo') }}" class="alert-link">create a free account</a> to scan your own receipts.
+      </div>
+    </div>
+  {% endif %}
+
   <div id="receiptAlertHost" class="mb-3" aria-live="polite"></div>
 
   <!-- Upload & Scan Panel -->
-  <section class="saas-card mb-4" id="uploadSection" aria-label="Upload receipt">
+  <section class="saas-card mb-4 {% if is_guest_demo %}demo-upload-disabled{% endif %}" id="uploadSection" aria-label="Upload receipt">
     <div class="row g-4 align-items-stretch">
       <div class="col-12 col-lg-7">
         <div
           id="receiptDropzone"
           class="receipt-dropzone"
-          tabindex="0"
-          role="button"
-          aria-label="Drop a receipt image or PDF here, or press Enter to browse"
+          aria-label="Receipt file upload area"
+          {% if is_guest_demo %}data-demo-disabled="true"{% endif %}
         >
           <input
             type="file"
             id="receiptFileInput"
             class="d-none"
             accept=".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,.pdf,image/*,application/pdf"
+            {% if is_guest_demo %}disabled{% endif %}
           >
           <input
             type="file"
@@ -70,19 +79,20 @@
             class="d-none"
             accept="image/*"
             capture="environment"
+            {% if is_guest_demo %}disabled{% endif %}
           >
           <div class="receipt-dropzone-icon">
             <i class="bi bi-cloud-arrow-up"></i>
           </div>
           <h3 class="h5 fw-semibold mb-1">Drop receipt photo or PDF here</h3>
           <p class="text-muted small mb-3">
-            JPG, PNG, WEBP, BMP, TIFF (up to {{ max_upload_mb }} MB) or PDF (up to {{ max_pdf_mb }} MB) &middot; processed 100% locally
+            JPG, PNG, WEBP, BMP, TIFF (up to {{ max_upload_mb }} MB) or PDF (up to {{ max_pdf_mb }} MB) &middot; processed on our server with Tesseract OCR (no third-party cloud OCR)
           </p>
           <div class="d-flex flex-wrap justify-content-center gap-2">
-            <button type="button" class="btn btn-primary btn-sm" id="browseReceiptBtn">
+            <button type="button" class="btn btn-primary btn-sm" id="browseReceiptBtn" {% if is_guest_demo %}disabled aria-disabled="true"{% endif %}>
               <i class="bi bi-folder2-open me-1"></i>Choose File
             </button>
-            <button type="button" class="btn btn-outline-primary btn-sm" id="captureReceiptBtn">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="captureReceiptBtn" {% if is_guest_demo %}disabled aria-disabled="true"{% endif %}>
               <i class="bi bi-camera me-1"></i>Use Camera
             </button>
           </div>
@@ -115,19 +125,21 @@
             </select>
           </div>
           <div class="form-check form-switch mb-3">
-            <input class="form-check-input" type="checkbox" id="storeImageToggle" {% if persist_files %}checked{% else %}disabled{% endif %}>
+            <input class="form-check-input" type="checkbox" id="storeImageToggle" {% if persist_files and not is_guest_demo %}checked{% else %}disabled{% endif %}>
             <label class="form-check-label small" for="storeImageToggle">
               {% if persist_files %}
-                Save private copy for preview &amp; rescan
+                Optionally retain uploaded receipt copy for preview &amp; re-scan
               {% else %}
-                File storage disabled on this server (OCR-only mode)
+                OCR-only mode (uploaded files are not retained on disk)
               {% endif %}
             </label>
-            {% if not persist_files %}
-              <div class="form-text small text-muted">
-                Uploaded files are processed in memory and not stored on ephemeral disk. Extracted fields are saved to your database after you confirm.
-              </div>
-            {% endif %}
+            <div class="form-text small text-muted">
+              {% if persist_files %}
+                When disabled, the uploaded file is processed in server memory and discarded after OCR. Extracted fields are stored only after you confirm.
+              {% else %}
+                Uploaded files are processed in server memory and never stored on ephemeral disk. Only extracted fields are saved after you confirm.
+              {% endif %}
+            </div>
           </div>
         </div>
 

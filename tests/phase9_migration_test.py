@@ -127,9 +127,19 @@ tables = table_names(fresh_db)
 check(PHASE8_TABLES | PHASE9_TABLES <= tables, "fresh upgrade creates Phase 8 and Phase 9 tables")
 check(PHASE9_TABLES <= tables, "all seven Phase 9 tables exist")
 
+def get_alembic_head():
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    cfg = Config(str(ROOT / "migrations" / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    return ScriptDirectory.from_config(cfg).get_current_head()
+
+
+EXPECTED_HEAD = get_alembic_head()
 conn = sqlite3.connect(fresh_db)
 revision = conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-check(revision == "0009_phase12_final", "fresh upgrade records 0009_phase12_final")
+check(revision == EXPECTED_HEAD, f"fresh upgrade records head revision ({EXPECTED_HEAD})")
 
 for table in PHASE9_TABLES:
     cols = {row[1]: row for row in conn.execute(f"PRAGMA table_info('{table}')")}
@@ -218,31 +228,48 @@ m = SimpleNamespace(app=create_app(), db=db)
 from datetime import date, datetime
 from decimal import Decimal
 from sqlalchemy import text
-from app.models import Budget, User
+from werkzeug.security import generate_password_hash
+from app.models import Budget
 
 with m.app.app_context():
-    u = User(full_name='Existing Owner', email='existing@example.com', is_active=True, email_verified=True)
-    u.set_password('ExistingPass123')
-    m.db.session.add(u)
-    m.db.session.flush()
+    now = datetime(2026, 12, 1, 10, 0, 0)
+    m.db.session.execute(
+        text(
+            'INSERT INTO users (full_name, email, password_hash, created_at, updated_at, is_active, email_verified, currency, theme, session_version) '
+            'VALUES (:fn, :em, :ph, :ca, :ua, :ia, :ev, :cu, :th, :sv)'
+        ),
+        {
+            'fn': 'Existing Owner',
+            'em': 'existing@example.com',
+            'ph': generate_password_hash('ExistingPass123', method='scrypt'),
+            'ca': now,
+            'ua': now,
+            'ia': True,
+            'ev': True,
+            'cu': 'INR',
+            'th': 'light',
+            'sv': 1,
+        },
+    )
+    uid = m.db.session.execute(text("SELECT id FROM users WHERE email='existing@example.com'")).scalar()
     m.db.session.execute(
         text(
             'INSERT INTO expenses (user_id, title, amount, category, date, description, created_at) '
             'VALUES (:user_id, :title, :amount, :category, :date, :description, :created_at)'
         ),
         {
-            'user_id': u.id,
+            'user_id': uid,
             'title': 'Existing Rent',
             'amount': 1200.0,
             'category': 'Bills',
             'date': date(2026, 12, 1),
             'description': 'Phase 8 data',
-            'created_at': datetime(2026, 12, 1, 10, 0, 0),
+            'created_at': now,
         },
     )
-    m.db.session.add(Budget(user_id=u.id, year=2026, month=12, category='', amount=Decimal('3000.00')))
+    m.db.session.add(Budget(user_id=uid, year=2026, month=12, category='', amount=Decimal('3000.00')))
     m.db.session.commit()
-    print(u.id)
+    print(uid)
 """
 result = subprocess.run(
     [sys.executable, "-c", insert_script],
@@ -276,8 +303,8 @@ check(PHASE9_TABLES <= table_names(existing_db), "upgrade adds Phase 9 tables to
 conn = sqlite3.connect(existing_db)
 check(
     conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-    == "0009_phase12_final",
-    "existing database records Phase 9 head revision",
+    == EXPECTED_HEAD,
+    f"existing database records head revision ({EXPECTED_HEAD})",
 )
 check(
     conn.execute("SELECT id, full_name, email FROM users ORDER BY id").fetchall()
@@ -361,8 +388,8 @@ check(result.returncode == 0, "final re-upgrade to head succeeds")
 conn = sqlite3.connect(existing_db)
 check(
     conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-    == "0009_phase12_final",
-    "final re-upgrade records Phase 9 head revision",
+    == EXPECTED_HEAD,
+    f"final re-upgrade records head revision ({EXPECTED_HEAD})",
 )
 check(
     conn.execute(

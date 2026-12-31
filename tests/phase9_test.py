@@ -982,7 +982,7 @@ check("HDFC Personal Loan Updated" in decode(client.get("/debts")), "debts page 
 check("Overdue" in decode(client.get("/debts?status=active")) or "No debts" not in decode(client.get("/debts")), "debts page renders active list")
 detail_html = decode(client.get(f"/debts/{loan_id}"))
 check("Outstanding Principal" in detail_html and "Record Repayment" in detail_html, "debt detail page shows metrics and repayment form")
-check("₹120,000.00" in detail_html, "debt detail formats amounts in INR")
+check("₹1,20,000.00" in detail_html, "debt detail formats amounts in Indian INR grouping")
 
 # EMI repayment + duplicate guard + due date and reminder advancement
 payment_date = TODAY
@@ -1131,7 +1131,7 @@ response = client.get(
 )
 emi_text = decode(response)
 check(response.status_code == 200, "EMI calculator GET calculation returns 200")
-check("₹8,884.88" in emi_text and "₹6,618.53" in emi_text and "₹106,618.53" in emi_text, "EMI calculator displays monthly EMI, interest and repayment in INR")
+check("₹8,884.88" in emi_text and "₹6,618.53" in emi_text and "₹1,06,618.53" in emi_text, "EMI calculator displays monthly EMI, interest and repayment in Indian INR grouping")
 check("Amortization" in emi_text and "8,796.88" in emi_text, "EMI calculator displays amortization schedule")
 check("2027-01-01" in emi_text, "EMI calculator displays estimated completion date")
 check('id="emi-chart-data"' in emi_text and '"labels": ["Principal", "Interest"]' in emi_text, "EMI calculator embeds principal vs interest chart payload")

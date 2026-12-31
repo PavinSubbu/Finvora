@@ -53,10 +53,32 @@ def parse_decimal_amount(raw_value, allow_zero=True):
     return dec.quantize(TWO_PLACES, rounding=ROUND_HALF_UP), None
 
 
+def _format_indian_digits(integer_str):
+    """Format a non-negative integer digit string using Indian 3-2-2 grouping."""
+    if len(integer_str) <= 3:
+        return integer_str
+    last3 = integer_str[-3:]
+    rest = integer_str[:-3]
+    groups = []
+    while len(rest) > 2:
+        groups.insert(0, rest[-2:])
+        rest = rest[:-2]
+    if rest:
+        groups.insert(0, rest)
+    return ",".join(groups + [last3])
+
+
 def format_money(value, currency="INR"):
+    """Format a numeric value with sign before symbol and Indian grouping for INR."""
     amount = to_decimal(value)
+    negative = amount < 0
+    abs_amount = abs(amount)
     symbol = CURRENCIES.get(currency, "₹")
-    return f"{symbol}{amount:,.2f}"
+    sign = "-" if negative else ""
+    if currency == "INR":
+        whole, _, frac = f"{abs_amount:.2f}".partition(".")
+        return f"{sign}{symbol}{_format_indian_digits(whole)}.{frac}"
+    return f"{sign}{symbol}{abs_amount:,.2f}"
 
 
 def budget_status(budget_amount, spent_amount):

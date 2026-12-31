@@ -13,17 +13,16 @@
         <div class="d-flex align-items-center gap-2 flex-wrap">
           <span class="insights-hero-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
           <h1 class="h3 fw-bold mb-0">Finvora AI Financial Intelligence</h1>
-          <span class="badge insights-badge">Phase 10D</span>
         </div>
         <p class="text-muted mb-0 mt-2 insights-subtitle">
           Forecasts, spending patterns, unusual transaction candidates, internal financial health, savings and debt scenarios, and smart alerts — computed only from your recorded data.
         </p>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-outline-secondary btn-sm position-relative" id="insightsAlertsBell" data-bs-toggle="offcanvas" data-bs-target="#insightsAlertsDrawer" aria-controls="insightsAlertsDrawer" aria-label="Open smart alerts">
-          <i class="bi bi-bell"></i>
-          <span class="d-none d-sm-inline ms-1">Alerts</span>
-          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger d-none" id="insightsAlertUnreadBadge">0</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm position-relative" id="insightsAlertsBell" data-bs-toggle="offcanvas" data-bs-target="#insightsAlertsDrawer" aria-controls="insightsAlertsDrawer">
+          <i class="bi bi-bell" aria-hidden="true"></i>
+          <span class="ms-1">Alerts</span>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger d-none" id="insightsAlertUnreadBadge" aria-hidden="true"></span>
         </button>
         <a href="{{ url_for('astra.astra_page') }}" class="btn btn-primary btn-sm">
           <i class="bi bi-chat-dots me-1"></i>Ask Finvora
@@ -152,7 +151,7 @@
         </div>
         <div class="insights-kv-grid mb-3" id="weekdayWeekendGrid"></div>
         <h3 class="h6 fw-semibold mb-2">Recurring payments & subscriptions</h3>
-        <div class="table-responsive">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Recurring payments and subscriptions">
           <table class="table table-sm align-middle saas-table mb-0">
             <thead><tr><th>Title</th><th class="text-end">Typical amount</th><th class="text-end">Occurrences</th></tr></thead>
             <tbody id="recurringTableBody"></tbody>
@@ -208,7 +207,7 @@
         <h3 class="h6 fw-semibold mb-2">Emergency fund readiness</h3>
         <div class="insights-emergency-grid mb-3" id="emergencyFundGrid"></div>
         <h3 class="h6 fw-semibold mb-2">Illustrative savings scenarios</h3>
-        <div class="table-responsive mb-3">
+        <div class="table-responsive mb-3" tabindex="0" role="region" aria-label="Illustrative savings scenarios">
           <table class="table table-sm align-middle saas-table mb-0">
             <thead><tr><th>Scenario</th><th class="text-end">Monthly</th><th class="text-end">Annual estimate</th></tr></thead>
             <tbody id="savingsScenariosBody"></tbody>
@@ -227,7 +226,7 @@
         </div>
         <div class="insights-kv-grid mb-3" id="debtSummaryGrid"></div>
         <div class="chart-container chart-container-sm mb-3"><canvas id="insightsDebtChart" role="img" aria-label="Debt repayment scenario comparison chart"></canvas></div>
-        <div class="table-responsive mb-3">
+        <div class="table-responsive mb-3" tabindex="0" role="region" aria-label="Debt repayment scenarios">
           <table class="table table-sm align-middle saas-table mb-0">
             <thead><tr><th>Scenario</th><th class="text-end">Months</th><th class="text-end">Interest</th><th>Debt-free</th></tr></thead>
             <tbody id="debtScenariosBody"></tbody>

@@ -315,7 +315,7 @@ def test_privacy_and_validators():
     check(detect_language("இந்த மாதம் எவ்வளவு செலவு?") == "ta", "Tamil detected")
     check(normalize_language("english") == "en" and normalize_language("unknown") == "en", "language normalized")
     msgs = build_chat_messages([{"role": "user", "content": "Indha maasam evlo selavu?"}])
-    check(msgs[0]["role"] == "system" and "ASTRA" in msgs[0]["content"], "ASTRA system prompt attached")
+    check(msgs[0]["role"] == "system" and "Finvora AI" in msgs[0]["content"], "Finvora AI system prompt attached")
     check("Tanglish" in msgs[0]["content"], "detected language instruction attached")
 
 

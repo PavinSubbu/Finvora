@@ -59,7 +59,7 @@
       </div>
       <span class="budget-band budget-band-{{ overall_status.color }}">{{ overall_status.label }}</span>
     </div>
-    <div class="progress budget-progress budget-progress-{{ overall_status.color }}" role="progressbar" aria-valuenow="{{ overall_status.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress budget-progress budget-progress-{{ overall_status.color }}" role="progressbar" aria-label="Overall monthly budget utilization" aria-valuenow="{{ overall_status.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
       <div class="progress-bar" style="width: {{ overall_status.progress_percent }}%"></div>
     </div>
     <div class="d-flex justify-content-between small text-muted mt-2">
@@ -86,8 +86,8 @@
           <input type="hidden" name="category" value="">
           <div class="mb-3">
             <label for="overallBudget" class="form-label fw-semibold">Budget Amount ({{ current_user.currency }})</label>
-            <div class="input-icon-wrap">
-              <i class="bi bi-currency-rupee"></i>
+            <div class="input-group">
+              <span class="input-group-text fw-semibold">{{ current_user.display_currency_symbol }}</span>
               <input type="number" step="0.01" min="0" max="{{ max_budget_amount }}" inputmode="decimal" class="form-control {% if errors.get('amount') %}is-invalid{% endif %}" id="overallBudget" name="amount" value="{% if overall_status.has_budget %}{{ '%.2f'|format(overall_status.budget) }}{% endif %}" placeholder="e.g. 25000.00" required>
             </div>
             <div class="form-text">Maximum {{ max_budget_amount|money }}. Values use two-decimal precision.</div>
