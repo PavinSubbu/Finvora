@@ -1,26 +1,26 @@
-# Consolidated Issue Tracker — Finvora 2.0 (Phase 17.22)
+# Consolidated Issue Tracker — Finvora 2.0 (Updated Phase 18)
 
-Severity definitions: **P0** Critical · **P1** High · **P2** Medium · **P3** Low
+Classifications: `RESOLVED` · `PARTIALLY RESOLVED` · `BLOCKED` · `REQUIRES MANUAL REVIEW` · `OPEN`
 
-| ID | Sev | Location | Description | Root Cause | Correction / Action | Evidence | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| P17-01 | **P1** | `app/routes/astra_insights.py` & `app/ai/*` | `/astra/insights` triggers **`228` cold / `217` warm SQL queries** per page load | Independent intelligence engines re-query historical months separately without a shared request-scoped snapshot | Documented for Phase 18 refactor (request-scoped snapshot loader); critical before Neon PostgreSQL production | `DATABASE_AUDIT.md` | **OPEN** |
-| P17-02 | **P1** | External Host Gates | WebKit, Docker, PostgreSQL, Neon staging, live Ollama, physical devices unverified | Host lacks `sudo` WebKit libs, `docker`, `postgresql`, Neon staging env, pulled Ollama model, physical phones | Consolidated Ubuntu commands & checklists documented | `ENVIRONMENT_REPORT.md`, `NEON_STAGING_REPORT.md`, `OLLAMA_VERIFICATION_REPORT.md`, `REAL_DEVICE_TEST_CHECKLIST.md` | **BLOCKED** |
-| P17-03 | **P2** | `app/static/icons/icon-maskable.svg` | Maskable PWA icon was still legacy Phase 15 blue/emerald icon (`#1d4ed8`/`#10b981`) | Missed during Phase 16.2/16.3 icon refresh | Replaced with Finvora 2.0 Aurora `F` ribbon monogram inside 80% safe zone | HTTP `200 image/svg+xml`, `PWA_VERIFICATION_REPORT.md` | **FIXED & VERIFIED** |
-| P17-04 | **P2** | `app/static/js/analytics.js:137` | `empty.innerHTML` concatenated `message` string directly | Legacy DOM helper pattern | Replaced with safe `document.createElement` + `textContent` | `node --check` + live `/analytics` + `46/46` `axe-core` | **FIXED & VERIFIED** |
-| P17-05 | **P2** | `app/receipts/preprocessing.py` | 90° rotated receipt failed OCR extraction (`34.1%` confidence) | `standard` preprocessing profile does not run Tesseract OSD auto-rotation | Documented in OCR report; recommend adding OSD orientation check in Phase 18 | `OCR_VERIFICATION_REPORT.md` | **OPEN** |
-| P17-06 | **P2** | `app/templates/base.html` | External CDN dependency for Bootstrap/Icons/Chart.js causes unstyled dual-nav layout if CDN is blocked | No self-hosted fallback | Recommend vendoring Bootstrap/Icons/Chart.js under `app/static/vendor/` in Phase 18 | `FRONTEND_CODE_AUDIT.md`, `DEPENDENCY_AUDIT.md` | **OPEN** |
-| P17-07 | **P2** | `app/routes/core.py:551` | No `Content-Security-Policy` header | Omitted earlier to avoid breaking inline Jinja scripts & CDNs | Recommend nonce-based CSP in Phase 18 after extracting inline scripts | `SECURITY_AND_PRIVACY_AUDIT.md` | **OPEN** |
-| P17-08 | **P2** | `requirements-ocr.txt` | `pymupdf 2.3` uses `AGPL-3.0` and pulls heavy transitive deps (`onnxruntime`, `networkx`, `pymupdf_layout`) | Transitive package graph | Flagged for legal review & optional lighter PDF library evaluation | `DEPENDENCY_AUDIT.md` | **OPEN** |
-| P17-09 | **P2** | `app/routes/core.py`, `intent_router.py`, `astra.py` | Large functions (`1,533`, `805`, `765` lines) & `43` functions `>=120` lines | Organic multi-phase feature growth | Documented as Phase 18 modularity roadmap | `BACKEND_CODE_AUDIT.md` | **OPEN** |
-| P17-10 | **P3** | `app/ai/voice.py:19` | Hardcoded dev default `"/tmp/opencode/astra-voice"` | Dev environment artifact | Updated to `os.path.join(tempfile.gettempdir(), "finvora-voice")` | Regression suites `16/16` pass | **FIXED & VERIFIED** |
-| P17-11 | **P3** | `app/utils/database.py:11,172` | Unused imports `BASE_DIR`, `Budget` | Legacy refactoring leftover | Removed cleanly (kept `get_database_backend_label` test contract intact) | Regression suites `16/16` pass | **FIXED & VERIFIED** |
-| P17-12 | **P3** | `docs/architecture/OVERVIEW.md` | Listed Alembic range `0001`–`0009` and omitted `branding.py`/`orb_events.py` | Doc drift after Phases 15–16.2 | Updated to `0001`–`0010_guest_demo_mode`, added `branding.py` & `orb_events.py` | File diff verified | **FIXED & VERIFIED** |
-| P17-13 | **P3** | `app/templates/coming_soon.html`, `app/static/images/` | Confirmed unused placeholder template & empty directory | Legacy scaffolding | Documented for safe manual deletion (not auto-deleted) | `CLEANUP_RECOMMENDATIONS.md` | **OPEN** |
-| P17-14 | **P3** | `app/utils/database.py:95` | Dead `_migrate_initial_sample_expenses()` helper missing `user_id` | Phase 3 legacy helper | Documented for safe manual removal | `UNUSED_FILES_REPORT.md` | **OPEN** |
-| P17-15 | **P3** | `docs/qa/` (6 pairs) | Exact SHA-256 duplicate screenshots (~`3.0 MB`) | Copied between `phase15`/`15_1` & `phase16`/`16_1` | Documented for optional cleanup | `DUPLICATE_CODE_REPORT.md` | **OPEN** |
-| P17-16 | **P3** | `app/receipts/preprocessing.py` | Clean white-background synthetic PNGs trigger false-positive `"overexposed or very faint"` warning | Luminance heuristic threshold | Low-risk UX tuning in Phase 18 | `OCR_VERIFICATION_REPORT.md` | **OPEN** |
-| P17-17 | **P3** | `app/receipts/service.py` / route | `/receipts` TTFB `119.2 ms` due to Tesseract status probe per render | Uncached subprocess probe | Recommend 60s TTL cache for `get_ocr_status()` | `PERFORMANCE_OPTIMIZATION_REPORT.md` | **OPEN** |
-| P17-18 | **P3** | `scripts/{start,stop,local_status}.sh` | Default `ASTRA_STATE_DIR=/tmp/opencode` | Dev script path | Documented for future path cleanup | `CLEANUP_RECOMMENDATIONS.md` | **OPEN** |
-| P17-19 | **P3** | Codebase-wide Python | `95` AST unused-import candidates (incl. intentional model re-exports), `16` duplicate local imports, `21` silent `except: pass` | Multi-phase growth | Documented for incremental `ruff --select F401` pass | `BACKEND_CODE_AUDIT.md` | **OPEN** |
-| P17-20 | **P3** | `Dockerfile` / `.python-version` | Local dev runs Python `3.14.4` while container targets `python:3.12-slim` | Version skew | Verify container build & tests on `3.12-slim` once Docker is available | `DEPENDENCY_AUDIT.md` | **OPEN** |
+| ID | Sev | Location | Description | Phase 18 Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| P17-01 | **P1** | `app/routes/astra_insights.py` & `app/ai/*` | `/astra/insights` ran `228` cold / `217` warm SQL queries | **RESOLVED** | `request_snapshot.py` + batched snapshots → **`12` warm / `23` cold**, `12.5–17.1 ms`, `O(1)` (`10` q uncached at `1,000` txns) |
+| P17-02 | **P1** | External Host Gates | WebKit, Docker, PostgreSQL, Neon staging, live Ollama, physical devices | **BLOCKED** | See `docs/phase18/INFRASTRUCTURE_STATUS.md` |
+| P17-03 | **P2** | `app/static/icons/icon-maskable.svg` | Legacy Phase 15 maskable icon | **RESOLVED** | Updated to Aurora `F` ribbon in Phase 17 (`200 OK`) |
+| P17-04 | **P2** | `app/static/js/analytics.js:137` | `innerHTML` concatenation sink | **RESOLVED** | Safe `createElement` + `textContent` in Phase 17 |
+| P17-05 | **P2** | `app/receipts/ocr_engine.py` | 90° rotated receipt failed OCR (`34.1%`) | **RESOLVED** | OSD + bounded `90°/180°/270°` fallback → **`11/11`** matrix (`90°`: **`96.0%`**) |
+| P17-06 | **P2** | `app/templates/base.html` (+5 chart templates) | Critical CDN dependency (`cdn.jsdelivr.net`) | **RESOLVED** | Self-hosted MIT Bootstrap/Icons/Chart.js (`718.9 KB`), SW `v7`, verified CDN-blocked |
+| P17-07 | **P2** | `app/routes/core.py` | Missing `Content-Security-Policy` header | **RESOLVED** | Enforced per-response nonce CSP (`0` `'unsafe-inline'` in `script-src`, `0` inline `onclick=`) |
+| P17-08 | **P2** | `requirements-ocr.txt` | `pymupdf 2.3` `AGPL-3.0`/commercial license & weight | **REQUIRES MANUAL REVIEW** | Confirmed via `importlib.metadata`; documented in `DEPENDENCY_LICENSE_REVIEW.md` |
+| P17-09 | **P2** | `core.py`, `intent_router.py`, `astra.py` | Oversized monolith functions | **PARTIALLY RESOLVED** | Extracted `request_snapshot.py` & OCR orientation helper; full splits deferred to Phase 19 |
+| P17-10 | **P3** | `app/ai/voice.py:19` | Hardcoded `/tmp/opencode/astra-voice` default | **RESOLVED** | Updated to `tempfile.gettempdir()` in Phase 17 |
+| P17-11 | **P3** | `app/utils/database.py:11,172` | Unused imports `BASE_DIR`, `Budget` | **RESOLVED** | Removed in Phase 17 |
+| P17-12 | **P3** | `docs/architecture/OVERVIEW.md` | Stale migration range (`0009`) | **RESOLVED** | Updated to `0010_guest_demo_mode` in Phase 17 |
+| P17-13 | **P3** | `coming_soon.html`, `app/static/images/` | Unused template & empty directory | **OPEN** | Documented in `CLEANUP_RECOMMENDATIONS.md` (no auto-delete) |
+| P17-14 | **P3** | `app/utils/database.py:95` | Dead `_migrate_initial_sample_expenses()` helper | **OPEN** | Documented for manual removal |
+| P17-15 | **P3** | `docs/qa/` (6 pairs) | Exact duplicate screenshots (`~3 MB`) | **OPEN** | Documented for optional cleanup |
+| P17-16 | **P3** | `app/receipts/preprocessing.py` | False-positive `"overexposed"` warning on crisp PNGs | **OPEN** | Low-risk heuristic tuning |
+| P17-17 | **P3** | `app/receipts/ocr_engine.py` | `/receipts` `119.2 ms` uncached Tesseract probe | **RESOLVED** | Added 60s TTL cache (`PYTESSERACT_AVAILABLE` in key) → **`2.6 ms`** (`0.011 ms` warm probe) |
+| P17-18 | **P3** | `scripts/*.sh` | Default `ASTRA_STATE_DIR=/tmp/opencode` | **OPEN** | Documented for future cleanup |
+| P17-19 | **P3** | Codebase-wide Python | Unused imports, duplicate local imports, silent excepts | **PARTIALLY RESOLVED** | Fixed `astra_insights.py` silent except; rest documented for `ruff` pass |
+| P17-20 | **P3** | `Dockerfile` / `.python-version` | Python `3.14.4` local vs `3.12-slim` container | **BLOCKED** | Verify on Docker build once installed |

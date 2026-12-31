@@ -100,7 +100,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
+<script nonce="{{ csp_nonce }}">
 (function () {
   var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
   var host = document.getElementById("recAlertHost");

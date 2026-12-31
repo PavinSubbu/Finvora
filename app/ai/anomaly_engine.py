@@ -41,6 +41,22 @@ def _severity_from_ratio(ratio):
 
 
 def _load_rows(user_id, end_date):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return [
+            {
+                "id": r["id"],
+                "date": r["date"],
+                "amount": r["amount"],
+                "category": r["category"],
+                "title": r["title"],
+                "description": r["description"],
+            }
+            for r in snap.expenses
+            if r["date"] <= end_date
+        ]
     rows = (
         Expense.query.filter(
             Expense.user_id == user_id,
@@ -352,6 +368,11 @@ def _recurring_price_candidates(user_id, rows, month_start, today):
 
 
 def _decision_map(user_id):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return snap.anomaly_decisions
     rows = AIAnomalyDecision.query.filter_by(user_id=user_id).all()
     return {row.alert_fingerprint: row for row in rows}
 

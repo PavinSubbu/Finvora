@@ -112,10 +112,17 @@ def _candidate(user_id, category, key, priority, title, message, data=None):
 
 
 def _budget_alerts(user_id, pref, today):
+    from app.ai.request_snapshot import get_request_snapshot
+
     alerts = []
-    budgets = Budget.query.filter_by(
-        user_id=user_id, year=today.year, month=today.month
-    ).all()
+    snap = get_request_snapshot(user_id)
+    budgets = (
+        snap.budgets_for_period(today.year, today.month)
+        if snap is not None
+        else Budget.query.filter_by(
+            user_id=user_id, year=today.year, month=today.month
+        ).all()
+    )
     if not budgets:
         return alerts
     month_start = date(today.year, today.month, 1)
@@ -125,13 +132,17 @@ def _budget_alerts(user_id, pref, today):
         calendar.monthrange(today.year, today.month)[1],
     )
     spent_rows = (
-        db.session.query(Expense.amount, Expense.category)
-        .filter(
-            Expense.user_id == user_id,
-            Expense.date >= month_start,
-            Expense.date <= today,
+        snap.expense_rows(month_start, today)
+        if snap is not None
+        else (
+            db.session.query(Expense.amount, Expense.category)
+            .filter(
+                Expense.user_id == user_id,
+                Expense.date >= month_start,
+                Expense.date <= today,
+            )
+            .all()
         )
-        .all()
     )
     spent_all = q2(sum((q2(a) for a, _ in spent_rows), ZERO))
     overall = next((b for b in budgets if b.category == ""), None)
@@ -234,16 +245,29 @@ def _forecast_overrun_alert(user_id, today, forecast):
 
 
 def _debt_and_reminder_alerts(user_id, today):
+    from app.ai.request_snapshot import get_request_snapshot
+    from app.models import DebtPayment
+    from app.services.planning import debt_metrics
+
     alerts = []
-    debts = Debt.query.filter_by(user_id=user_id, status="active").all()
+    snap = get_request_snapshot(user_id)
+    debts = (
+        snap.active_debts()
+        if snap is not None
+        else Debt.query.filter_by(user_id=user_id, status="active").all()
+    )
+    payments_by_debt = {}
+    if snap is not None:
+        for p in snap.debt_payments:
+            payments_by_debt.setdefault(p.debt_id, []).append(p)
     for debt in debts:
         emi = q2(debt.emi_amount) or q2(debt.minimum_payment)
         outstanding = q2(debt.opening_outstanding_balance)
-        # Use planning.debt_metrics for paid principal accuracy.
-        from app.models import DebtPayment
-        from app.services.planning import debt_metrics
-
-        payments = DebtPayment.query.filter_by(user_id=user_id, debt_id=debt.id).all()
+        payments = (
+            payments_by_debt.get(debt.id, [])
+            if snap is not None
+            else DebtPayment.query.filter_by(user_id=user_id, debt_id=debt.id).all()
+        )
         metrics = debt_metrics(debt, payments, today=today)
         if metrics["outstanding"] <= 0:
             continue
@@ -283,11 +307,19 @@ def _debt_and_reminder_alerts(user_id, today):
                     },
                 )
             )
-    reminders = Reminder.query.filter(
-        Reminder.user_id == user_id,
-        Reminder.status == "pending",
-        Reminder.due_date <= today + timedelta(days=7),
-    ).all()
+    reminders = (
+        [
+            r
+            for r in snap.reminders
+            if r.status == "pending" and r.due_date <= today + timedelta(days=7)
+        ]
+        if snap is not None
+        else Reminder.query.filter(
+            Reminder.user_id == user_id,
+            Reminder.status == "pending",
+            Reminder.due_date <= today + timedelta(days=7),
+        ).all()
+    )
     for reminder in reminders:
         key = f"reminder-{reminder.id}-{reminder.due_date.isoformat()}"
         amount_text = (
@@ -512,47 +544,65 @@ def _cashflow_emergency_funds_alerts(user_id, today, savings, forecast):
         )
 
     # Insufficient funds for upcoming tracked obligations within 14 days.
+    from app.ai.request_snapshot import get_request_snapshot
+    from app.models import DebtPayment
+    from app.services.planning import debt_metrics
+
+    snap = get_request_snapshot(user_id)
     horizon_end = today + timedelta(days=14)
     month_start = date(today.year, today.month, 1)
-    received_income = q2(
-        db.session.query(db.func.coalesce(db.func.sum(Income.amount), 0))
-        .filter(
-            Income.user_id == user_id,
-            Income.income_date >= month_start,
-            Income.income_date <= today,
-            Income.income_status == "received",
+    if snap is not None:
+        received_income = snap.received_income_total(month_start, today)
+        expenses_so_far = snap.expense_total(month_start, today)
+        debt_paid_so_far = snap.debt_payments_total(month_start, today)
+    else:
+        received_income = q2(
+            db.session.query(db.func.coalesce(db.func.sum(Income.amount), 0))
+            .filter(
+                Income.user_id == user_id,
+                Income.income_date >= month_start,
+                Income.income_date <= today,
+                Income.income_status == "received",
+            )
+            .scalar()
         )
-        .scalar()
-    )
-    expenses_so_far = q2(
-        db.session.query(db.func.coalesce(db.func.sum(Expense.amount), 0))
-        .filter(
-            Expense.user_id == user_id,
-            Expense.date >= month_start,
-            Expense.date <= today,
+        expenses_so_far = q2(
+            db.session.query(db.func.coalesce(db.func.sum(Expense.amount), 0))
+            .filter(
+                Expense.user_id == user_id,
+                Expense.date >= month_start,
+                Expense.date <= today,
+            )
+            .scalar()
         )
-        .scalar()
-    )
-    from app.models import DebtPayment
-
-    debt_paid_so_far = q2(
-        db.session.query(db.func.coalesce(db.func.sum(DebtPayment.amount), 0))
-        .filter(
-            DebtPayment.user_id == user_id,
-            DebtPayment.payment_date >= month_start,
-            DebtPayment.payment_date <= today,
+        debt_paid_so_far = q2(
+            db.session.query(db.func.coalesce(db.func.sum(DebtPayment.amount), 0))
+            .filter(
+                DebtPayment.user_id == user_id,
+                DebtPayment.payment_date >= month_start,
+                DebtPayment.payment_date <= today,
+            )
+            .scalar()
         )
-        .scalar()
-    )
     tracked_buffer = q2(received_income - expenses_so_far - debt_paid_so_far)
     obligations = []
-    reminders = Reminder.query.filter(
-        Reminder.user_id == user_id,
-        Reminder.status == "pending",
-        Reminder.amount.isnot(None),
-        Reminder.due_date >= today,
-        Reminder.due_date <= horizon_end,
-    ).all()
+    reminders = (
+        [
+            r
+            for r in snap.reminders
+            if r.status == "pending"
+            and r.amount is not None
+            and today <= r.due_date <= horizon_end
+        ]
+        if snap is not None
+        else Reminder.query.filter(
+            Reminder.user_id == user_id,
+            Reminder.status == "pending",
+            Reminder.amount.isnot(None),
+            Reminder.due_date >= today,
+            Reminder.due_date <= horizon_end,
+        ).all()
+    )
     seen_keys = set()
     for reminder in reminders:
         obligations.append(
@@ -563,11 +613,21 @@ def _cashflow_emergency_funds_alerts(user_id, today, savings, forecast):
             }
         )
         seen_keys.add((reminder.title or "").lower())
-    debts = Debt.query.filter_by(user_id=user_id, status="active").all()
+    debts = (
+        snap.active_debts()
+        if snap is not None
+        else Debt.query.filter_by(user_id=user_id, status="active").all()
+    )
+    debt_pmts = {}
+    if snap is not None:
+        for p in snap.debt_payments:
+            debt_pmts.setdefault(p.debt_id, []).append(p)
     for debt in debts:
-        from app.services.planning import debt_metrics
-
-        payments = DebtPayment.query.filter_by(user_id=user_id, debt_id=debt.id).all()
+        payments = (
+            debt_pmts.get(debt.id, [])
+            if snap is not None
+            else DebtPayment.query.filter_by(user_id=user_id, debt_id=debt.id).all()
+        )
         metrics = debt_metrics(debt, payments, today=today)
         if metrics["outstanding"] <= 0:
             continue

@@ -43,12 +43,22 @@ def _money(value):
 
 
 def _debt_inputs(user_id, today):
-    debts = (
-        Debt.query.filter_by(user_id=user_id, status="active")
-        .order_by(Debt.due_date.asc(), Debt.id.asc())
-        .all()
-    )
-    payments = DebtPayment.query.filter_by(user_id=user_id).all()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        debts = sorted(
+            snap.active_debts(),
+            key=lambda d: (d.due_date, d.id),
+        )
+        payments = snap.debt_payments
+    else:
+        debts = (
+            Debt.query.filter_by(user_id=user_id, status="active")
+            .order_by(Debt.due_date.asc(), Debt.id.asc())
+            .all()
+        )
+        payments = DebtPayment.query.filter_by(user_id=user_id).all()
     by_debt = defaultdict(list)
     for payment in payments:
         by_debt[payment.debt_id].append(payment)

@@ -42,7 +42,14 @@ def _fingerprint(user_id, kind, key):
 
 
 def _alert_overview(user_id):
-    pref = AIAlertPreference.query.filter_by(user_id=user_id).first()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    pref = (
+        snap.alert_preference
+        if snap is not None
+        else AIAlertPreference.query.filter_by(user_id=user_id).first()
+    )
     if pref is None:
         pref = AIAlertPreference(
             user_id=user_id,
@@ -285,16 +292,24 @@ def persist_insights_snapshots(user_id, insights, today=None):
     health = insights["health"]
     created = 0
 
+    existing_forecasts = {
+        (str(r.horizon), r.method, r.calculation_version): r
+        for r in ForecastSnapshot.query.filter_by(
+            user_id=user_id, as_of_date=today
+        ).all()
+    }
+    dirty = False
+
     def upsert_forecast(horizon, predicted, interval, reliability, details):
-        nonlocal created
+        nonlocal created, dirty
+        horizon = str(horizon)
         method = forecast["selected_method"]
-        row = ForecastSnapshot.query.filter_by(
-            user_id=user_id,
-            as_of_date=today,
-            horizon=horizon,
-            method=method,
-            calculation_version=forecast["calculation_version"],
-        ).first()
+        key = (horizon, method, forecast["calculation_version"])
+        row = existing_forecasts.get(key)
+        pred_dec = q2(Decimal(str(predicted)))
+        low_dec = q2(Decimal(str(interval["low"]))) if interval else None
+        high_dec = q2(Decimal(str(interval["high"]))) if interval else None
+        details_json = json.dumps(details, default=str, sort_keys=True)
         if row is None:
             row = ForecastSnapshot(
                 user_id=user_id,
@@ -303,18 +318,32 @@ def persist_insights_snapshots(user_id, insights, today=None):
                 method=method,
                 calculation_version=forecast["calculation_version"],
                 created_at=now,
+                predicted_total=pred_dec,
+                interval_low=low_dec,
+                interval_high=high_dec,
+                reliability=reliability,
+                details_json=details_json,
+                updated_at=now,
             )
             db.session.add(row)
-        row.predicted_total = q2(Decimal(str(predicted)))
-        row.interval_low = (
-            q2(Decimal(str(interval["low"]))) if interval else None
-        )
-        row.interval_high = (
-            q2(Decimal(str(interval["high"]))) if interval else None
-        )
-        row.reliability = reliability
-        row.details_json = json.dumps(details, default=str, sort_keys=True)
-        row.updated_at = now
+            existing_forecasts[key] = row
+            dirty = True
+            created += 1
+            return
+        if (
+            q2(row.predicted_total) != pred_dec
+            or (q2(row.interval_low) if row.interval_low is not None else None) != low_dec
+            or (q2(row.interval_high) if row.interval_high is not None else None) != high_dec
+            or row.reliability != reliability
+            or row.details_json != details_json
+        ):
+            row.predicted_total = pred_dec
+            row.interval_low = low_dec
+            row.interval_high = high_dec
+            row.reliability = reliability
+            row.details_json = details_json
+            row.updated_at = now
+            dirty = True
         created += 1
 
     month_end = forecast["month_end"]
@@ -354,6 +383,11 @@ def persist_insights_snapshots(user_id, insights, today=None):
                 },
             )
 
+    health_score_dec = (
+        Decimal(str(health["score"])) if health["score"] is not None else None
+    )
+    components_json = json.dumps(health["components"], default=str, sort_keys=True)
+    factors_json = json.dumps(health.get("factors", []), default=str, sort_keys=True)
     health_row = FinancialHealthSnapshot.query.filter_by(
         user_id=user_id,
         year=today.year,
@@ -367,20 +401,29 @@ def persist_insights_snapshots(user_id, insights, today=None):
             month=today.month,
             calculation_version=health["calculation_version"],
             created_at=now,
+            as_of_date=today,
+            score=health_score_dec,
+            band=health["band"],
+            components_json=components_json,
+            factors_json=factors_json,
+            updated_at=now,
         )
         db.session.add(health_row)
-    health_row.as_of_date = today
-    health_row.score = (
-        Decimal(str(health["score"])) if health["score"] is not None else None
-    )
-    health_row.band = health["band"]
-    health_row.components_json = json.dumps(
-        health["components"], default=str, sort_keys=True
-    )
-    health_row.factors_json = json.dumps(
-        health.get("factors", []), default=str, sort_keys=True
-    )
-    health_row.updated_at = now
+        dirty = True
+    elif (
+        health_row.as_of_date != today
+        or health_row.score != health_score_dec
+        or health_row.band != health["band"]
+        or health_row.components_json != components_json
+        or health_row.factors_json != factors_json
+    ):
+        health_row.as_of_date = today
+        health_row.score = health_score_dec
+        health_row.band = health["band"]
+        health_row.components_json = components_json
+        health_row.factors_json = factors_json
+        health_row.updated_at = now
+        dirty = True
     created += 1
 
     summaries = [
@@ -486,12 +529,22 @@ def persist_insights_snapshots(user_id, insights, today=None):
             today,
         ),
     ]
-    for kind, title, summary, payload, period_start, period_end in summaries:
-        key = f"{kind}|{today.isoformat()}"
-        fingerprint = _fingerprint(user_id, kind, key)
-        row = AIInsight.query.filter_by(
-            user_id=user_id, fingerprint=fingerprint
-        ).first()
+    summary_fps = [
+        _fingerprint(user_id, kind, f"{kind}|{today.isoformat()}")
+        for kind, _, _, _, _, _ in summaries
+    ]
+    existing_insights = {
+        r.fingerprint: r
+        for r in AIInsight.query.filter(
+            AIInsight.user_id == user_id,
+            AIInsight.fingerprint.in_(summary_fps),
+        ).all()
+    }
+    for (kind, title, summary, payload, period_start, period_end), fingerprint in zip(
+        summaries, summary_fps
+    ):
+        row = existing_insights.get(fingerprint)
+        data_json = json.dumps(payload, default=str, sort_keys=True)
         if row is None:
             row = AIInsight(
                 user_id=user_id,
@@ -500,16 +553,33 @@ def persist_insights_snapshots(user_id, insights, today=None):
                 title=title,
                 calculation_version=INSIGHTS_VERSION,
                 created_at=now,
+                summary=summary,
+                data_json=data_json,
+                period_start=period_start,
+                period_end=period_end,
+                updated_at=now,
             )
             db.session.add(row)
-        row.summary = summary
-        row.data_json = json.dumps(payload, default=str, sort_keys=True)
-        row.period_start = period_start
-        row.period_end = period_end
-        row.updated_at = now
+            existing_insights[fingerprint] = row
+            dirty = True
+            created += 1
+            continue
+        if (
+            row.summary != summary
+            or row.data_json != data_json
+            or row.period_start != period_start
+            or row.period_end != period_end
+        ):
+            row.summary = summary
+            row.data_json = data_json
+            row.period_start = period_start
+            row.period_end = period_end
+            row.updated_at = now
+            dirty = True
         created += 1
-    db.session.commit()
-    return {"snapshots": created, "committed": True}
+    if dirty:
+        db.session.commit()
+    return {"snapshots": created, "committed": True, "updated": dirty}
 
 
 def build_insights_report_data(insights, user_name=""):

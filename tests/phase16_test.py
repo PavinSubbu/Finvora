@@ -51,7 +51,7 @@ check(APP_TAGLINE == "Money in Motion", "config/branding.py tagline is 'Money in
 manifest = (ROOT / "app" / "static" / "manifest.webmanifest").read_text(encoding="utf-8")
 check("Money in Motion" in manifest and "#5645DA" in manifest, "manifest.webmanifest updated for Finvora 2.0")
 sw_js = (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-check("finvora-public-shell-v6" in sw_js and "/static/css/aurora.css" in sw_js, "sw.js bumped to v6 and caches aurora shell")
+check("finvora-public-shell-v7" in sw_js and "/static/css/aurora.css" in sw_js, "sw.js bumped to v7 and caches aurora shell")
 check('"/demo"' in sw_js and '"/api/"' in sw_js, "sw.js excludes private routes")
 
 print("\n== 3. Living Orb, Opening Intro & Personalization JS ==")

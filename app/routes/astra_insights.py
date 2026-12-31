@@ -117,6 +117,8 @@ def insights_page():
         db.session.rollback()
     except Exception:
         db.session.rollback()
+        from flask import current_app
+        current_app.logger.exception("Failed to bootstrap Finvora Insights page.")
     return render_template(
         "astra_insights.html",
         active_page="astra_insights",

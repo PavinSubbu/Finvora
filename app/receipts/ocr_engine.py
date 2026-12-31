@@ -1,6 +1,7 @@
 """Local-only Tesseract OCR engine wrapper with graceful degradation."""
 
 import importlib.util
+import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
@@ -50,9 +51,71 @@ def _configure_tesseract(tesseract_cmd: str) -> None:
     pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 
 
+_STATUS_CACHE: Dict[tuple, tuple] = {}
+_STATUS_CACHE_TTL = 60.0
+
+
+def _try_orientation_recovery(image, validated_lang: str, tess_config: str, timeout_s: int, base_text: str, base_conf: float):
+    """Bounded orientation recovery (90/180/270) only when upright OCR is weak."""
+    best_text, best_conf, best_angle = base_text, base_conf, 0
+    candidate_angles: List[int] = []
+    # 1. Try fast Tesseract OSD hint first.
+    try:
+        osd = pytesseract.image_to_osd(
+            image, output_type=pytesseract.Output.DICT, timeout=min(timeout_s, 10)
+        )
+        hint = int(osd.get("rotate") or 0) % 360
+        if hint in (90, 180, 270):
+            candidate_angles.append(hint)
+    except Exception:
+        pass
+    # 2. Add remaining orthogonal angles in bounded order.
+    for fallback_angle in (90, 270, 180):
+        if fallback_angle not in candidate_angles:
+            candidate_angles.append(fallback_angle)
+
+    for angle in candidate_angles:
+        try:
+            # PIL rotate() is counter-clockwise; OSD `rotate` is clockwise degrees to upright.
+            rotated = image.rotate(-angle, expand=True)
+            data = pytesseract.image_to_data(
+                rotated,
+                lang=validated_lang,
+                config=tess_config,
+                output_type=pytesseract.Output.DICT,
+                timeout=min(timeout_s, 12),
+            )
+            text = pytesseract.image_to_string(
+                rotated,
+                lang=validated_lang,
+                config=tess_config,
+                timeout=min(timeout_s, 12),
+            )
+            conf = _mean_word_confidence(data)
+            cleaned_len = len((text or "").strip())
+            if cleaned_len >= 15 and (conf > best_conf + 8.0 or (best_conf < 45 and conf >= 60)):
+                best_text, best_conf, best_angle = text, conf, angle
+                if best_conf >= 82.0:
+                    break
+        except Exception:
+            continue
+    return best_text, best_conf, best_angle
+
+
 def get_ocr_status(config: Optional[ReceiptConfig] = None) -> Dict[str, object]:
     """Return safe local OCR readiness metadata without invoking cloud services."""
     cfg = config or load_receipt_config()
+    cache_key = (
+        cfg.enabled,
+        cfg.tesseract_cmd,
+        cfg.persist_files,
+        cfg.default_lang,
+        PYTESSERACT_AVAILABLE,
+    )
+    now = time.monotonic()
+    cached = _STATUS_CACHE.get(cache_key)
+    if cached and now - cached[0] < _STATUS_CACHE_TTL:
+        return dict(cached[1])
     pillow_ok = importlib.util.find_spec("PIL") is not None
     version = ""
     languages: List[str] = []
@@ -84,7 +147,7 @@ def get_ocr_status(config: Optional[ReceiptConfig] = None) -> Dict[str, object]:
     if "eng" in languages and "tam" in languages:
         usable_languages.append("eng+tam")
 
-    return {
+    result = {
         "enabled": cfg.enabled,
         "persist_files": cfg.persist_files,
         "available": available,
@@ -104,6 +167,8 @@ def get_ocr_status(config: Optional[ReceiptConfig] = None) -> Dict[str, object]:
         "local_only": True,
         "message": message,
     }
+    _STATUS_CACHE[cache_key] = (now, dict(result))
+    return result
 
 
 def _validate_lang_installed(lang: str, config: ReceiptConfig) -> str:
@@ -196,7 +261,15 @@ def run_ocr_on_pages(
                 timeout=cfg.ocr_timeout_seconds,
             )
             conf = _mean_word_confidence(data)
-            # If PSM 6 yields very little text or weak confidence, try PSM 4 (single column).
+            # If upright OCR yields weak confidence or scarce text, attempt bounded 90/180/270 recovery.
+            if len((page_text or "").strip()) < 25 or (0 < conf < 68.0):
+                rec_text, rec_conf, rec_angle = _try_orientation_recovery(
+                    page.image, validated_lang, tess_config, cfg.ocr_timeout_seconds, page_text or "", conf
+                )
+                if rec_angle:
+                    page_text, conf = rec_text, rec_conf
+                    warnings.append(f"Auto-rotated page {idx} by {rec_angle}° to improve OCR readability.")
+            # If PSM 6 still yields very little text or weak confidence, try PSM 4 (single column).
             if len((page_text or "").strip()) < 25 or (conf > 0 and conf < 45):
                 alt_text = pytesseract.image_to_string(
                     page.image,

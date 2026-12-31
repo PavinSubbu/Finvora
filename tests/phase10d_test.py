@@ -1040,7 +1040,7 @@ def main():
     ):
         check(marker in html, f"insights page includes {marker}")
     check(
-        "redis" not in html.lower() and "cdn.jsdelivr.net/npm/chart.js" in html,
+        "redis" not in html.lower() and "vendor/chartjs/chart.umd.min.js" in html,
         "insights page loads Chart.js for interactive charts",
     )
     static_js = client.get("/static/js/astra_insights.js")

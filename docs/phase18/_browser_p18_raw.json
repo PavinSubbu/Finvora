@@ -1,0 +1,75 @@
+{
+  "csp_violations": [
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap' violates the following Co",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap' violates the following Co",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap' violates the following Co",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap' violates the following Co",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap' violates the following Co",
+    "Connecting to 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap' violates the following Co"
+  ],
+  "chromium_errors": [],
+  "page_errors": [],
+  "firefox_errors": [],
+  "cdn_blocked_checks": [
+    {
+      "screen": "dashboard",
+      "status": 200,
+      "chartOk": true,
+      "orbOk": true,
+      "bootCss": true,
+      "overflow": false,
+      "chartLoaded": true
+    },
+    {
+      "screen": "expenses",
+      "status": 200,
+      "chartOk": true,
+      "orbOk": true,
+      "bootCss": true,
+      "overflow": false,
+      "chartLoaded": false
+    },
+    {
+      "screen": "analytics",
+      "status": 200,
+      "chartOk": true,
+      "orbOk": true,
+      "bootCss": true,
+      "overflow": false,
+      "chartLoaded": true
+    },
+    {
+      "screen": "astra_insights",
+      "status": 200,
+      "chartOk": true,
+      "orbOk": true,
+      "bootCss": true,
+      "overflow": false,
+      "chartLoaded": true
+    },
+    {
+      "screen": "calendar",
+      "status": 200,
+      "chartOk": true,
+      "orbOk": true,
+      "bootCss": true,
+      "overflow": false,
+      "chartLoaded": false
+    },
+    {
+      "screen": "emi_calculator",
+      "status": 200,
+      "chartOk": true,
+      "orbOk": true,
+      "bootCss": true,
+      "overflow": false,
+      "chartLoaded": true
+    }
+  ],
+  "axe_violations": 0,
+  "axe_scans": 6,
+  "sw_cache_keys": [
+    "finvora-public-shell-v7"
+  ],
+  "private_cached": []
+}

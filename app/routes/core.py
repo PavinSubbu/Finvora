@@ -323,7 +323,10 @@ def register_core_routes(app):
 
     @app.before_request
     def allow_receipt_upload_size():
-        """Allow larger multipart bodies strictly on receipt & statement upload endpoints."""
+        """Generate per-response CSP nonce and scope upload caps to scan endpoints."""
+        import secrets as _secrets
+
+        g.csp_nonce = _secrets.token_urlsafe(16)
         if request.method == "POST" and request.path in {
             "/receipts/api/scan",
             "/statements/api/upload",
@@ -417,6 +420,7 @@ def register_core_routes(app):
         )
 
         return {
+            "csp_nonce": getattr(g, "csp_nonce", ""),
             "brand_name": APP_NAME,
             "ai_name": AI_NAME,
             "brand_tagline": APP_TAGLINE,
@@ -569,6 +573,29 @@ def register_core_routes(app):
         if response.mimetype == "text/html":
             # Avoid showing stale KPI/report data after a create, update, or delete.
             response.headers.setdefault("Cache-Control", "no-store")
+            nonce = getattr(g, "csp_nonce", "")
+            script_src = (
+                f"'self' 'nonce-{nonce}'" if nonce else "'self'"
+            )
+            response.headers.setdefault(
+                "Content-Security-Policy",
+                "; ".join(
+                    [
+                        "default-src 'self'",
+                        f"script-src {script_src}",
+                        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                        "font-src 'self' https://fonts.gstatic.com data:",
+                        "img-src 'self' data: blob:",
+                        "connect-src 'self'",
+                        "worker-src 'self'",
+                        "manifest-src 'self'",
+                        "object-src 'none'",
+                        "base-uri 'self'",
+                        "form-action 'self'",
+                        "frame-ancestors 'self'",
+                    ]
+                ),
+            )
         return response
 
 

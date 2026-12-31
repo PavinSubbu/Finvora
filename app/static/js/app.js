@@ -467,3 +467,11 @@ function initThemeToggle() {
     });
   });
 }
+
+document.addEventListener("click", function (event) {
+  const trigger = event.target.closest("[data-print-page]");
+  if (trigger) {
+    event.preventDefault();
+    window.print();
+  }
+});

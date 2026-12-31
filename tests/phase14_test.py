@@ -167,7 +167,7 @@ check("reportCurrencySymbol" in reports_js and "en-IN" in reports_js, "reports.j
 check("reportThemeColors" in reports_js, "reports.js adapts chart colors for dark mode")
 
 sw_js = (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-check("finvora-public-shell-v6" in sw_js, "sw.js cache version bumped to v6")
+check("finvora-public-shell-v7" in sw_js, "sw.js cache version bumped to v7")
 check('"/demo"' in sw_js and '"/api/"' in sw_js and '"/reports"' in sw_js, "sw.js excludes private routes")
 
 

@@ -1,0 +1,146 @@
+{
+  "total_suites": 17,
+  "total_passed": 2653,
+  "total_failed": 2,
+  "total_skipped": 1,
+  "all_exit_zero": false,
+  "duration_s": 79.87,
+  "suites": [
+    {
+      "suite": "tests/phase8_test.py",
+      "exit": 0,
+      "passed": 271,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 8.06
+    },
+    {
+      "suite": "tests/phase8_multiuser_test.py",
+      "exit": 0,
+      "passed": 130,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 3.03
+    },
+    {
+      "suite": "tests/phase8_migration_test.py",
+      "exit": 0,
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 11.56
+    },
+    {
+      "suite": "tests/phase9_test.py",
+      "exit": 0,
+      "passed": 693,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 3.67
+    },
+    {
+      "suite": "tests/phase9_migration_test.py",
+      "exit": 0,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 7.89
+    },
+    {
+      "suite": "tests/phase10a_test.py",
+      "exit": 0,
+      "passed": 157,
+      "failed": 0,
+      "skipped": 1,
+      "duration_s": 0.81
+    },
+    {
+      "suite": "tests/phase10b_test.py",
+      "exit": 0,
+      "passed": 236,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 2.21
+    },
+    {
+      "suite": "tests/phase10c_test.py",
+      "exit": 0,
+      "passed": 253,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 5.28
+    },
+    {
+      "suite": "tests/phase10d_test.py",
+      "exit": 1,
+      "passed": 191,
+      "failed": 1,
+      "skipped": 0,
+      "duration_s": 2.04
+    },
+    {
+      "suite": "tests/phase10e_test.py",
+      "exit": 0,
+      "passed": 205,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 2.17
+    },
+    {
+      "suite": "tests/phase11_test.py",
+      "exit": 1,
+      "passed": 116,
+      "failed": 1,
+      "skipped": 0,
+      "duration_s": 9.92
+    },
+    {
+      "suite": "tests/phase12_13_test.py",
+      "exit": 0,
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 7.71
+    },
+    {
+      "suite": "tests/guest_demo_test.py",
+      "exit": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 2.1
+    },
+    {
+      "suite": "tests/phase14_test.py",
+      "exit": 0,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 4.58
+    },
+    {
+      "suite": "tests/phase16_test.py",
+      "exit": 0,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 1.18
+    },
+    {
+      "suite": "tests/phase16_2_test.py",
+      "exit": 0,
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 2.5
+    },
+    {
+      "suite": "tests/phase18_test.py",
+      "exit": 0,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 5.16
+    }
+  ]
+}
