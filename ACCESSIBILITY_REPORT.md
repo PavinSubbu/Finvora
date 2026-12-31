@@ -1,32 +1,32 @@
-# Phase 15 Accessibility Report (`axe-core` WCAG 2.2 AA)
+# Accessibility Report (`axe-core` WCAG 2.2 AA) — Phase 15.1 & Phase 16
 
 **Tool:** `axe-core` (tags: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`)  
-**Scope:** 18 authenticated screens + `login` + `register` in **both Light and Dark themes** (Chromium, `1440x900`)
+**Scope:** **20 screens × 2 themes = 40 scans** (`login`, `register`, `dashboard`, `expenses`, `budget`, `income`, `savings`, `debts`, `reports`, `insights`, `astra`, `settings`, `profile`, `calendar`, `receipts`, `statements`, `analytics`, `recurring`, `emi`, `planner`) in **Light and Dark modes** (`1440×900`, Chromium).
 
 ---
 
-## Before vs After Phase 15 Fixes
+## Phase 16 Verified Result
 
-| Violation Rule | Impact | Before (Phase 15 Run 1) | After (Phase 15 Run 2) | Status |
-| --- | --- | ---: | ---: | --- |
-| `critical` violations (any) | Critical | **0** | **0** | PASS |
-| `scrollable-region-focusable` | Serious | 6 nodes (Insights) | **0 nodes** | FIXED |
-| `color-contrast` (light) | Serious | 41 nodes (16 screens) | **7 nodes** (`calendar`, `receipts`) | IMPROVED (-83%) |
-| `color-contrast` (dark) | Serious | 24 nodes (8 screens) | **4 nodes** (`savings`) | IMPROVED (-83%) |
-| `label-content-name-mismatch` | Serious | 40 nodes (18 screens) | **38 nodes** (18 screens, `#notificationBellBtn` & `#insightsAlertsBell`) | OPEN |
+| Metric | Phase 15 Run 1 | Phase 15 Run 2 | Phase 15.1 | **Phase 16 (Finvora 2.0)** |
+| --- | ---: | ---: | ---: | ---: |
+| Screens × themes scanned | 40 | 40 | 40 | **40** |
+| Critical violations | 0 | 0 | 0 | **0** |
+| Serious / moderate / minor violations | 111 nodes | 49 nodes | **0 nodes** | **0 nodes** |
+| Screens with violations | 18 | 18 | **0** | **0** |
 
-## Resolved in Phase 15
+No `axe-core` rules were disabled or suppressed.
 
-- Added `tabindex="0" role="region" aria-label="..."` to all 3 scrollable `.table-responsive` regions on `/astra/insights` (and Repayment Planner in Phase 14).
-- Added accessible `aria-label` on Dashboard, Budget, and Reports progress bars and the Report Center download button.
-- Fixed Calendar ARIA grid structure (`role="grid"` → `role="row"` → `role="columnheader"` / `role="gridcell"`).
-- Added missing `for="profileEmail"` / `id="profileEmail"` association on `/profile`.
-- Removed nested interactive `role="button" tabindex="0"` on `#receiptDropzone`.
-- Tightened light & dark CSS contrast tokens for `.btn-outline-secondary`, `.btn-outline-primary`, `.btn-outline-danger`, `.btn-outline-success`, `.budget-band-yellow/orange/red`, `.auth-divider span`, `.form-text`, and `.outside-month` cells.
-- Fixed `.sidebar` keyboard/scroll reachability with `overflow-y: auto`.
+---
 
-## Remaining Serious Violations to Clear
+## Phase 16 Accessibility Fixes Applied
 
-1. **`color-contrast` (dark) — 4 nodes on `/savings`:** Table amount cells using `.text-warning-emphasis` / `.text-success` need brighter dark-mode foreground (`#6ee7b7` / `#fde68a`).
-2. **`color-contrast` (light) — 7 nodes on `/calendar` & `/receipts`:** Outside-month calendar day numbers (`opacity: 0.78` lowers effective contrast slightly below 4.5:1) and secondary muted copy inside the dimmed guest-demo `#uploadSection` (`opacity-75`).
-3. **`label-content-name-mismatch` — `#notificationBellBtn` & `#insightsAlertsBell`:** Align `aria-label` so it starts with or matches visible text (`"Alerts"` / remove redundant `aria-label` where visible text exists, or use visually hidden text cleanly).
+1. **Dark-mode `Aurora Insight` eyebrow contrast (`dashboard.html`, `aurora.css`):** Replaced inline `color: var(--fv-primary)` (too dark on `#11162B`) with `.fv-insight-eyebrow`, resolving dark mode to `#A5B4FC`.
+2. **Unachieved Savings milestone badge contrast (`aurora.css`):** Removed `opacity: 0.78` on `.fv-milestone-badge` (which measured `4.03:1` in light mode) and kept full-opacity muted slate tokens (`--fv-text-muted` on `--fv-surface-subtle`), bringing all 40/40 scans to **0 violations**.
+3. **Reduced Motion (`intro.js`, `living_orb.js`, `aurora.css`):** Automatically skips blocking 5-second intro auto-play, renders static Living Orb frame, and disables transitions under `prefers-reduced-motion: reduce`.
+4. **Keyboard & Focusability:**
+   - Opening intro overlay exposes `role="dialog"`, `aria-modal="true"`, `Skip intro` button, and `Escape` dismissal.
+   - Living Orb is a semantic `<button>` with descriptive `aria-label` reflecting real financial mood and visible `:focus-visible` ring.
+   - Privacy Toggle exposes `aria-pressed` and updates label between `Hide` / `Show`.
+   - Theme swatches expose `aria-pressed` state.
+   - Quick Add FAB (`+`) opens semantic Bootstrap modal `#fvQuickAddModal` with keyboard `Escape` support.
+5. **Phase 15 & 15.1 Baseline Preserved:** Scrollable table regions (`tabindex="0" role="region"`), Calendar ARIA grid (`role="grid"` / `row` / `columnheader` / `gridcell`), `#notificationBellBtn` & `#insightsAlertsBell` accessible names, `#profileEmail` label association, and non-nested `#receiptDropzone`.

@@ -1,11 +1,12 @@
 {
-  "name": "Finvora — Your Money. Your Intelligence.",
+  "name": "Finvora — Money in Motion",
   "short_name": "Finvora",
-  "description": "Your Money. Your Intelligence. Personal finance, budgeting, forecasting, receipt OCR, bank imports, and Finvora AI.",
+  "description": "Money in Motion. Personal finance, interactive Living Orb, budgeting, savings goals, forecasting, receipt OCR, bank imports, and Finvora AI.",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F9FC",
+  "theme_color": "#5645DA",
   "icons": [
     {
       "src": "/static/icons/icon.svg",
