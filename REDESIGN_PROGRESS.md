@@ -1,13 +1,15 @@
-# Finvora 2.0 Redesign Progress
+# Finvora 2.0 Redesign & Audit Progress
 
-Updated continuously alongside `PHASE_16_PROGRESS.md`, `PHASE_16_2_PROGRESS.md`, and `PHASE_16_3_PROGRESS.md`.
+Updated continuously alongside `PHASE_16_PROGRESS.md`, `PHASE_16_2_PROGRESS.md`, `PHASE_16_3_PROGRESS.md`, and `PHASE_17_PROGRESS.md`.
 
-- **Baseline preserved:** `30fc700` (`phase-14-production-fixes`) → `b11d73b` (Phase 16) → `887ca9a` (Phase 16.2 checkpoint).
+- **Baseline preserved:** `30fc700` (`phase-14-production-fixes`) → `b11d73b` (Phase 16) → `887ca9a` (Phase 16.2) → `173c46d` (Phase 16.3 checkpoint).
 - **Active branch:** `feature/finvora-2-premium-redesign` (local only — **not pushed, merged, or deployed**).
-- **Phase 16.3 status:** **Complete (17/20 fully verified, 2 awaiting external check, 1 partial host-blocked gates, 0 missing)**
-  - **16 Python regression suites:** `2,740 passed, 0 failed, 1 skipped` (live Ollama).
-  - **Phase 16.3 Chromium QA:** `38/38` functional assertions passed, SW `finvora-public-shell-v6` active (`0` private routes cached), `63/63` responsive checks (`320px–1920px`) = `0` overflows, `6/6` themes sync `<meta name="theme-color">`, `0` page errors.
-  - **Firefox (`1440×900`):** `/expenses`, `/analytics`, `/debts`, `/settings` HTTP 200 with **`0` console errors**.
-  - **Final Demo Recording:** `docs/qa/phase16_3/finvora_2_0_final_demo.webm` (`11.19 MB`, `~70.4s`) + `24` PNG screenshots.
-  - **Phase 16.3 `axe-core` note:** Phase 16.2 passed `36/36` = `0` violations; Phase 16.3 CDN fetch blocked by transient `ERR_INTERNET_DISCONNECTED`.
-  - **Blocked external gates:** WebKit OS deps, Docker, PostgreSQL/Neon staging, Tesseract CLI, live Ollama server, real-device PWA installability.
+- **Phase 16.3 status:** Complete (`17/20` original redesign subphases verified).
+- **Phase 17 status:** **Complete (Full Audit, Safe Fixes & Local Verification)** — see [PHASE_17_FINAL_REPORT.md](PHASE_17_FINAL_REPORT.md).
+  - **16 Python regression suites:** `2,740 passed, 0 failed, 1 skipped` (all exit `0`).
+  - **Local pinned `axe-core@4.10.2` WCAG 2.2 AA:** **`46/46` scans = `0` violations** (CDN failure resolved!).
+  - **Responsive matrix (`14` viewports + `2` landscape):** **`96/96` = `0` overflows**.
+  - **7-journey E2E:** **`16/16` passed**; Firefox cold-load **`0` console errors**.
+  - **Safe fixes applied:** `icon-maskable.svg` upgraded to Finvora 2.0 Aurora `F` ribbon, `analytics.js` DOM XSS sink hardened, `app/utils/database.py` unused imports removed, `app/ai/voice.py` portable temp dir, `docs/architecture/OVERVIEW.md` migration range fixed.
+  - **Key open finding:** **P1** `/astra/insights` runs `217–230` SQL queries per load (address before Neon production launch).
+  - **Blocked external gates:** WebKit OS deps, Docker, PostgreSQL/Neon staging, live Ollama model, physical mobile devices.

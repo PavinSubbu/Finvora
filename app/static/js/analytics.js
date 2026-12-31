@@ -134,8 +134,14 @@
     canvas.style.display = "none";
     var empty = document.createElement("div");
     empty.className = "empty-chart-state analytics-empty";
-    empty.innerHTML = '<i class="bi bi-bar-chart fs-2 mb-2"></i><p class="mb-0">' +
-      (message || "No data available for the selected period.") + "</p>";
+    var icon = document.createElement("i");
+    icon.className = "bi bi-bar-chart fs-2 mb-2";
+    icon.setAttribute("aria-hidden", "true");
+    var label = document.createElement("p");
+    label.className = "mb-0";
+    label.textContent = message || "No data available for the selected period.";
+    empty.appendChild(icon);
+    empty.appendChild(label);
     parent.appendChild(empty);
   }
 

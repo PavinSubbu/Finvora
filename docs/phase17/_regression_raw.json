@@ -1,0 +1,234 @@
+{
+  "total_suites": 16,
+  "total_passed": 2387,
+  "total_failed": 0,
+  "total_skipped": 1,
+  "all_exit_zero": false,
+  "duration_s": 167.3,
+  "suites": [
+    {
+      "suite": "tests/phase8_test.py",
+      "exit_code": 1,
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 2.42,
+      "tail": [
+        "[SQL: SELECT count(*) AS count_1 ",
+        "FROM (SELECT expenses.id AS expenses_id, expenses.user_id AS expenses_user_id, expenses.title AS expenses_title, expenses.amount AS expenses_amount, expenses.category AS expenses_category, expenses.date AS expenses_date, expenses.payment_method AS expenses_payment_method, expenses.description AS expenses_description, expenses.is_demo_sample AS expenses_is_demo_sample, expenses.created_at AS expenses_created_at ",
+        "FROM expenses) AS anon_1]",
+        "(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+      ]
+    },
+    {
+      "suite": "tests/phase8_multiuser_test.py",
+      "exit_code": 0,
+      "passed": 130,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 7.06,
+      "tail": [
+        "PASS - empty/recent transaction state exists",
+        "PASS - settings page exposes password and logout-all controls",
+        "PASS - real expenses.db is unchanged by multiuser tests",
+        "All 130 Phase 8 multi-user checks passed."
+      ]
+    },
+    {
+      "suite": "tests/phase8_migration_test.py",
+      "exit_code": 0,
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 28.6,
+      "tail": [
+        "PASS - base downgrade removes expenses.user_id",
+        "PASS - rollback preserves all original expense data",
+        "PASS - real expenses.db is unchanged by migration tests",
+        "All 53 Phase 8 migration checks passed."
+      ]
+    },
+    {
+      "suite": "tests/phase9_test.py",
+      "exit_code": 0,
+      "passed": 693,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 9.18,
+      "tail": [
+        "PASS - demo user can open /reports",
+        "PASS - real expenses.db is unchanged by Phase 9 tests",
+        "All 693 Phase 9 checks passed.",
+        "[2026-12-31 18:22:17,089] INFO in dev_seed: Seeded local demo account and Phase 8/9 sample data."
+      ]
+    },
+    {
+      "suite": "tests/phase9_migration_test.py",
+      "exit_code": 0,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 23.19,
+      "tail": [
+        "PASS - final re-upgrade records head revision (0010_guest_demo_mode)",
+        "PASS - final re-upgrade preserves existing expense data",
+        "PASS - real expenses.db is unchanged by Phase 9 migration tests",
+        "All 61 Phase 9 migration checks passed."
+      ]
+    },
+    {
+      "suite": "tests/phase10a_test.py",
+      "exit_code": 0,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 1,
+      "duration_s": 1.55,
+      "tail": [
+        "PASS - test_cloud_disabled_and_mocked (22 checks)",
+        "SKIP - live local Ollama test disabled via ASTRA_SKIP_OLLAMA_TEST",
+        "PASS - test_real_local_ollama (0 checks)",
+        "RESULT - 157 checks passed, 0 failed, 1 skipped"
+      ]
+    },
+    {
+      "suite": "tests/phase10b_test.py",
+      "exit_code": 0,
+      "passed": 236,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 5.18,
+      "tail": [
+        "PASS - cancelled assistant message flagged",
+        "PASS - generation registry released after cancellation",
+        "PASS - real expenses.db unchanged",
+        "Phase 10B mocked tests: 236 passed, 0 failed, 0 skipped"
+      ]
+    },
+    {
+      "suite": "tests/phase10c_test.py",
+      "exit_code": 0,
+      "passed": 253,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 12.89,
+      "tail": [
+        "PASS - real expenses.db file unchanged by Phase 10C tests",
+        "Phase 10C tests: 253 passed, 0 failed, 0 skipped",
+        "/home/pavin/AstraFinance-AI/tests/phase10c_test.py:1251: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).",
+        "  row.expires_at = datetime.utcnow() - timedelta(minutes=1)"
+      ]
+    },
+    {
+      "suite": "tests/phase10d_test.py",
+      "exit_code": 0,
+      "passed": 251,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 9.63,
+      "tail": [
+        "INFO  [alembic.runtime.migration] Running upgrade 0006_phase10d_intelligence -> 0007_phase10e_astra, Phase 10E: ASTRA memory, conversation organization and display preferences.",
+        "INFO  [alembic.runtime.migration] Running upgrade 0007_phase10e_astra -> 0008_phase11_receipts, Phase 11: Receipt Scanner and OCR tables.",
+        "INFO  [alembic.runtime.migration] Running upgrade 0008_phase11_receipts -> 0009_phase12_final, Phase 12: Bank statement import and recurring transaction decisions.",
+        "INFO  [alembic.runtime.migration] Running upgrade 0009_phase12_final -> 0010_guest_demo_mode, Guest demo mode isolation, expiration, onboarding, and sample tags."
+      ]
+    },
+    {
+      "suite": "tests/phase10e_test.py",
+      "exit_code": 0,
+      "passed": 205,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 4.5,
+      "tail": [
+        "INFO  [alembic.runtime.migration] Running upgrade 0008_phase11_receipts -> 0009_phase12_final, Phase 12: Bank statement import and recurring transaction decisions.",
+        "INFO  [alembic.runtime.migration] Running upgrade 0009_phase12_final -> 0010_guest_demo_mode, Guest demo mode isolation, expiration, onboarding, and sample tags.",
+        "/home/pavin/AstraFinance-AI/app/routes/astra.py:1820: SAWarning: DELETE statement on table 'ai_messages' expected to delete 1 row(s); 0 were matched.  Please set confirm_deleted_rows=False within the mapper configuration to prevent this warning.",
+        "  db.session.commit()"
+      ]
+    },
+    {
+      "suite": "tests/phase11_test.py",
+      "exit_code": 0,
+      "passed": 117,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 22.08,
+      "tail": [
+        "  PASS: downgrade back to 0007_phase10e_astra succeeds",
+        "  PASS: downgrade removes Phase 11 tables",
+        "  PASS: re-upgrade to 0008_phase11_receipts succeeds",
+        "=== Phase 11 test summary: 117 passed, 0 failed ==="
+      ]
+    },
+    {
+      "suite": "tests/phase12_13_test.py",
+      "exit_code": 0,
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 16.32,
+      "tail": [
+        "  PASS: re-upgrade to 0009 succeeds",
+        "  PASS: upgrade 0009 -> head succeeds",
+        "  PASS: no repository expenses.db created",
+        "=== Phase 12 & 13 test summary: 58 passed, 0 failed ==="
+      ]
+    },
+    {
+      "suite": "tests/guest_demo_test.py",
+      "exit_code": 0,
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 4.9,
+      "tail": [
+        "INFO  [alembic.runtime.migration] Running downgrade 0010_guest_demo_mode -> 0009_phase12_final, Guest demo mode isolation, expiration, onboarding, and sample tags.",
+        "INFO  [alembic.runtime.migration] Context impl SQLiteImpl.",
+        "INFO  [alembic.runtime.migration] Will assume non-transactional DDL.",
+        "INFO  [alembic.runtime.migration] Running upgrade 0009_phase12_final -> 0010_guest_demo_mode, Guest demo mode isolation, expiration, onboarding, and sample tags."
+      ]
+    },
+    {
+      "suite": "tests/phase14_test.py",
+      "exit_code": 0,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 10.44,
+      "tail": [
+        "PASS - legacy DB upgrades cleanly to head after backfill",
+        "PASS - legacy row preserved with owner after head upgrade",
+        "PASS - repository expenses.db unchanged",
+        "SUMMARY: passed=85 failed=0"
+      ]
+    },
+    {
+      "suite": "tests/phase16_test.py",
+      "exit_code": 0,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 2.87,
+      "tail": [
+        "PASS - Settings renders theme swatch 'minimal'",
+        "PASS - Savings page renders milestone achievement badges",
+        "PASS - repository expenses.db unchanged",
+        "SUMMARY: passed=61 failed=0"
+      ]
+    },
+    {
+      "suite": "tests/phase16_2_test.py",
+      "exit_code": 0,
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 6.44,
+      "tail": [
+        "PASS - Settings allows replaying 3-screen Interactive Tour",
+        "PASS - Profile exposes all 6 Aurora palette swatches",
+        "PASS - repository expenses.db unchanged",
+        "SUMMARY: passed=50 failed=0"
+      ]
+    }
+  ]
+}

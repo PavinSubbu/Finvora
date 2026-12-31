@@ -1,0 +1,5848 @@
+{
+  "summary": {
+    "python_files_audited": 96,
+    "syntax_errors": [],
+    "mutable_defaults_count": 0,
+    "bare_except_count": 0,
+    "broad_except_count": 54,
+    "silent_except_count": 21,
+    "debug_prints_count": 3,
+    "todos_count": 0,
+    "duplicate_imports_count": 16,
+    "unused_imports_count": 95,
+    "long_functions_ge120": 43,
+    "security_hits_count": 3,
+    "routes_total": 125,
+    "routes_without_login_required": 10,
+    "potentially_unused_modules": [],
+    "unreferenced_templates": [
+      "coming_soon.html"
+    ],
+    "broken_extends_or_includes": [],
+    "broken_static_refs": [],
+    "unreferenced_static_files": [],
+    "duplicate_html_ids": {},
+    "external_hosts": {
+      "cdn.jsdelivr.net": [
+        "app/templates/analytics.html",
+        "app/templates/astra_insights.html",
+        "app/templates/base.html",
+        "app/templates/dashboard.html",
+        "app/templates/emi_calculator.html",
+        "app/templates/reports.html"
+      ],
+      "fonts.googleapis.com": [
+        "app/templates/base.html"
+      ],
+      "fonts.gstatic.com": [
+        "app/templates/base.html"
+      ]
+    }
+  },
+  "python": [
+    {
+      "file": "wsgi.py",
+      "loc": 23,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "app.create_app"
+      ]
+    },
+    {
+      "file": "app/__init__.py",
+      "loc": 77,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "dotenv.load_dotenv",
+        "flask.Flask",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "werkzeug.middleware.proxy_fix.ProxyFix",
+        "app.extensions.csrf",
+        "app.extensions.db",
+        "app.extensions.login_manager",
+        "app.extensions.migrate",
+        "app.utils.database.configure_database",
+        "app.utils.database.init_database",
+        "config.settings.is_production",
+        "config.settings.load_flask_config",
+        "app.routes.register_routes",
+        "app.models.User"
+      ]
+    },
+    {
+      "file": "app/ai/__init__.py",
+      "loc": 22,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "app.ai.base_provider.AIProvider",
+        "app.ai.base_provider.AIProviderBadRequest",
+        "app.ai.base_provider.AIProviderCancelled",
+        "app.ai.base_provider.AIProviderError",
+        "app.ai.base_provider.AIProviderTimeout",
+        "app.ai.base_provider.AIProviderUnavailable"
+      ]
+    },
+    {
+      "file": "app/ai/alerts_cli.py",
+      "loc": 78,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [
+        {
+          "line": 73
+        },
+        {
+          "line": 36
+        },
+        {
+          "line": 45
+        }
+      ],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "argparse",
+        "json",
+        "os",
+        "sys",
+        "datetime.date",
+        "app.create_app",
+        "app.ai.alerts_engine.refresh_alerts",
+        "app.models.User"
+      ]
+    },
+    {
+      "file": "app/ai/alerts_engine.py",
+      "loc": 920,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 728,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [
+        {
+          "line": 243,
+          "name": "app.models.DebtPayment"
+        },
+        {
+          "line": 568,
+          "name": "app.services.planning.debt_metrics"
+        }
+      ],
+      "unused_imports": [
+        {
+          "line": 28,
+          "name": "add_months"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 460,
+          "func": "_cashflow_emergency_funds_alerts",
+          "lines": 152
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "hashlib",
+        "json",
+        "datetime.date",
+        "datetime.datetime",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "zoneinfo.ZoneInfo",
+        "zoneinfo.ZoneInfoNotFoundError",
+        "app.ai.anomaly_engine.detect_anomalies",
+        "app.ai.forecast_service.get_forecast_data",
+        "app.ai.language_parser.today_ist",
+        "app.ai.pattern_engine.DEFAULT_DISCRETIONARY_CATEGORIES",
+        "app.ai.pattern_engine.parse_discretionary_categories",
+        "app.ai.savings_intelligence.savings_intelligence",
+        "app.ai.spending_analysis.analyze_spending",
+        "app.utils.database.db",
+        "app.services.finance.budget_status",
+        "app.models.AIAlert",
+        "app.models.AIAlertPreference",
+        "app.models.Budget",
+        "app.models.Debt",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.Reminder",
+        "app.models.utcnow",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.q2",
+        "app.ai.financial_context.format_inr",
+        "app.models.DebtPayment",
+        "app.models.DebtPayment",
+        "app.services.planning.debt_metrics",
+        "app.services.planning.debt_metrics"
+      ]
+    },
+    {
+      "file": "app/ai/anomaly_engine.py",
+      "loc": 484,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [
+        {
+          "line": 362,
+          "name": "calendar"
+        },
+        {
+          "line": 477,
+          "name": "app.models.AIAlert"
+        }
+      ],
+      "unused_imports": [
+        {
+          "line": 6,
+          "name": "ROUND_HALF_UP"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "hashlib",
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.ROUND_HALF_UP",
+        "statistics.median",
+        "app.ai.financial_context.format_inr",
+        "app.ai.language_parser.today_ist",
+        "app.ai.pattern_engine.detect_recurring_patterns",
+        "app.ai.pattern_engine.normalize_title",
+        "app.utils.database.db",
+        "app.models.AIAnomalyDecision",
+        "app.models.Expense",
+        "app.models.utcnow",
+        "app.services.planning.ZERO",
+        "app.services.planning.q2",
+        "calendar",
+        "calendar",
+        "app.models.AIAlert",
+        "app.models.AIAlert"
+      ]
+    },
+    {
+      "file": "app/ai/base_provider.py",
+      "loc": 83,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "abc.ABC",
+        "abc.abstractmethod",
+        "typing.Any",
+        "typing.Dict",
+        "typing.Iterable",
+        "typing.Iterator",
+        "typing.List",
+        "typing.Optional"
+      ]
+    },
+    {
+      "file": "app/ai/category_engine.py",
+      "loc": 183,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 102,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 9,
+          "name": "Optional"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "typing.Optional",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.AICategoryPreference"
+      ]
+    },
+    {
+      "file": "app/ai/cloud_provider.py",
+      "loc": 274,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 237,
+          "type": "Exception"
+        },
+        {
+          "line": 194,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [
+        {
+          "line": 198
+        },
+        {
+          "line": 194
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 25,
+          "name": "redact_sensitive_text"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "socket",
+        "threading",
+        "time",
+        "urllib.error",
+        "urllib.parse",
+        "urllib.request",
+        "typing.Any",
+        "typing.Dict",
+        "typing.Iterator",
+        "typing.List",
+        "app.ai.base_provider.AIProvider",
+        "app.ai.base_provider.AIProviderBadRequest",
+        "app.ai.base_provider.AIProviderError",
+        "app.ai.base_provider.AIProviderTimeout",
+        "app.ai.base_provider.AIProviderUnavailable",
+        "app.ai.base_provider.check_cancelled",
+        "app.ai.privacy.ThinkingStreamFilter",
+        "app.ai.privacy.redact_sensitive_text",
+        "app.ai.privacy.sanitize_model_output",
+        "app.ai.privacy.strip_control_chars",
+        "app.ai.validators.extract_json_payload",
+        "app.ai.validators.validate_messages"
+      ]
+    },
+    {
+      "file": "app/ai/config.py",
+      "loc": 117,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [
+        {
+          "line": 39,
+          "text": "ollama_base_url: str = \"http://127.0.0.1:11434\""
+        },
+        {
+          "line": 97,
+          "text": "os.environ.get(\"OLLAMA_BASE_URL\", \"http://127.0.0.1:11434\")"
+        },
+        {
+          "line": 98,
+          "text": "or \"http://127.0.0.1:11434\""
+        }
+      ],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "dataclasses.dataclass"
+      ]
+    },
+    {
+      "file": "app/ai/debt_intelligence.py",
+      "loc": 501,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 3,
+          "name": "calendar"
+        },
+        {
+          "line": 6,
+          "name": "ROUND_HALF_UP"
+        },
+        {
+          "line": 8,
+          "name": "format_inr"
+        },
+        {
+          "line": 11,
+          "name": "db"
+        },
+        {
+          "line": 13,
+          "name": "debt_outstanding"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 327,
+          "func": "debt_intelligence",
+          "lines": 175
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.ROUND_HALF_UP",
+        "app.ai.financial_context.format_inr",
+        "app.ai.language_parser.today_ist",
+        "app.ai.savings_intelligence.savings_intelligence",
+        "app.utils.database.db",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.build_repayment_plan",
+        "app.services.planning.debt_metrics",
+        "app.services.planning.debt_outstanding",
+        "app.services.planning.q2",
+        "app.services.planning.q3"
+      ]
+    },
+    {
+      "file": "app/ai/financial_actions.py",
+      "loc": 627,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 14,
+          "name": "dec"
+        },
+        {
+          "line": 14,
+          "name": "format_inr"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 177,
+          "func": "normalize_item",
+          "lines": 208
+        },
+        {
+          "line": 410,
+          "func": "execute_action_items",
+          "lines": 218
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "datetime.date",
+        "datetime.datetime",
+        "decimal.Decimal",
+        "app.ai.category_engine.normalize_keyword",
+        "app.ai.category_engine.record_category_correction",
+        "app.ai.financial_context.dec",
+        "app.ai.financial_context.format_inr",
+        "app.ai.language_parser.today_ist",
+        "app.ai.validators.validate_transaction_amount",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.DEBT_PAYMENT_TYPES",
+        "app.models.INCOME_CATEGORIES",
+        "app.models.INCOME_PAYMENT_METHODS",
+        "app.models.INCOME_STATUSES",
+        "app.models.REMINDER_FREQUENCIES",
+        "app.models.REMINDER_TYPES",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.Reminder",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.models.utcnow",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.calculate_payment_breakdown",
+        "app.services.planning.debt_metrics",
+        "app.services.planning.parse_money",
+        "app.services.planning.q2",
+        "app.services.portfolio.ensure_debt_reminder"
+      ]
+    },
+    {
+      "file": "app/ai/financial_context.py",
+      "loc": 929,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 45,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 9,
+          "name": "timedelta"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 611,
+          "func": "answer_for_intent",
+          "lines": 299
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.ROUND_HALF_UP",
+        "sqlalchemy.func",
+        "app.ai.language_parser.date_range_for_preset",
+        "app.ai.language_parser.today_ist",
+        "app.ai.prompts.normalize_language",
+        "app.utils.database.db",
+        "app.services.finance.budget_status",
+        "app.models.CATEGORIES",
+        "app.models.Budget",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.services.planning.ZERO",
+        "app.services.planning.debt_metrics",
+        "app.services.planning.q2",
+        "app.services.planning.savings_goal_metrics",
+        "app.ai.intelligence_answers.answer_for_intelligence_intent"
+      ]
+    },
+    {
+      "file": "app/ai/financial_health.py",
+      "loc": 699,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 8,
+          "name": "defaultdict"
+        },
+        {
+          "line": 10,
+          "name": "ROUND_HALF_UP"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 275,
+          "func": "_compute_month",
+          "lines": 276
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.ROUND_HALF_UP",
+        "app.ai.financial_context.format_inr",
+        "app.ai.language_parser.today_ist",
+        "app.ai.pattern_engine.DEFAULT_DISCRETIONARY_CATEGORIES",
+        "app.ai.pattern_engine.parse_discretionary_categories",
+        "app.utils.database.db",
+        "app.models.AIAlertPreference",
+        "app.models.Budget",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.Reminder",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.q2"
+      ]
+    },
+    {
+      "file": "app/ai/forecast_metrics.py",
+      "loc": 80,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 42,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "math"
+      ]
+    },
+    {
+      "file": "app/ai/forecast_service.py",
+      "loc": 580,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 8,
+          "name": "func"
+        },
+        {
+          "line": 10,
+          "name": "evaluate_predictions"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 222,
+          "func": "month_end_forecast",
+          "lines": 134
+        },
+        {
+          "line": 372,
+          "func": "get_forecast_data",
+          "lines": 209
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.ROUND_HALF_UP",
+        "sqlalchemy.func",
+        "app.ai.forecast_metrics.evaluate_predictions",
+        "app.ai.language_parser.today_ist",
+        "app.ai.pattern_engine.build_monthly_series",
+        "app.ai.pattern_engine.detect_recurring_patterns",
+        "app.ai.pattern_engine.normalize_title",
+        "app.ai.pattern_engine.shift_month_key",
+        "app.ai.prediction_engine.forecast_horizon",
+        "app.ai.prediction_engine.forecast_next",
+        "app.ai.prediction_engine.prediction_interval",
+        "app.ai.prediction_engine.select_forecast_method",
+        "app.utils.database.db",
+        "app.services.finance.budget_status",
+        "app.models.Budget",
+        "app.models.Expense",
+        "app.models.Reminder",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.iter_recurring_dates",
+        "app.services.planning.q2"
+      ]
+    },
+    {
+      "file": "app/ai/insights_cache.py",
+      "loc": 101,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 77,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "builtins",
+        "threading",
+        "time",
+        "sqlalchemy.event",
+        "sqlalchemy.orm.Session"
+      ]
+    },
+    {
+      "file": "app/ai/insights_service.py",
+      "loc": 710,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 7,
+          "name": "ZoneInfo"
+        },
+        {
+          "line": 7,
+          "name": "ZoneInfoNotFoundError"
+        },
+        {
+          "line": 16,
+          "name": "generate_monthly_summary"
+        },
+        {
+          "line": 28,
+          "name": "ZERO"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 104,
+          "func": "_build_insights",
+          "lines": 140
+        },
+        {
+          "line": 279,
+          "func": "persist_insights_snapshots",
+          "lines": 234
+        },
+        {
+          "line": 515,
+          "func": "build_insights_report_data",
+          "lines": 188
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "hashlib",
+        "json",
+        "datetime.date",
+        "datetime.datetime",
+        "decimal.Decimal",
+        "zoneinfo.ZoneInfo",
+        "zoneinfo.ZoneInfoNotFoundError",
+        "app.ai.alerts_engine.user_now",
+        "app.ai.anomaly_engine.detect_anomalies",
+        "app.ai.debt_intelligence.debt_intelligence",
+        "app.ai.financial_health.financial_health_score",
+        "app.ai.forecast_service.get_forecast_data",
+        "app.ai.insights_cache.get_or_compute",
+        "app.ai.language_parser.today_ist",
+        "app.ai.monthly_summary.generate_monthly_summary",
+        "app.ai.savings_intelligence.savings_intelligence",
+        "app.ai.spending_analysis.analyze_spending",
+        "app.ai.spending_analysis.resolve_analysis_period",
+        "app.utils.database.db",
+        "app.models.AIAlert",
+        "app.models.AIAlertPreference",
+        "app.models.AIInsight",
+        "app.models.FinancialHealthSnapshot",
+        "app.models.ForecastSnapshot",
+        "app.models.utcnow",
+        "app.services.planning.ZERO",
+        "app.services.planning.q2",
+        "app.services.reporting.build_report_csv",
+        "app.services.reporting.build_report_pdf"
+      ]
+    },
+    {
+      "file": "app/ai/intelligence_answers.py",
+      "loc": 759,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 26,
+          "name": "db"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 456,
+          "func": "_debt_intel_answer",
+          "lines": 131
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "datetime.date",
+        "decimal.Decimal",
+        "app.ai.financial_context.format_inr",
+        "app.ai.financial_health.financial_health_score",
+        "app.ai.forecast_service.get_forecast_data",
+        "app.ai.intent_router.GET_ALERTS",
+        "app.ai.intent_router.GET_DEBT_REPAYMENT_INTELLIGENCE",
+        "app.ai.intent_router.GET_EXPENSE_FORECAST",
+        "app.ai.intent_router.GET_FINANCIAL_HEALTH",
+        "app.ai.intent_router.GET_MONTHLY_SUMMARY",
+        "app.ai.intent_router.GET_SAVINGS_INTELLIGENCE",
+        "app.ai.intent_router.GET_SPENDING_ANOMALIES",
+        "app.ai.intent_router.GET_SPENDING_PATTERNS",
+        "app.ai.language_parser.today_ist",
+        "app.ai.monthly_summary.generate_monthly_summary",
+        "app.ai.prompts.normalize_language",
+        "app.ai.savings_intelligence.savings_intelligence",
+        "app.ai.spending_analysis.analyze_spending",
+        "app.ai.anomaly_engine.detect_anomalies",
+        "app.ai.debt_intelligence.debt_intelligence",
+        "app.utils.database.db",
+        "app.models.AIAlert",
+        "app.models.AIAlertPreference",
+        "app.ai.alerts_engine.user_now"
+      ]
+    },
+    {
+      "file": "app/ai/intent_router.py",
+      "loc": 1204,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 10,
+          "name": "Optional"
+        },
+        {
+          "line": 13,
+          "name": "extract_payment_method"
+        },
+        {
+          "line": 13,
+          "name": "parse_date_expression"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 396,
+          "func": "classify_intent",
+          "lines": 805
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "typing.Any",
+        "typing.Dict",
+        "typing.Optional",
+        "app.ai.category_engine.detect_expense_category_mention",
+        "app.ai.language_parser.detect_date_preset",
+        "app.ai.language_parser.extract_payment_method",
+        "app.ai.language_parser.parse_date_expression",
+        "app.ai.language_parser.today_ist",
+        "app.ai.prompts.detect_language",
+        "app.ai.prompts.normalize_language",
+        "app.ai.transaction_parser.contains_amount",
+        "app.ai.transaction_parser.parse_entity_action"
+      ]
+    },
+    {
+      "file": "app/ai/language_parser.py",
+      "loc": 410,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 15,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "datetime.date",
+        "datetime.datetime",
+        "datetime.timedelta",
+        "datetime.timezone",
+        "zoneinfo.ZoneInfo"
+      ]
+    },
+    {
+      "file": "app/ai/monthly_summary.py",
+      "loc": 639,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 231,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 4,
+          "name": "hashlib"
+        },
+        {
+          "line": 13,
+          "name": "DEFAULT_DISCRETIONARY_CATEGORIES"
+        },
+        {
+          "line": 13,
+          "name": "parse_discretionary_categories"
+        },
+        {
+          "line": 14,
+          "name": "detect_language"
+        },
+        {
+          "line": 17,
+          "name": "AIAlertPreference"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 235,
+          "func": "generate_monthly_summary",
+          "lines": 308
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "hashlib",
+        "json",
+        "re",
+        "datetime.date",
+        "decimal.Decimal",
+        "app.ai.financial_context.format_inr",
+        "app.ai.forecast_service.get_forecast_data",
+        "app.ai.language_parser.today_ist",
+        "app.ai.pattern_engine.DEFAULT_DISCRETIONARY_CATEGORIES",
+        "app.ai.pattern_engine.parse_discretionary_categories",
+        "app.ai.prompts.detect_language",
+        "app.ai.prompts.normalize_language",
+        "app.ai.spending_analysis.analyze_spending",
+        "app.utils.database.db",
+        "app.models.AIAlertPreference",
+        "app.models.Budget",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.MonthlyFinancialSummary",
+        "app.models.Reminder",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.models.utcnow",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.q2",
+        "app.services.reporting.build_report_csv",
+        "app.services.reporting.build_report_pdf",
+        "app.ai.financial_health._compute_month",
+        "app.ai.financial_health._discretionary_categories",
+        "app.ai.config.load_ai_config",
+        "app.ai.ollama_provider.OllamaProvider",
+        "app.ai.privacy.sanitize_model_output",
+        "app.ai.anomaly_engine.detect_anomalies"
+      ]
+    },
+    {
+      "file": "app/ai/ollama_provider.py",
+      "loc": 483,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 104,
+          "type": "Exception"
+        },
+        {
+          "line": 424,
+          "type": "Exception"
+        },
+        {
+          "line": 455,
+          "type": "Exception"
+        },
+        {
+          "line": 360,
+          "type": "Exception"
+        },
+        {
+          "line": 345,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [
+        {
+          "line": 455
+        },
+        {
+          "line": 364
+        },
+        {
+          "line": 360
+        },
+        {
+          "line": 345
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 217,
+          "func": "stream_response",
+          "lines": 149
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [
+        {
+          "line": 48,
+          "text": "base_url: str = \"http://127.0.0.1:11434\","
+        }
+      ],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "re",
+        "socket",
+        "threading",
+        "time",
+        "urllib.error",
+        "urllib.parse",
+        "urllib.request",
+        "typing.Any",
+        "typing.Dict",
+        "typing.Iterator",
+        "typing.List",
+        "typing.Optional",
+        "app.ai.base_provider.AIProvider",
+        "app.ai.base_provider.AIProviderBadRequest",
+        "app.ai.base_provider.AIProviderCancelled",
+        "app.ai.base_provider.AIProviderError",
+        "app.ai.base_provider.AIProviderTimeout",
+        "app.ai.base_provider.AIProviderUnavailable",
+        "app.ai.base_provider.check_cancelled",
+        "app.ai.privacy.ThinkingStreamFilter",
+        "app.ai.privacy.redact_sensitive_text",
+        "app.ai.privacy.sanitize_model_output",
+        "app.ai.privacy.strip_control_chars",
+        "app.ai.validators.extract_json_payload",
+        "app.ai.validators.validate_messages"
+      ]
+    },
+    {
+      "file": "app/ai/pattern_engine.py",
+      "loc": 177,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 7,
+          "name": "ROUND_HALF_UP"
+        },
+        {
+          "line": 10,
+          "name": "add_months"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "re",
+        "collections.defaultdict",
+        "datetime.date",
+        "decimal.Decimal",
+        "decimal.ROUND_HALF_UP",
+        "statistics.median",
+        "app.services.planning.add_months",
+        "app.services.planning.q2"
+      ]
+    },
+    {
+      "file": "app/ai/performance.py",
+      "loc": 126,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "threading",
+        "time",
+        "collections.deque",
+        "contextlib.contextmanager"
+      ]
+    },
+    {
+      "file": "app/ai/phase12_context.py",
+      "loc": 88,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 10,
+          "name": "RecurringDecision"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "typing.Optional",
+        "app.models.ReceiptScan",
+        "app.models.RecurringDecision",
+        "app.models.StatementImport",
+        "app.routes.recurring.build_user_recurring_report"
+      ]
+    },
+    {
+      "file": "app/ai/prediction_engine.py",
+      "loc": 223,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "math",
+        "app.ai.forecast_metrics.evaluate_predictions",
+        "app.ai.forecast_metrics.naive_baseline",
+        "app.ai.forecast_metrics.rolling_origin_backtest"
+      ]
+    },
+    {
+      "file": "app/ai/privacy.py",
+      "loc": 200,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "typing.List"
+      ]
+    },
+    {
+      "file": "app/ai/prompts.py",
+      "loc": 146,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "app.ai.validators.validate_messages"
+      ]
+    },
+    {
+      "file": "app/ai/provider_factory.py",
+      "loc": 115,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "typing.Any",
+        "typing.Dict",
+        "typing.Optional",
+        "app.ai.base_provider.AIProvider",
+        "app.ai.cloud_provider.CloudProvider",
+        "app.ai.config.AIConfig",
+        "app.ai.config.load_ai_config",
+        "app.ai.ollama_provider.OllamaProvider",
+        "app.ai.rules_provider.RulesProvider"
+      ]
+    },
+    {
+      "file": "app/ai/quick_commands.py",
+      "loc": 236,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "dataclasses.dataclass",
+        "dataclasses.asdict",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional"
+      ]
+    },
+    {
+      "file": "app/ai/recovery.py",
+      "loc": 104,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 52,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "threading",
+        "time",
+        "typing.Any",
+        "typing.Callable",
+        "typing.Dict",
+        "typing.Tuple"
+      ]
+    },
+    {
+      "file": "app/ai/rules_provider.py",
+      "loc": 460,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 15,
+          "name": "extract_json_payload"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 222,
+          "func": "_answer",
+          "lines": 154
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "decimal.ROUND_HALF_UP",
+        "typing.Any",
+        "typing.Dict",
+        "typing.Iterator",
+        "typing.List",
+        "typing.Optional",
+        "app.ai.base_provider.AIProvider",
+        "app.ai.base_provider.AIProviderBadRequest",
+        "app.ai.base_provider.check_cancelled",
+        "app.ai.privacy.sanitize_model_output",
+        "app.ai.prompts.detect_language",
+        "app.ai.prompts.normalize_language",
+        "app.ai.validators.extract_json_payload",
+        "app.ai.validators.validate_messages",
+        "app.ai.validators.validate_transaction_amount"
+      ]
+    },
+    {
+      "file": "app/ai/savings_intelligence.py",
+      "loc": 443,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 6,
+          "name": "timedelta"
+        },
+        {
+          "line": 7,
+          "name": "ROUND_HALF_UP"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 156,
+          "func": "savings_intelligence",
+          "lines": 288
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "math",
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.ROUND_HALF_UP",
+        "app.ai.financial_context.format_inr",
+        "app.ai.language_parser.today_ist",
+        "app.ai.pattern_engine.DEFAULT_DISCRETIONARY_CATEGORIES",
+        "app.ai.pattern_engine.parse_discretionary_categories",
+        "app.utils.database.db",
+        "app.ai.financial_health.monthly_debt_obligations",
+        "app.models.AIAlertPreference",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.q2",
+        "app.services.planning.savings_goal_metrics"
+      ]
+    },
+    {
+      "file": "app/ai/spending_analysis.py",
+      "loc": 596,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 6,
+          "name": "ROUND_HALF_UP"
+        },
+        {
+          "line": 16,
+          "name": "db"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 299,
+          "func": "analyze_spending",
+          "lines": 298
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.ROUND_HALF_UP",
+        "app.ai.financial_context.format_inr",
+        "app.ai.language_parser.today_ist",
+        "app.ai.pattern_engine.build_monthly_series",
+        "app.ai.pattern_engine.detect_recurring_patterns",
+        "app.ai.pattern_engine.is_discretionary",
+        "app.ai.pattern_engine.normalize_title",
+        "app.utils.database.db",
+        "app.models.AIAlertPreference",
+        "app.models.Expense",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.financial_year_bounds",
+        "app.services.planning.q2",
+        "app.ai.pattern_engine.parse_discretionary_categories",
+        "app.ai.pattern_engine.DEFAULT_DISCRETIONARY_CATEGORIES"
+      ]
+    },
+    {
+      "file": "app/ai/structured_extraction.py",
+      "loc": 106,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 48,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 8,
+          "name": "json"
+        },
+        {
+          "line": 14,
+          "name": "parse_transactions"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "datetime.date",
+        "app.ai.category_engine.suggest_category",
+        "app.ai.category_engine.suggest_income_category",
+        "app.ai.financial_actions.normalize_items",
+        "app.ai.language_parser.today_ist",
+        "app.ai.transaction_parser.parse_transactions",
+        "app.models.INCOME_CATEGORIES",
+        "app.models.CATEGORIES"
+      ]
+    },
+    {
+      "file": "app/ai/transaction_parser.py",
+      "loc": 393,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 12,
+          "name": "normalize_keyword"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 186,
+          "func": "parse_transactions",
+          "lines": 133
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "decimal.ROUND_HALF_UP",
+        "app.ai.category_engine.normalize_keyword",
+        "app.ai.category_engine.suggest_category",
+        "app.ai.category_engine.suggest_income_category",
+        "app.ai.language_parser.extract_payment_method",
+        "app.ai.language_parser.parse_date_expression",
+        "app.ai.language_parser.today_ist",
+        "app.ai.validators.validate_transaction_amount"
+      ]
+    },
+    {
+      "file": "app/ai/transaction_preview.py",
+      "loc": 257,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 39,
+          "type": "Exception"
+        },
+        {
+          "line": 235,
+          "type": "Exception"
+        },
+        {
+          "line": 51,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "secrets",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "app.ai.financial_actions.PREVIEW_TTL_MINUTES",
+        "app.ai.financial_actions.PreviewActionError",
+        "app.ai.financial_actions.execute_action_items",
+        "app.ai.financial_actions.normalize_items",
+        "app.ai.financial_context.format_inr",
+        "app.utils.database.db",
+        "app.models.AIActionAudit",
+        "app.models.AITransactionPreview",
+        "app.models.utcnow"
+      ]
+    },
+    {
+      "file": "app/ai/validators.py",
+      "loc": 122,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [
+        {
+          "line": 102
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "decimal.ROUND_HALF_UP",
+        "typing.Any",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "app.ai.privacy.DEFAULT_MAX_INPUT_CHARS",
+        "app.ai.privacy.redact_sensitive_text",
+        "app.ai.privacy.sanitize_model_output",
+        "app.ai.privacy.sanitize_user_message"
+      ]
+    },
+    {
+      "file": "app/ai/voice.py",
+      "loc": 452,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 48,
+          "type": "Exception"
+        },
+        {
+          "line": 297,
+          "type": "Exception"
+        },
+        {
+          "line": 340,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [
+        {
+          "line": 354
+        },
+        {
+          "line": 451
+        },
+        {
+          "line": 276
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 14,
+          "name": "Optional"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 143,
+          "func": "transcribe_audio",
+          "lines": 213
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [
+        {
+          "line": 19,
+          "text": "VOICE_TEMP_DIR = os.environ.get(\"ASTRA_VOICE_TMP_DIR\", \"/tmp/opencode/astra-voice\")"
+        }
+      ],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "os",
+        "shutil",
+        "subprocess",
+        "tempfile",
+        "wave",
+        "typing.Dict",
+        "typing.Optional",
+        "importlib.util",
+        "faster_whisper.WhisperModel",
+        "vosk"
+      ]
+    },
+    {
+      "file": "app/extensions.py",
+      "loc": 20,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "flask_login.LoginManager",
+        "flask_migrate.Migrate",
+        "flask_sqlalchemy.SQLAlchemy",
+        "flask_wtf.csrf.CSRFProtect"
+      ]
+    },
+    {
+      "file": "app/models/__init__.py",
+      "loc": 125,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "app.models.constants.AI_LANGUAGES",
+        "app.models.constants.AI_MESSAGE_ROLES",
+        "app.models.constants.CATEGORIES",
+        "app.models.constants.CURRENCIES",
+        "app.models.constants.DEBT_PAYMENT_TYPES",
+        "app.models.constants.DEBT_STATUSES",
+        "app.models.constants.INCOME_CATEGORIES",
+        "app.models.constants.INCOME_PAYMENT_METHODS",
+        "app.models.constants.INCOME_STATUSES",
+        "app.models.constants.INTEREST_METHODS",
+        "app.models.constants.LOAN_TYPES",
+        "app.models.constants.RECEIPT_OCR_LANGUAGES",
+        "app.models.constants.RECEIPT_PREPROCESSING_PROFILES",
+        "app.models.constants.RECEIPT_STATUSES",
+        "app.models.constants.RECURRING_FREQUENCIES",
+        "app.models.constants.REMINDER_FREQUENCIES",
+        "app.models.constants.REMINDER_STATUSES",
+        "app.models.constants.REMINDER_TYPES",
+        "app.models.constants.SAVINGS_PRIORITIES",
+        "app.models.constants.SAVINGS_STATUSES",
+        "app.models.constants.SAVINGS_TRANSACTION_TYPES",
+        "app.models.constants.THEMES",
+        "app.models.constants.utcnow",
+        "app.models.user.PasswordResetToken",
+        "app.models.user.RateLimit",
+        "app.models.user.User",
+        "app.models.finance.Budget",
+        "app.models.finance.Debt",
+        "app.models.finance.DebtPayment",
+        "app.models.finance.Expense",
+        "app.models.finance.Income",
+        "app.models.finance.RecurringIncome",
+        "app.models.finance.Reminder",
+        "app.models.finance.SavingsGoal",
+        "app.models.finance.SavingsTransaction",
+        "app.models.ai.AIActionAudit",
+        "app.models.ai.AIAlert",
+        "app.models.ai.AIAlertPreference",
+        "app.models.ai.AIAnomalyDecision",
+        "app.models.ai.AICategoryPreference",
+        "app.models.ai.AIConversation",
+        "app.models.ai.AIConversationContext",
+        "app.models.ai.AIInsight",
+        "app.models.ai.AIMessage",
+        "app.models.ai.AITransactionPreview",
+        "app.models.ai.AIUserMemory",
+        "app.models.ai.AIUserPreference",
+        "app.models.ai.FinancialHealthSnapshot",
+        "app.models.ai.ForecastSnapshot",
+        "app.models.ai.MonthlyFinancialSummary",
+        "app.models.imports.ReceiptLineItem",
+        "app.models.imports.ReceiptScan",
+        "app.models.imports.RecurringDecision",
+        "app.models.imports.StatementImport",
+        "app.models.imports.StatementTransaction"
+      ]
+    },
+    {
+      "file": "app/models/ai.py",
+      "loc": 587,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 6,
+          "name": "AI_LANGUAGES"
+        },
+        {
+          "line": 6,
+          "name": "AI_MESSAGE_ROLES"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "decimal.Decimal",
+        "app.extensions.db",
+        "app.models.constants.AI_LANGUAGES",
+        "app.models.constants.AI_MESSAGE_ROLES",
+        "app.models.constants.utcnow"
+      ]
+    },
+    {
+      "file": "app/models/constants.py",
+      "loc": 74,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "datetime.datetime",
+        "datetime.timezone"
+      ]
+    },
+    {
+      "file": "app/models/finance.py",
+      "loc": 501,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 8,
+          "name": "CATEGORIES"
+        },
+        {
+          "line": 8,
+          "name": "DEBT_PAYMENT_TYPES"
+        },
+        {
+          "line": 8,
+          "name": "DEBT_STATUSES"
+        },
+        {
+          "line": 8,
+          "name": "INCOME_CATEGORIES"
+        },
+        {
+          "line": 8,
+          "name": "INCOME_PAYMENT_METHODS"
+        },
+        {
+          "line": 8,
+          "name": "INCOME_STATUSES"
+        },
+        {
+          "line": 8,
+          "name": "INTEREST_METHODS"
+        },
+        {
+          "line": 8,
+          "name": "LOAN_TYPES"
+        },
+        {
+          "line": 8,
+          "name": "RECURRING_FREQUENCIES"
+        },
+        {
+          "line": 8,
+          "name": "REMINDER_FREQUENCIES"
+        },
+        {
+          "line": 8,
+          "name": "REMINDER_STATUSES"
+        },
+        {
+          "line": 8,
+          "name": "REMINDER_TYPES"
+        },
+        {
+          "line": 8,
+          "name": "SAVINGS_PRIORITIES"
+        },
+        {
+          "line": 8,
+          "name": "SAVINGS_STATUSES"
+        },
+        {
+          "line": 8,
+          "name": "SAVINGS_TRANSACTION_TYPES"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "decimal.Decimal",
+        "sqlalchemy",
+        "app.extensions.db",
+        "app.models.constants.CATEGORIES",
+        "app.models.constants.DEBT_PAYMENT_TYPES",
+        "app.models.constants.DEBT_STATUSES",
+        "app.models.constants.INCOME_CATEGORIES",
+        "app.models.constants.INCOME_PAYMENT_METHODS",
+        "app.models.constants.INCOME_STATUSES",
+        "app.models.constants.INTEREST_METHODS",
+        "app.models.constants.LOAN_TYPES",
+        "app.models.constants.RECURRING_FREQUENCIES",
+        "app.models.constants.REMINDER_FREQUENCIES",
+        "app.models.constants.REMINDER_STATUSES",
+        "app.models.constants.REMINDER_TYPES",
+        "app.models.constants.SAVINGS_PRIORITIES",
+        "app.models.constants.SAVINGS_STATUSES",
+        "app.models.constants.SAVINGS_TRANSACTION_TYPES",
+        "app.models.constants.utcnow",
+        "app.services.planning.reminder_interval_label"
+      ]
+    },
+    {
+      "file": "app/models/imports.py",
+      "loc": 260,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 6,
+          "name": "RECEIPT_OCR_LANGUAGES"
+        },
+        {
+          "line": 6,
+          "name": "RECEIPT_PREPROCESSING_PROFILES"
+        },
+        {
+          "line": 6,
+          "name": "RECEIPT_STATUSES"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "decimal.Decimal",
+        "app.extensions.db",
+        "app.models.constants.RECEIPT_OCR_LANGUAGES",
+        "app.models.constants.RECEIPT_PREPROCESSING_PROFILES",
+        "app.models.constants.RECEIPT_STATUSES",
+        "app.models.constants.utcnow"
+      ]
+    },
+    {
+      "file": "app/models/user.py",
+      "loc": 261,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 8,
+          "name": "THEMES"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "flask_login.UserMixin",
+        "sqlalchemy",
+        "werkzeug.security.check_password_hash",
+        "werkzeug.security.generate_password_hash",
+        "app.extensions.db",
+        "app.models.constants.CURRENCIES",
+        "app.models.constants.THEMES",
+        "app.models.constants.utcnow"
+      ]
+    },
+    {
+      "file": "app/receipts/__init__.py",
+      "loc": 12,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "app.receipts.config.ReceiptConfig",
+        "app.receipts.config.load_receipt_config",
+        "app.receipts.ocr_engine.get_ocr_status",
+        "app.receipts.parser.parse_receipt_text"
+      ]
+    },
+    {
+      "file": "app/receipts/config.py",
+      "loc": 125,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "shutil",
+        "tempfile",
+        "dataclasses.dataclass",
+        "config.settings.PROJECT_ROOT"
+      ]
+    },
+    {
+      "file": "app/receipts/ocr_engine.py",
+      "loc": 258,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 15,
+          "type": "Exception"
+        },
+        {
+          "line": 226,
+          "type": "Exception"
+        },
+        {
+          "line": 76,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "importlib.util",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "app.ai.privacy.redact_sensitive_text",
+        "app.ai.privacy.strip_control_chars",
+        "app.receipts.config.ReceiptConfig",
+        "app.receipts.config.load_receipt_config",
+        "app.receipts.preprocessing.CV2_AVAILABLE",
+        "app.receipts.preprocessing.PYMUPDF_AVAILABLE",
+        "app.receipts.preprocessing.PreparedPage",
+        "pytesseract"
+      ]
+    },
+    {
+      "file": "app/receipts/parser.py",
+      "loc": 575,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "re",
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "decimal.ROUND_HALF_UP",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "app.ai.category_engine.suggest_category"
+      ]
+    },
+    {
+      "file": "app/receipts/preprocessing.py",
+      "loc": 325,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 16,
+          "type": "Exception"
+        },
+        {
+          "line": 25,
+          "type": "Exception"
+        },
+        {
+          "line": 87,
+          "type": "Exception"
+        },
+        {
+          "line": 260,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "dataclasses.dataclass",
+        "dataclasses.field",
+        "io.BytesIO",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "PIL.Image",
+        "PIL.ImageEnhance",
+        "PIL.ImageFilter",
+        "PIL.ImageOps",
+        "app.receipts.config.ReceiptConfig",
+        "cv2",
+        "numpy",
+        "pymupdf"
+      ]
+    },
+    {
+      "file": "app/receipts/service.py",
+      "loc": 544,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 54,
+          "type": "Exception"
+        },
+        {
+          "line": 207,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 14,
+          "name": "CURRENCIES"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 179,
+          "func": "scan_receipt_upload",
+          "lines": 132
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "time",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "decimal.ROUND_HALF_UP",
+        "typing.Dict",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "sqlalchemy.func",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.ai.category_engine.record_category_correction",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.CURRENCIES",
+        "app.models.INCOME_PAYMENT_METHODS",
+        "app.models.Expense",
+        "app.models.ReceiptLineItem",
+        "app.models.ReceiptScan",
+        "app.models.utcnow",
+        "app.receipts.config.ReceiptConfig",
+        "app.receipts.config.load_receipt_config",
+        "app.receipts.ocr_engine.OCRError",
+        "app.receipts.ocr_engine.run_ocr_on_pages",
+        "app.receipts.parser.ParsedReceipt",
+        "app.receipts.parser.parse_receipt_text",
+        "app.receipts.preprocessing.optimize_receipt_image",
+        "app.receipts.preprocessing.prepare_receipt_pages",
+        "app.receipts.storage.delete_receipt_file",
+        "app.receipts.storage.read_receipt_file",
+        "app.receipts.storage.save_receipt_file",
+        "app.receipts.validation.ReceiptValidationError",
+        "app.receipts.validation.validate_language",
+        "app.receipts.validation.validate_profile",
+        "app.receipts.validation.validate_upload"
+      ]
+    },
+    {
+      "file": "app/receipts/storage.py",
+      "loc": 86,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 57,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [
+        {
+          "line": 22
+        },
+        {
+          "line": 60
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "re",
+        "uuid",
+        "typing.Optional",
+        "app.receipts.config.ReceiptConfig"
+      ]
+    },
+    {
+      "file": "app/receipts/validation.py",
+      "loc": 188,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "hashlib",
+        "os",
+        "re",
+        "dataclasses.dataclass",
+        "typing.Optional",
+        "app.receipts.config.ReceiptConfig",
+        "io.BytesIO",
+        "PIL.Image",
+        "PIL.UnidentifiedImageError"
+      ]
+    },
+    {
+      "file": "app/routes/__init__.py",
+      "loc": 32,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "flask.Flask",
+        "app.ai.insights_cache.register_cache_invalidation",
+        "app.routes.astra.astra_page",
+        "app.routes.astra.bp",
+        "app.routes.astra_insights.bp",
+        "app.routes.astra_insights.insights_page",
+        "app.routes.core.register_core_routes",
+        "app.routes.demo.bp",
+        "app.routes.phase9.bp",
+        "app.routes.receipts.bp",
+        "app.routes.recurring.bp",
+        "app.routes.statements.bp"
+      ]
+    },
+    {
+      "file": "app/routes/astra.py",
+      "loc": 3274,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 236,
+          "type": "Exception"
+        },
+        {
+          "line": 882,
+          "type": "Exception"
+        },
+        {
+          "line": 1267,
+          "type": "Exception"
+        },
+        {
+          "line": 1634,
+          "type": "Exception"
+        },
+        {
+          "line": 2847,
+          "type": "Exception"
+        },
+        {
+          "line": 726,
+          "type": "Exception"
+        },
+        {
+          "line": 1104,
+          "type": "Exception"
+        },
+        {
+          "line": 2602,
+          "type": "Exception"
+        },
+        {
+          "line": 2614,
+          "type": "Exception"
+        },
+        {
+          "line": 2995,
+          "type": "Exception"
+        },
+        {
+          "line": 3051,
+          "type": "Exception"
+        },
+        {
+          "line": 2921,
+          "type": "Exception"
+        },
+        {
+          "line": 2972,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [
+        {
+          "line": 1634
+        },
+        {
+          "line": 726
+        },
+        {
+          "line": 1104
+        },
+        {
+          "line": 2614
+        },
+        {
+          "line": 3051
+        },
+        {
+          "line": 2921
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [
+        {
+          "line": 599,
+          "name": "hashlib"
+        }
+      ],
+      "unused_imports": [
+        {
+          "line": 37,
+          "name": "format_inr"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 466,
+          "func": "_memory_command_reply",
+          "lines": 163
+        },
+        {
+          "line": 751,
+          "func": "_status_payload",
+          "lines": 154
+        },
+        {
+          "line": 1328,
+          "func": "_deterministic_action_response",
+          "lines": 221
+        },
+        {
+          "line": 2300,
+          "func": "chat_stream",
+          "lines": 765
+        },
+        {
+          "line": 2858,
+          "func": "generate",
+          "lines": 196
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "re",
+        "secrets",
+        "threading",
+        "time",
+        "datetime.timedelta",
+        "flask.Blueprint",
+        "flask.Response",
+        "flask.jsonify",
+        "flask.render_template",
+        "flask.request",
+        "flask.stream_with_context",
+        "flask_login.current_user",
+        "flask_login.login_required",
+        "sqlalchemy.func",
+        "sqlalchemy.or_",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.ai.base_provider.AIProviderCancelled",
+        "app.ai.base_provider.AIProviderError",
+        "app.ai.base_provider.AIProviderTimeout",
+        "app.ai.base_provider.AIProviderUnavailable",
+        "app.ai.category_engine.record_category_correction",
+        "app.ai.config.load_ai_config",
+        "app.ai.financial_actions.PreviewActionError",
+        "app.ai.financial_actions.match_debts",
+        "app.ai.financial_actions.match_savings_goals",
+        "app.ai.financial_context.answer_for_intent",
+        "app.ai.financial_context.format_inr",
+        "app.ai.intent_router.ACTION_INTENTS",
+        "app.ai.intent_router.ADD_EXPENSE",
+        "app.ai.intent_router.ADD_INCOME",
+        "app.ai.intent_router.ADD_SAVINGS",
+        "app.ai.intent_router.AMBIGUOUS_REQUEST",
+        "app.ai.intent_router.CREATE_REMINDER",
+        "app.ai.intent_router.FINANCIAL_QUERY_INTENTS",
+        "app.ai.intent_router.GENERAL_AI_QUESTION",
+        "app.ai.intent_router.RECORD_DEBT_PAYMENT",
+        "app.ai.intent_router.IntentResult",
+        "app.ai.intent_router.classify_intent",
+        "app.ai.language_parser.date_range_for_preset",
+        "app.ai.language_parser.today_ist",
+        "app.ai.performance.get_cached_health",
+        "app.ai.performance.invalidate_health_cache",
+        "app.ai.performance.record_event",
+        "app.ai.quick_commands.commands_payload",
+        "app.ai.quick_commands.resolve_quick_command",
+        "app.ai.recovery.probe_with_backoff",
+        "app.ai.recovery.record_recovery_state",
+        "app.ai.recovery.reset_recovery_state",
+        "app.ai.voice.MAX_AUDIO_BYTES",
+        "app.ai.voice.synthesize_text",
+        "app.ai.voice.transcribe_audio",
+        "app.ai.voice.voice_status",
+        "app.ai.privacy.ThinkingStreamFilter",
+        "app.ai.privacy.detect_prompt_injection",
+        "app.ai.privacy.redact_sensitive_text",
+        "app.ai.privacy.sanitize_model_output",
+        "app.ai.privacy.sanitize_user_message",
+        "app.ai.privacy.strip_control_chars",
+        "app.ai.prompts.build_chat_messages",
+        "app.ai.prompts.education_note_for",
+        "app.ai.prompts.detect_language",
+        "app.ai.prompts.normalize_language",
+        "app.ai.provider_factory.create_provider",
+        "app.ai.provider_factory.get_fallback_provider",
+        "app.ai.provider_factory.get_provider_status",
+        "app.ai.rules_provider.RulesProvider",
+        "app.ai.structured_extraction.extract_with_ai",
+        "app.ai.transaction_parser.contains_amount",
+        "app.ai.transaction_parser.parse_entity_action",
+        "app.ai.transaction_parser.parse_transactions",
+        "app.ai.transaction_preview.cancel_preview",
+        "app.ai.transaction_preview.confirm_preview",
+        "app.ai.transaction_preview.create_preview",
+        "app.ai.transaction_preview.expire_preview_if_needed",
+        "app.ai.transaction_preview.get_owned_preview",
+        "app.ai.transaction_preview.preview_card_payload",
+        "app.ai.transaction_preview.serialize_preview",
+        "app.ai.transaction_preview.update_preview_items",
+        "app.utils.database.db",
+        "app.models.AI_LANGUAGES",
+        "app.models.AICategoryPreference",
+        "app.models.AIConversation",
+        "app.models.AIConversationContext",
+        "app.models.AIMessage",
+        "app.models.AITransactionPreview",
+        "app.models.AIUserMemory",
+        "app.models.AIUserPreference",
+        "app.models.CATEGORIES",
+        "app.models.CURRENCIES",
+        "app.models.INCOME_CATEGORIES",
+        "app.models.RateLimit",
+        "app.models.utcnow",
+        "hashlib",
+        "hashlib",
+        "app.ai.phase12_context.build_phase12_astra_answer"
+      ]
+    },
+    {
+      "file": "app/routes/astra_insights.py",
+      "loc": 456,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 118,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 3,
+          "name": "json"
+        },
+        {
+          "line": 40,
+          "name": "today_ist"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "json",
+        "time",
+        "datetime.date",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "flask.Blueprint",
+        "flask.Response",
+        "flask.jsonify",
+        "flask.render_template",
+        "flask.request",
+        "flask_login.current_user",
+        "flask_login.login_required",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.ai.alerts_engine.get_or_create_preferences",
+        "app.ai.alerts_engine.list_alerts",
+        "app.ai.alerts_engine.mark_alert_read",
+        "app.ai.alerts_engine.mark_all_read",
+        "app.ai.alerts_engine.dismiss_alert",
+        "app.ai.alerts_engine.preferences_payload",
+        "app.ai.alerts_engine.refresh_alerts",
+        "app.ai.alerts_engine.snooze_alert",
+        "app.ai.alerts_engine.update_preferences",
+        "app.ai.anomaly_engine.restore_anomaly_decision",
+        "app.ai.anomaly_engine.set_anomaly_decision",
+        "app.ai.debt_intelligence.debt_intelligence",
+        "app.ai.insights_service.get_insights_data",
+        "app.ai.insights_service.insights_csv",
+        "app.ai.insights_service.insights_pdf",
+        "app.ai.insights_service.persist_insights_snapshots",
+        "app.ai.language_parser.today_ist",
+        "app.ai.monthly_summary.generate_monthly_summary",
+        "app.ai.monthly_summary.monthly_summary_csv",
+        "app.ai.monthly_summary.monthly_summary_pdf",
+        "app.utils.database.db"
+      ]
+    },
+    {
+      "file": "app/routes/core.py",
+      "loc": 1826,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 619,
+          "type": "Exception"
+        },
+        {
+          "line": 400,
+          "type": "Exception"
+        },
+        {
+          "line": 403,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [
+        {
+          "line": 403
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [
+        {
+          "line": 849,
+          "name": "app.utils.security.is_mail_configured"
+        },
+        {
+          "line": 613,
+          "name": "app.receipts.config.load_receipt_config"
+        },
+        {
+          "line": 834,
+          "name": "app.services.demo.delete_guest_user"
+        },
+        {
+          "line": 1579,
+          "name": "app.utils.orb_events.queue_orb_event"
+        }
+      ],
+      "unused_imports": [
+        {
+          "line": 10,
+          "name": "timedelta"
+        },
+        {
+          "line": 13,
+          "name": "g"
+        },
+        {
+          "line": 35,
+          "name": "PasswordResetToken"
+        },
+        {
+          "line": 35,
+          "name": "RateLimit"
+        },
+        {
+          "line": 64,
+          "name": "RESET_TOKEN_TTL_MINUTES"
+        },
+        {
+          "line": 64,
+          "name": "get_safe_next_url"
+        },
+        {
+          "line": 64,
+          "name": "normalize_email"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 115,
+          "func": "build_dashboard_data",
+          "lines": 173
+        },
+        {
+          "line": 292,
+          "func": "register_core_routes",
+          "lines": 1533
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "math",
+        "os",
+        "datetime.date",
+        "datetime.datetime",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "flask.Response",
+        "flask.flash",
+        "flask.g",
+        "flask.jsonify",
+        "flask.redirect",
+        "flask.render_template",
+        "flask.request",
+        "flask.session",
+        "flask.url_for",
+        "flask_login.current_user",
+        "flask_login.login_required",
+        "flask_login.login_user",
+        "flask_login.logout_user",
+        "flask_wtf.csrf.CSRFError",
+        "sqlalchemy.case",
+        "sqlalchemy.func",
+        "sqlalchemy.text",
+        "sqlalchemy.exc.IntegrityError",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.extensions.db",
+        "app.models.CATEGORIES",
+        "app.models.CURRENCIES",
+        "app.models.THEMES",
+        "app.models.Budget",
+        "app.models.Expense",
+        "app.models.PasswordResetToken",
+        "app.models.RateLimit",
+        "app.models.User",
+        "app.models.utcnow",
+        "app.services.analytics.MONTH_CHOICES",
+        "app.services.analytics.build_reports_data",
+        "app.services.analytics.generate_expenses_csv",
+        "app.services.analytics.get_available_years",
+        "app.services.analytics.parse_report_filters",
+        "app.services.finance.MAX_BUDGET_AMOUNT",
+        "app.services.finance.budget_form_rows",
+        "app.services.finance.budget_status",
+        "app.services.finance.format_money",
+        "app.services.finance.month_date_range",
+        "app.services.finance.parse_decimal_amount",
+        "app.services.finance.to_decimal",
+        "app.services.finance.upsert_budget",
+        "app.utils.database._shift_month",
+        "app.utils.security.EMAIL_RATE_LIMIT_ATTEMPTS",
+        "app.utils.security.EMAIL_RATE_LIMIT_LOCK_MINUTES",
+        "app.utils.security.EMAIL_RATE_LIMIT_WINDOW_MINUTES",
+        "app.utils.security.LOGIN_RATE_LIMIT_ATTEMPTS",
+        "app.utils.security.LOGIN_RATE_LIMIT_LOCK_MINUTES",
+        "app.utils.security.LOGIN_RATE_LIMIT_WINDOW_MINUTES",
+        "app.utils.security.RESET_TOKEN_TTL_MINUTES",
+        "app.utils.security.clear_rate_limit",
+        "app.utils.security.consume_reset_token",
+        "app.utils.security.create_password_reset_token",
+        "app.utils.security.find_valid_reset_token",
+        "app.utils.security.get_client_ip",
+        "app.utils.security.get_safe_next_url",
+        "app.utils.security.is_rate_limited",
+        "app.utils.security.is_safe_redirect_url",
+        "app.utils.security.normalize_email",
+        "app.utils.security.record_rate_limit_failure",
+        "app.utils.security.send_password_reset_email",
+        "app.utils.security.validate_email",
+        "app.utils.security.validate_full_name",
+        "app.utils.security.validate_login_email",
+        "app.utils.security.validate_password",
+        "config.settings.is_production",
+        "app.services.portfolio.build_phase9_dashboard",
+        "app.services.demo.cleanup_expired_guests",
+        "app.services.demo.delete_guest_user",
+        "config.branding.AI_NAME",
+        "config.branding.APP_NAME",
+        "config.branding.APP_TAGLINE",
+        "app.utils.security.is_mail_configured",
+        "app.utils.orb_events.consume_orb_events",
+        "app.utils.security.is_mail_configured",
+        "app.services.reporting.REPORT_TYPES",
+        "app.receipts.config.load_receipt_config",
+        "app.receipts.config.load_receipt_config",
+        "app.receipts.ocr_engine.get_ocr_status",
+        "app.services.demo.delete_guest_user",
+        "app.services.finance.get_budget",
+        "app.utils.orb_events.queue_orb_event",
+        "app.services.portfolio.get_notification_summary",
+        "app.utils.orb_events.queue_orb_event"
+      ]
+    },
+    {
+      "file": "app/routes/demo.py",
+      "loc": 257,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "flask.Blueprint",
+        "flask.current_app",
+        "flask.flash",
+        "flask.redirect",
+        "flask.render_template",
+        "flask.request",
+        "flask.session",
+        "flask.url_for",
+        "flask_login.current_user",
+        "flask_login.login_required",
+        "flask_login.login_user",
+        "flask_login.logout_user",
+        "sqlalchemy.exc.IntegrityError",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.extensions.db",
+        "app.models.User",
+        "app.models.utcnow",
+        "app.services.demo.DEMO_CREATE_RATE_LIMIT",
+        "app.services.demo.DEMO_RESET_RATE_LIMIT",
+        "app.services.demo.cleanup_expired_guests",
+        "app.services.demo.convert_guest_to_registered",
+        "app.services.demo.count_visitor_created_transactions",
+        "app.services.demo.create_guest_user",
+        "app.services.demo.delete_guest_user",
+        "app.services.demo.reset_guest_demo",
+        "app.utils.security.get_client_ip",
+        "app.utils.security.is_rate_limited",
+        "app.utils.security.record_rate_limit_failure",
+        "app.utils.security.validate_email",
+        "app.utils.security.validate_full_name",
+        "app.utils.security.validate_password"
+      ]
+    },
+    {
+      "file": "app/routes/phase9.py",
+      "loc": 2463,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [
+        {
+          "line": 514,
+          "name": "app.utils.orb_events.queue_orb_event"
+        },
+        {
+          "line": 829,
+          "name": "app.utils.orb_events.queue_orb_event"
+        }
+      ],
+      "unused_imports": [
+        {
+          "line": 8,
+          "name": "InvalidOperation"
+        },
+        {
+          "line": 24,
+          "name": "CATEGORIES"
+        },
+        {
+          "line": 24,
+          "name": "Expense"
+        },
+        {
+          "line": 65,
+          "name": "get_notification_summary"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 385,
+          "func": "income_add",
+          "lines": 149
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "csv",
+        "io",
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.datetime",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "flask.Blueprint",
+        "flask.Response",
+        "flask.flash",
+        "flask.redirect",
+        "flask.render_template",
+        "flask.request",
+        "flask.url_for",
+        "flask_login.current_user",
+        "flask_login.login_required",
+        "sqlalchemy.func",
+        "sqlalchemy.exc.IntegrityError",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.DEBT_PAYMENT_TYPES",
+        "app.models.DEBT_STATUSES",
+        "app.models.INCOME_CATEGORIES",
+        "app.models.INCOME_PAYMENT_METHODS",
+        "app.models.INCOME_STATUSES",
+        "app.models.INTEREST_METHODS",
+        "app.models.LOAN_TYPES",
+        "app.models.RECURRING_FREQUENCIES",
+        "app.models.REMINDER_FREQUENCIES",
+        "app.models.REMINDER_TYPES",
+        "app.models.SAVINGS_PRIORITIES",
+        "app.models.SAVINGS_STATUSES",
+        "app.models.SAVINGS_TRANSACTION_TYPES",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.RecurringIncome",
+        "app.models.Reminder",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.models.utcnow",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.build_repayment_plan",
+        "app.services.planning.calculate_emi",
+        "app.services.planning.calculate_payment_breakdown",
+        "app.services.planning.debt_metrics",
+        "app.services.planning.iter_recurring_dates",
+        "app.services.planning.parse_analytics_filters",
+        "app.services.planning.parse_money",
+        "app.services.planning.parse_rate",
+        "app.services.planning.q2",
+        "app.services.planning.reminder_interval_label",
+        "app.services.planning.savings_goal_metrics",
+        "app.services.planning.shift_month",
+        "app.services.portfolio.build_analytics_data",
+        "app.services.portfolio.ensure_debt_reminder",
+        "app.services.portfolio.get_notification_summary",
+        "app.services.portfolio.spawn_next_recurring_reminder",
+        "app.services.portfolio.sync_due_reminders",
+        "app.services.reporting.REPORT_TYPES",
+        "app.services.reporting.SUPPORTED_FORMATS",
+        "app.services.reporting.build_report_csv",
+        "app.services.reporting.build_report_data",
+        "app.services.reporting.build_report_pdf",
+        "app.services.reporting.build_report_xlsx",
+        "app.services.reporting.parse_phase9_filters",
+        "app.utils.orb_events.queue_orb_event",
+        "app.utils.orb_events.queue_orb_event",
+        "app.utils.orb_events.queue_orb_event"
+      ]
+    },
+    {
+      "file": "app/routes/receipts.py",
+      "loc": 303,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "io",
+        "flask.Blueprint",
+        "flask.abort",
+        "flask.jsonify",
+        "flask.render_template",
+        "flask.request",
+        "flask.send_file",
+        "flask.url_for",
+        "flask_login.current_user",
+        "flask_login.login_required",
+        "sqlalchemy.func",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.CURRENCIES",
+        "app.models.ReceiptScan",
+        "app.receipts.config.load_receipt_config",
+        "app.receipts.ocr_engine.get_ocr_status",
+        "app.receipts.service.ALLOWED_PAYMENT_METHODS",
+        "app.receipts.service.ReceiptServiceError",
+        "app.receipts.service.confirm_receipt_scan",
+        "app.receipts.service.delete_receipt_scan",
+        "app.receipts.service.discard_receipt_scan",
+        "app.receipts.service.list_user_scans",
+        "app.receipts.service.rescan_receipt",
+        "app.receipts.service.scan_receipt_upload",
+        "app.receipts.service.serialize_scan",
+        "app.receipts.storage.read_receipt_file",
+        "app.utils.security.is_rate_limited",
+        "app.utils.security.record_rate_limit_failure"
+      ]
+    },
+    {
+      "file": "app/routes/recurring.py",
+      "loc": 134,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 85,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "datetime.date",
+        "decimal.Decimal",
+        "flask.Blueprint",
+        "flask.jsonify",
+        "flask.render_template",
+        "flask.request",
+        "flask_login.current_user",
+        "flask_login.login_required",
+        "app.ai.pattern_engine.detect_recurring_patterns",
+        "app.ai.pattern_engine.normalize_title",
+        "app.utils.database.db",
+        "app.models.Expense",
+        "app.models.RecurringDecision",
+        "app.models.Reminder",
+        "app.models.utcnow",
+        "app.services.planning.add_months"
+      ]
+    },
+    {
+      "file": "app/routes/statements.py",
+      "loc": 137,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "flask.Blueprint",
+        "flask.abort",
+        "flask.jsonify",
+        "flask.render_template",
+        "flask.request",
+        "flask_login.current_user",
+        "flask_login.login_required",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.INCOME_CATEGORIES",
+        "app.models.StatementImport",
+        "app.models.utcnow",
+        "app.utils.security.is_rate_limited",
+        "app.utils.security.record_rate_limit_failure",
+        "app.statements.service.StatementServiceError",
+        "app.statements.service.confirm_statement_import",
+        "app.statements.service.create_statement_preview",
+        "app.statements.service.serialize_import"
+      ]
+    },
+    {
+      "file": "app/services/__init__.py",
+      "loc": 1,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": []
+    },
+    {
+      "file": "app/services/analytics.py",
+      "loc": 352,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 143,
+          "func": "build_reports_data",
+          "lines": 175
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "csv",
+        "io",
+        "datetime.date",
+        "datetime.datetime",
+        "sqlalchemy.func",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.Expense"
+      ]
+    },
+    {
+      "file": "app/services/demo.py",
+      "loc": 622,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 176,
+          "func": "seed_guest_demo_data",
+          "lines": 326
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "secrets",
+        "time",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.extensions.db",
+        "app.models.Budget",
+        "app.models.Debt",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.RateLimit",
+        "app.models.ReceiptLineItem",
+        "app.models.ReceiptScan",
+        "app.models.Reminder",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.models.User",
+        "app.models.utcnow",
+        "app.models.AIActionAudit",
+        "app.models.AIAlert",
+        "app.models.AIAlertPreference",
+        "app.models.AIAnomalyDecision",
+        "app.models.AICategoryPreference",
+        "app.models.AIConversation",
+        "app.models.AIConversationContext",
+        "app.models.AIInsight",
+        "app.models.AIMessage",
+        "app.models.AITransactionPreview",
+        "app.models.AIUserMemory",
+        "app.models.AIUserPreference",
+        "app.models.DebtPayment",
+        "app.models.FinancialHealthSnapshot",
+        "app.models.ForecastSnapshot",
+        "app.models.MonthlyFinancialSummary",
+        "app.models.PasswordResetToken",
+        "app.models.RecurringDecision",
+        "app.models.RecurringIncome",
+        "app.models.StatementImport",
+        "app.models.StatementTransaction"
+      ]
+    },
+    {
+      "file": "app/services/finance.py",
+      "loc": 212,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar.monthrange",
+        "datetime.date",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "decimal.ROUND_HALF_UP",
+        "app.utils.database.db",
+        "app.models.Budget",
+        "app.models.CATEGORIES",
+        "app.models.CURRENCIES"
+      ]
+    },
+    {
+      "file": "app/services/planning.py",
+      "loc": 809,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 539,
+          "func": "build_repayment_plan",
+          "lines": 235
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "math",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "decimal.ROUND_HALF_UP",
+        "decimal.localcontext"
+      ]
+    },
+    {
+      "file": "app/services/portfolio.py",
+      "loc": 921,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 89,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 12,
+          "name": "CATEGORIES"
+        },
+        {
+          "line": 12,
+          "name": "INCOME_CATEGORIES"
+        },
+        {
+          "line": 23,
+          "name": "add_months"
+        },
+        {
+          "line": 23,
+          "name": "calculate_emi"
+        },
+        {
+          "line": 23,
+          "name": "debt_metrics"
+        },
+        {
+          "line": 23,
+          "name": "financial_year_for"
+        },
+        {
+          "line": 23,
+          "name": "iter_recurring_dates"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 271,
+          "func": "build_phase9_dashboard",
+          "lines": 290
+        },
+        {
+          "line": 599,
+          "func": "build_analytics_data",
+          "lines": 323
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.datetime",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "flask.g",
+        "sqlalchemy.case",
+        "sqlalchemy.func",
+        "sqlalchemy.exc.IntegrityError",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.INCOME_CATEGORIES",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.Reminder",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.calculate_emi",
+        "app.services.planning.debt_metrics",
+        "app.services.planning.financial_year_for",
+        "app.services.planning.iter_recurring_dates",
+        "app.services.planning.next_reminder_date",
+        "app.services.planning.q2",
+        "app.services.planning.reminder_interval_label",
+        "app.services.planning.savings_goal_metrics",
+        "app.services.planning.shift_month",
+        "flask_login.current_user"
+      ]
+    },
+    {
+      "file": "app/services/reporting.py",
+      "loc": 1056,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 824,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [
+        {
+          "line": 824
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 8,
+          "name": "timedelta"
+        },
+        {
+          "line": 11,
+          "name": "func"
+        },
+        {
+          "line": 13,
+          "name": "db"
+        },
+        {
+          "line": 14,
+          "name": "CATEGORIES"
+        },
+        {
+          "line": 14,
+          "name": "INCOME_CATEGORIES"
+        },
+        {
+          "line": 24,
+          "name": "add_months"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 471,
+          "func": "_monthly_summary_rows",
+          "lines": 128
+        },
+        {
+          "line": 834,
+          "func": "build_report_pdf",
+          "lines": 223
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "calendar",
+        "csv",
+        "io",
+        "os",
+        "collections.defaultdict",
+        "datetime.date",
+        "datetime.datetime",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "sqlalchemy.func",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.INCOME_CATEGORIES",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.calculate_emi",
+        "app.services.planning.debt_metrics",
+        "app.services.planning.q2",
+        "app.services.planning.savings_goal_metrics",
+        "app.services.planning.shift_month",
+        "app.services.xlsx_export.build_report_xlsx",
+        "reportlab.pdfbase.pdfmetrics",
+        "reportlab.pdfbase.ttfonts.TTFont",
+        "reportlab.lib.colors",
+        "reportlab.lib.pagesizes.A4",
+        "reportlab.lib.pagesizes.landscape",
+        "reportlab.lib.styles.ParagraphStyle",
+        "reportlab.lib.styles.getSampleStyleSheet",
+        "reportlab.lib.units.mm",
+        "reportlab.pdfgen.canvas",
+        "reportlab.platypus.Paragraph",
+        "reportlab.platypus.SimpleDocTemplate",
+        "reportlab.platypus.Spacer",
+        "reportlab.platypus.Table",
+        "reportlab.platypus.TableStyle",
+        "xml.sax.saxutils.escape"
+      ]
+    },
+    {
+      "file": "app/services/xlsx_export.py",
+      "loc": 147,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "io",
+        "zipfile",
+        "decimal.Decimal",
+        "xml.sax.saxutils.escape"
+      ]
+    },
+    {
+      "file": "app/statements/__init__.py",
+      "loc": 5,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "app.statements.parser.parse_statement_bytes"
+      ]
+    },
+    {
+      "file": "app/statements/parser.py",
+      "loc": 355,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 15,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "csv",
+        "io",
+        "re",
+        "dataclasses.dataclass",
+        "datetime.date",
+        "decimal.Decimal",
+        "decimal.InvalidOperation",
+        "decimal.ROUND_HALF_UP",
+        "typing.List",
+        "typing.Optional",
+        "typing.Tuple",
+        "pymupdf"
+      ]
+    },
+    {
+      "file": "app/statements/service.py",
+      "loc": 275,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 5,
+          "name": "List"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "hashlib",
+        "decimal.Decimal",
+        "typing.List",
+        "typing.Optional",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.ai.category_engine.suggest_category",
+        "app.ai.category_engine.suggest_income_category",
+        "app.utils.database.db",
+        "app.models.CATEGORIES",
+        "app.models.INCOME_CATEGORIES",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.StatementImport",
+        "app.models.StatementTransaction",
+        "app.models.utcnow",
+        "app.statements.parser.StatementParseError",
+        "app.statements.parser.parse_statement_bytes"
+      ]
+    },
+    {
+      "file": "app/utils/__init__.py",
+      "loc": 1,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": []
+    },
+    {
+      "file": "app/utils/database.py",
+      "loc": 216,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [
+        {
+          "line": 172,
+          "name": "app.models.Expense"
+        }
+      ],
+      "unused_imports": [
+        {
+          "line": 11,
+          "name": "BASE_DIR"
+        },
+        {
+          "line": 172,
+          "name": "Budget"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "time",
+        "datetime.date",
+        "urllib.parse.parse_qs",
+        "urllib.parse.urlparse",
+        "sqlalchemy.text",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.extensions.db",
+        "config.settings.DEFAULT_SQLITE_PATH",
+        "config.settings.PROJECT_ROOT",
+        "app.models.Expense",
+        "app.models.Budget",
+        "app.models.Expense",
+        "scripts.dev_seed.seed_demo_data"
+      ]
+    },
+    {
+      "file": "app/utils/orb_events.py",
+      "loc": 57,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "uuid",
+        "flask.session"
+      ]
+    },
+    {
+      "file": "app/utils/security.py",
+      "loc": 373,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [
+        {
+          "line": 145,
+          "name": "app.utils.database.db"
+        },
+        {
+          "line": 217,
+          "name": "app.utils.database.db"
+        },
+        {
+          "line": 246,
+          "name": "app.utils.database.db"
+        },
+        {
+          "line": 255,
+          "name": "flask.request"
+        }
+      ],
+      "unused_imports": [
+        {
+          "line": 5,
+          "name": "os"
+        }
+      ],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "hashlib",
+        "json",
+        "os",
+        "re",
+        "secrets",
+        "smtplib",
+        "ssl",
+        "urllib.error",
+        "urllib.request",
+        "datetime.timedelta",
+        "email.message.EmailMessage",
+        "urllib.parse.urlsplit",
+        "app.models.PasswordResetToken",
+        "app.models.RateLimit",
+        "app.models.User",
+        "app.models.utcnow",
+        "app.utils.database.db",
+        "app.utils.database.db",
+        "flask.request",
+        "flask.url_for",
+        "app.utils.database.db",
+        "app.utils.database.db",
+        "flask.request",
+        "config.branding.APP_NAME"
+      ]
+    },
+    {
+      "file": "config/__init__.py",
+      "loc": 23,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "config.branding.AI_NAME",
+        "config.branding.APP_NAME",
+        "config.branding.APP_SLUG",
+        "config.branding.APP_TAGLINE",
+        "config.branding.REPO_NAME",
+        "config.settings.DEFAULT_SQLITE_PATH",
+        "config.settings.PROJECT_ROOT",
+        "config.settings.WEAK_SECRET_KEYS",
+        "config.settings.is_production",
+        "config.settings.load_flask_config"
+      ]
+    },
+    {
+      "file": "config/branding.py",
+      "loc": 7,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": []
+    },
+    {
+      "file": "config/gunicorn.conf.py",
+      "loc": 21,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os"
+      ]
+    },
+    {
+      "file": "config/settings.py",
+      "loc": 83,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "datetime.timedelta"
+      ]
+    },
+    {
+      "file": "scripts/dev_seed.py",
+      "loc": 639,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [
+        {
+          "line": 27,
+          "name": "iter_recurring_dates"
+        }
+      ],
+      "long_functions": [
+        {
+          "line": 37,
+          "func": "seed_demo_data",
+          "lines": 603
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "datetime.date",
+        "datetime.timedelta",
+        "decimal.Decimal",
+        "app.utils.database.db",
+        "app.models.Budget",
+        "app.models.Debt",
+        "app.models.DebtPayment",
+        "app.models.Expense",
+        "app.models.Income",
+        "app.models.RecurringIncome",
+        "app.models.Reminder",
+        "app.models.SavingsGoal",
+        "app.models.SavingsTransaction",
+        "app.models.User",
+        "app.models.utcnow",
+        "app.services.planning.ZERO",
+        "app.services.planning.add_months",
+        "app.services.planning.calculate_emi",
+        "app.services.planning.iter_recurring_dates",
+        "app.services.planning.q2",
+        "app.services.planning.shift_month",
+        "calendar"
+      ]
+    },
+    {
+      "file": "scripts/manage_owner.py",
+      "loc": 555,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [
+        {
+          "line": 80
+        }
+      ],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 275,
+          "func": "setup_owner",
+          "lines": 203
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [
+        {
+          "line": 239,
+          "text": "text(f\"SELECT {', '.join(select_cols)} FROM users WHERE email = :email LIMIT 1\"),"
+        },
+        {
+          "line": 251,
+          "text": "text(f\"INSERT INTO users ({cols_sql}) VALUES ({params_sql})\"),"
+        },
+        {
+          "line": 270,
+          "text": "text(f\"UPDATE users SET {set_sql} WHERE id = :_user_id\"),"
+        }
+      ],
+      "imports": [
+        "argparse",
+        "getpass",
+        "os",
+        "shutil",
+        "subprocess",
+        "sys",
+        "datetime.datetime",
+        "decimal.Decimal",
+        "pathlib.Path",
+        "urllib.parse.urlsplit",
+        "urllib.parse.urlunsplit",
+        "dotenv.load_dotenv",
+        "sqlalchemy.inspect",
+        "sqlalchemy.text",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "app.utils.security.normalize_email",
+        "app.utils.security.validate_email",
+        "app.utils.security.validate_full_name",
+        "app.utils.security.validate_password",
+        "types.SimpleNamespace",
+        "app.create_app",
+        "app.extensions.db",
+        "app.models.utcnow",
+        "werkzeug.security.generate_password_hash",
+        "sqlalchemy.bindparam",
+        "sqlalchemy.bindparam"
+      ]
+    },
+    {
+      "file": "scripts/migrate_sqlite_to_postgres.py",
+      "loc": 517,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [
+        {
+          "line": 396,
+          "type": "Exception"
+        }
+      ],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "os",
+        "re",
+        "shutil",
+        "sqlite3",
+        "datetime.date",
+        "datetime.datetime",
+        "datetime.timezone",
+        "dotenv.load_dotenv",
+        "sqlalchemy.create_engine",
+        "sqlalchemy.inspect",
+        "sqlalchemy.text",
+        "sqlalchemy.exc.SQLAlchemyError",
+        "sqlalchemy.orm.Session",
+        "app.utils.database.BASE_DIR",
+        "app.utils.database.DEFAULT_SQLITE_PATH",
+        "app.utils.database.normalize_database_url",
+        "app.models.Expense"
+      ]
+    },
+    {
+      "file": "migrations/versions/0001_multiuser_foundation.py",
+      "loc": 202,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 21,
+          "func": "upgrade",
+          "lines": 145
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0002_enforce_expense_owner.py",
+      "loc": 56,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0003_phase9_planning.py",
+      "loc": 422,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 21,
+          "func": "upgrade",
+          "lines": 385
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0004_phase10_astra.py",
+      "loc": 148,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0005_phase10c_finance.py",
+      "loc": 239,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 27,
+          "func": "upgrade",
+          "lines": 191
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0006_phase10d_intelligence.py",
+      "loc": 243,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 21,
+          "func": "upgrade",
+          "lines": 207
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0007_phase10e_astra.py",
+      "loc": 174,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0008_phase11_receipts.py",
+      "loc": 252,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [
+        {
+          "line": 27,
+          "func": "upgrade",
+          "lines": 199
+        }
+      ],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0009_phase12_final.py",
+      "loc": 129,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    },
+    {
+      "file": "migrations/versions/0010_guest_demo_mode.py",
+      "loc": 117,
+      "syntax_error": null,
+      "mutable_defaults": [],
+      "bare_except": [],
+      "broad_except": [],
+      "silent_except": [],
+      "debug_prints": [],
+      "todos": [],
+      "duplicate_imports": [],
+      "unused_imports": [],
+      "long_functions": [],
+      "hardcoded_urls": [],
+      "hardcoded_paths": [],
+      "security_hits": [],
+      "imports": [
+        "alembic.op",
+        "sqlalchemy"
+      ]
+    }
+  ],
+  "templates": {
+    "total_templates": 35,
+    "unreferenced_templates": [
+      "coming_soon.html"
+    ],
+    "broken_extends_or_includes": [],
+    "broken_static_refs": [],
+    "unreferenced_static_files": [],
+    "duplicate_html_ids": {},
+    "inline_style_counts": {
+      "app/templates/base.html": 19,
+      "app/templates/profile.html": 12,
+      "app/templates/settings.html": 12,
+      "app/templates/offline.html": 7,
+      "app/templates/auth/login.html": 3,
+      "app/templates/auth/register.html": 3,
+      "app/templates/debts.html": 3,
+      "app/templates/expenses.html": 3,
+      "app/templates/income.html": 2,
+      "app/templates/receipts.html": 2,
+      "app/templates/statements.html": 2,
+      "app/templates/budget.html": 1,
+      "app/templates/coming_soon.html": 1,
+      "app/templates/dashboard.html": 1,
+      "app/templates/debt_detail.html": 1,
+      "app/templates/error.html": 1,
+      "app/templates/reports.html": 1,
+      "app/templates/savings.html": 1
+    },
+    "external_hosts": {
+      "cdn.jsdelivr.net": [
+        "app/templates/analytics.html",
+        "app/templates/astra_insights.html",
+        "app/templates/base.html",
+        "app/templates/dashboard.html",
+        "app/templates/emi_calculator.html",
+        "app/templates/reports.html"
+      ],
+      "fonts.googleapis.com": [
+        "app/templates/base.html"
+      ],
+      "fonts.gstatic.com": [
+        "app/templates/base.html"
+      ]
+    }
+  },
+  "routes": {
+    "routes_count": 125,
+    "routes_without_login_required": [
+      {
+        "file": "app/routes/core.py",
+        "line": 576,
+        "func": "healthz",
+        "decorators": [
+          "app.route('/healthz')"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 597,
+        "func": "readyz",
+        "decorators": [
+          "app.route('/readyz')"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 637,
+        "func": "offline_page",
+        "decorators": [
+          "app.route('/offline')"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 643,
+        "func": "service_worker",
+        "decorators": [
+          "app.route('/sw.js')"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 664,
+        "func": "register",
+        "decorators": [
+          "app.route('/register', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 737,
+        "func": "login",
+        "decorators": [
+          "app.route('/login', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 844,
+        "func": "forgot_password",
+        "decorators": [
+          "app.route('/forgot-password', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 925,
+        "func": "reset_password",
+        "decorators": [
+          "app.route('/reset-password/<token>', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/demo.py",
+        "line": 41,
+        "func": "start_demo",
+        "decorators": [
+          "bp.route('/demo', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/demo.py",
+        "line": 129,
+        "func": "convert_demo",
+        "decorators": [
+          "bp.route('/demo/convert', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      }
+    ],
+    "routes": [
+      {
+        "file": "app/routes/recurring.py",
+        "line": 59,
+        "func": "recurring_page",
+        "decorators": [
+          "bp.route('', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/recurring.py",
+        "line": 66,
+        "func": "api_list_recurring",
+        "decorators": [
+          "bp.route('/api/list', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/recurring.py",
+        "line": 72,
+        "func": "api_decide_recurring",
+        "decorators": [
+          "bp.route('/api/decide', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 81,
+        "func": "receipts_page",
+        "decorators": [
+          "bp.route('', methods=['GET'])",
+          "bp.route('/<int:scan_id>', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 136,
+        "func": "serve_receipt_file",
+        "decorators": [
+          "bp.route('/<int:scan_id>/file', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 159,
+        "func": "api_status",
+        "decorators": [
+          "bp.route('/api/status', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 166,
+        "func": "api_list_scans",
+        "decorators": [
+          "bp.route('/api/scans', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 184,
+        "func": "api_get_scan",
+        "decorators": [
+          "bp.route('/api/scans/<int:scan_id>', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 191,
+        "func": "api_scan_receipt",
+        "decorators": [
+          "bp.route('/api/scan', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 226,
+        "func": "api_rescan_receipt",
+        "decorators": [
+          "bp.route('/api/scans/<int:scan_id>/rescan', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 253,
+        "func": "api_confirm_receipt",
+        "decorators": [
+          "bp.route('/api/scans/<int:scan_id>/confirm', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 285,
+        "func": "api_discard_receipt",
+        "decorators": [
+          "bp.route('/api/scans/<int:scan_id>/discard', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/receipts.py",
+        "line": 296,
+        "func": "api_delete_receipt",
+        "decorators": [
+          "bp.route('/api/scans/<int:scan_id>', methods=['DELETE'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 308,
+        "func": "income_page",
+        "decorators": [
+          "bp.route('/income')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 385,
+        "func": "income_add",
+        "decorators": [
+          "bp.route('/income/add', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 538,
+        "func": "income_edit",
+        "decorators": [
+          "bp.route('/income/<int:income_id>/edit', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 602,
+        "func": "income_delete",
+        "decorators": [
+          "bp.route('/income/<int:income_id>/delete', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 621,
+        "func": "income_export",
+        "decorators": [
+          "bp.route('/income/export')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 737,
+        "func": "savings_page",
+        "decorators": [
+          "bp.route('/savings')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 793,
+        "func": "savings_add",
+        "decorators": [
+          "bp.route('/savings/add', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 846,
+        "func": "savings_edit",
+        "decorators": [
+          "bp.route('/savings/<int:goal_id>/edit', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 906,
+        "func": "savings_archive",
+        "decorators": [
+          "bp.route('/savings/<int:goal_id>/archive', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 925,
+        "func": "savings_transaction",
+        "decorators": [
+          "bp.route('/savings/<int:goal_id>/transaction', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1027,
+        "func": "savings_export",
+        "decorators": [
+          "bp.route('/savings/export')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1232,
+        "func": "debts_page",
+        "decorators": [
+          "bp.route('/debts')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1286,
+        "func": "debt_add",
+        "decorators": [
+          "bp.route('/debts/add', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1365,
+        "func": "debt_edit",
+        "decorators": [
+          "bp.route('/debts/<int:debt_id>/edit', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1460,
+        "func": "debt_detail",
+        "decorators": [
+          "bp.route('/debts/<int:debt_id>')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1500,
+        "func": "debt_payment",
+        "decorators": [
+          "bp.route('/debts/<int:debt_id>/payment', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1615,
+        "func": "debt_close",
+        "decorators": [
+          "bp.route('/debts/<int:debt_id>/close', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1649,
+        "func": "debt_archive",
+        "decorators": [
+          "bp.route('/debts/<int:debt_id>/archive', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1673,
+        "func": "debts_export",
+        "decorators": [
+          "bp.route('/debts/export')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1732,
+        "func": "emi_calculator",
+        "decorators": [
+          "bp.route('/emi-calculator', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1801,
+        "func": "repayment_planner",
+        "decorators": [
+          "bp.route('/repayment-planner')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 1996,
+        "func": "calendar_page",
+        "decorators": [
+          "bp.route('/calendar')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 2110,
+        "func": "reminder_add",
+        "decorators": [
+          "bp.route('/reminders/add', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 2180,
+        "func": "reminder_edit",
+        "decorators": [
+          "bp.route('/reminders/<int:reminder_id>/edit', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 2259,
+        "func": "reminder_read",
+        "decorators": [
+          "bp.route('/reminders/<int:reminder_id>/read', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 2277,
+        "func": "reminder_paid",
+        "decorators": [
+          "bp.route('/reminders/<int:reminder_id>/paid', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 2305,
+        "func": "reminder_snooze",
+        "decorators": [
+          "bp.route('/reminders/<int:reminder_id>/snooze', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 2328,
+        "func": "reminder_delete",
+        "decorators": [
+          "bp.route('/reminders/<int:reminder_id>/delete', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 2352,
+        "func": "analytics_page",
+        "decorators": [
+          "bp.route('/analytics')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/phase9.py",
+        "line": 2415,
+        "func": "report_download",
+        "decorators": [
+          "bp.route('/reports/download')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 98,
+        "func": "insights_page",
+        "decorators": [
+          "bp.route('', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 129,
+        "func": "insights_overview",
+        "decorators": [
+          "bp.route('/api/overview', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 164,
+        "func": "alerts_list",
+        "decorators": [
+          "bp.route('/api/alerts', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 187,
+        "func": "alerts_refresh",
+        "decorators": [
+          "bp.route('/api/alerts/refresh', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 199,
+        "func": "alert_read",
+        "decorators": [
+          "bp.route('/api/alerts/<int:alert_id>/read', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 212,
+        "func": "alert_dismiss",
+        "decorators": [
+          "bp.route('/api/alerts/<int:alert_id>/dismiss', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 225,
+        "func": "alert_snooze",
+        "decorators": [
+          "bp.route('/api/alerts/<int:alert_id>/snooze', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 242,
+        "func": "alerts_read_all",
+        "decorators": [
+          "bp.route('/api/alerts/read-all', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 253,
+        "func": "alerts_preferences_get",
+        "decorators": [
+          "bp.route('/api/alerts/preferences', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 265,
+        "func": "alerts_preferences_update",
+        "decorators": [
+          "bp.route('/api/alerts/preferences', methods=['PATCH', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 281,
+        "func": "anomaly_decision",
+        "decorators": [
+          "bp.route('/api/anomalies/<string:fingerprint>/decision', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 304,
+        "func": "debt_scenario",
+        "decorators": [
+          "bp.route('/api/debt/scenario', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 354,
+        "func": "monthly_summary",
+        "decorators": [
+          "bp.route('/api/monthly-summary', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 382,
+        "func": "monthly_summary_export",
+        "decorators": [
+          "bp.route('/api/monthly-summary/<string:export_format>', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra_insights.py",
+        "line": 424,
+        "func": "insights_export",
+        "decorators": [
+          "bp.route('/api/export/<string:export_format>', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 576,
+        "func": "healthz",
+        "decorators": [
+          "app.route('/healthz')"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 597,
+        "func": "readyz",
+        "decorators": [
+          "app.route('/readyz')"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 637,
+        "func": "offline_page",
+        "decorators": [
+          "app.route('/offline')"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 643,
+        "func": "service_worker",
+        "decorators": [
+          "app.route('/sw.js')"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 664,
+        "func": "register",
+        "decorators": [
+          "app.route('/register', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 737,
+        "func": "login",
+        "decorators": [
+          "app.route('/login', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 827,
+        "func": "logout",
+        "decorators": [
+          "app.route('/logout', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 844,
+        "func": "forgot_password",
+        "decorators": [
+          "app.route('/forgot-password', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 925,
+        "func": "reset_password",
+        "decorators": [
+          "app.route('/reset-password/<token>', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1127,
+        "func": "home",
+        "decorators": [
+          "app.route('/')",
+          "app.route('/dashboard')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1209,
+        "func": "expenses_page",
+        "decorators": [
+          "app.route('/expenses')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1276,
+        "func": "add_expense",
+        "decorators": [
+          "app.route('/expenses/add', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1358,
+        "func": "edit_expense",
+        "decorators": [
+          "app.route('/expenses/<int:expense_id>/edit', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1429,
+        "func": "delete_expense",
+        "decorators": [
+          "app.route('/expenses/<int:expense_id>/delete', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1457,
+        "func": "reports_page",
+        "decorators": [
+          "app.route('/reports')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1508,
+        "func": "export_reports_csv",
+        "decorators": [
+          "app.route('/reports/export')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1555,
+        "func": "budget_page",
+        "decorators": [
+          "app.route('/budget', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1693,
+        "func": "profile_page",
+        "decorators": [
+          "app.route('/profile', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1734,
+        "func": "settings_page",
+        "decorators": [
+          "app.route('/settings')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1745,
+        "func": "change_password",
+        "decorators": [
+          "app.route('/change-password', methods=['GET', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1795,
+        "func": "logout_all",
+        "decorators": [
+          "app.route('/logout-all', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/core.py",
+        "line": 1812,
+        "func": "update_theme",
+        "decorators": [
+          "app.route('/profile/theme', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1579,
+        "func": "astra_page",
+        "decorators": [
+          "bp.route('/astra')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1624,
+        "func": "astra_status",
+        "decorators": [
+          "bp.route('/astra/api/status')"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1630,
+        "func": "refresh_astra_status",
+        "decorators": [
+          "bp.route('/astra/api/status/refresh', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1650,
+        "func": "list_quick_commands",
+        "decorators": [
+          "bp.route('/astra/api/commands', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1656,
+        "func": "resolve_command_api",
+        "decorators": [
+          "bp.route('/astra/api/commands/resolve', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1674,
+        "func": "list_conversations",
+        "decorators": [
+          "bp.route('/astra/api/conversations', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1711,
+        "func": "create_conversation",
+        "decorators": [
+          "bp.route('/astra/api/conversations', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1749,
+        "func": "get_conversation",
+        "decorators": [
+          "bp.route('/astra/api/conversations/<int:conversation_id>', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1765,
+        "func": "rename_conversation",
+        "decorators": [
+          "bp.route('/astra/api/conversations/<int:conversation_id>', methods=['PATCH'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1804,
+        "func": "delete_conversation",
+        "decorators": [
+          "bp.route('/astra/api/conversations/<int:conversation_id>', methods=['DELETE'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1832,
+        "func": "delete_message",
+        "decorators": [
+          "bp.route('/astra/api/conversations/<int:conversation_id>/messages/<int:message_id>', methods=['DELETE'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1863,
+        "func": "export_conversation",
+        "decorators": [
+          "bp.route('/astra/api/conversations/<int:conversation_id>/export', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1915,
+        "func": "clear_conversations",
+        "decorators": [
+          "bp.route('/astra/api/conversations', methods=['DELETE'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1961,
+        "func": "get_preferences",
+        "decorators": [
+          "bp.route('/astra/api/preferences', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 1974,
+        "func": "update_preferences",
+        "decorators": [
+          "bp.route('/astra/api/preferences', methods=['PATCH', 'POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2050,
+        "func": "reset_preferences",
+        "decorators": [
+          "bp.route('/astra/api/preferences', methods=['DELETE'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2092,
+        "func": "list_memory",
+        "decorators": [
+          "bp.route('/astra/api/memory', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2119,
+        "func": "save_memory",
+        "decorators": [
+          "bp.route('/astra/api/memory', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2171,
+        "func": "delete_memory",
+        "decorators": [
+          "bp.route('/astra/api/memory/<int:memory_id>', methods=['DELETE'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2188,
+        "func": "clear_memory",
+        "decorators": [
+          "bp.route('/astra/api/memory', methods=['DELETE'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2207,
+        "func": "voice_status_api",
+        "decorators": [
+          "bp.route('/astra/api/voice/status', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2213,
+        "func": "voice_transcribe_api",
+        "decorators": [
+          "bp.route('/astra/api/voice/transcribe', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2257,
+        "func": "voice_synthesize_api",
+        "decorators": [
+          "bp.route('/astra/api/voice/synthesize', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 2300,
+        "func": "chat_stream",
+        "decorators": [
+          "bp.route('/astra/api/chat', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3074,
+        "func": "get_preview",
+        "decorators": [
+          "bp.route('/astra/api/previews/<string:token>', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3089,
+        "func": "edit_preview",
+        "decorators": [
+          "bp.route('/astra/api/previews/<string:token>', methods=['PATCH'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3120,
+        "func": "confirm_preview_route",
+        "decorators": [
+          "bp.route('/astra/api/previews/<string:token>/confirm', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3154,
+        "func": "cancel_preview_route",
+        "decorators": [
+          "bp.route('/astra/api/previews/<string:token>/cancel', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3180,
+        "func": "get_conversation_context",
+        "decorators": [
+          "bp.route('/astra/api/conversations/<int:conversation_id>/context', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3192,
+        "func": "clear_conversation_context",
+        "decorators": [
+          "bp.route('/astra/api/conversations/<int:conversation_id>/context', methods=['DELETE'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3209,
+        "func": "list_category_preferences",
+        "decorators": [
+          "bp.route('/astra/api/categories/preferences', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3228,
+        "func": "save_category_preference",
+        "decorators": [
+          "bp.route('/astra/api/categories/preferences', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/astra.py",
+        "line": 3262,
+        "func": "cancel_generation",
+        "decorators": [
+          "bp.route('/astra/api/chat/<string:generation_id>/cancel', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/demo.py",
+        "line": 41,
+        "func": "start_demo",
+        "decorators": [
+          "bp.route('/demo', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/demo.py",
+        "line": 91,
+        "func": "reset_demo",
+        "decorators": [
+          "bp.route('/demo/reset', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/demo.py",
+        "line": 116,
+        "func": "exit_demo",
+        "decorators": [
+          "bp.route('/demo/exit', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/demo.py",
+        "line": 129,
+        "func": "convert_demo",
+        "decorators": [
+          "bp.route('/demo/convert', methods=['GET', 'POST'])"
+        ],
+        "login_required": false
+      },
+      {
+        "file": "app/routes/demo.py",
+        "line": 248,
+        "func": "dismiss_onboarding",
+        "decorators": [
+          "bp.route('/onboarding/dismiss', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/statements.py",
+        "line": 28,
+        "func": "statements_page",
+        "decorators": [
+          "bp.route('', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/statements.py",
+        "line": 48,
+        "func": "api_list_imports",
+        "decorators": [
+          "bp.route('/api/imports', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/statements.py",
+        "line": 60,
+        "func": "api_get_import",
+        "decorators": [
+          "bp.route('/api/imports/<int:import_id>', methods=['GET'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/statements.py",
+        "line": 67,
+        "func": "api_upload_statement",
+        "decorators": [
+          "bp.route('/api/upload', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/statements.py",
+        "line": 98,
+        "func": "api_confirm_import",
+        "decorators": [
+          "bp.route('/api/imports/<int:import_id>/confirm', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/statements.py",
+        "line": 121,
+        "func": "api_discard_import",
+        "decorators": [
+          "bp.route('/api/imports/<int:import_id>/discard', methods=['POST'])"
+        ],
+        "login_required": true
+      },
+      {
+        "file": "app/routes/statements.py",
+        "line": 133,
+        "func": "api_delete_import",
+        "decorators": [
+          "bp.route('/api/imports/<int:import_id>', methods=['DELETE'])"
+        ],
+        "login_required": true
+      }
+    ],
+    "potentially_unused_modules": []
+  },
+  "jscss": {
+    "js": [
+      {
+        "file": "app/static/js/analytics.js",
+        "loc": 370,
+        "innerHTML_assigns": 1,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/app.js",
+        "loc": 469,
+        "innerHTML_assigns": 5,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/astra.js",
+        "loc": 3824,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/astra_insights.js",
+        "loc": 1293,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/aurora.js",
+        "loc": 291,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/auth.js",
+        "loc": 99,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/dashboard.js",
+        "loc": 256,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/intro.js",
+        "loc": 492,
+        "innerHTML_assigns": 1,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/living_orb.js",
+        "loc": 768,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/phase9.js",
+        "loc": 79,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/receipts.js",
+        "loc": 814,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/reports.js",
+        "loc": 319,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      },
+      {
+        "file": "app/static/js/statements.js",
+        "loc": 236,
+        "innerHTML_assigns": 0,
+        "console_log": 0,
+        "eval_hits": 0,
+        "todos": 0
+      }
+    ],
+    "css": [
+      {
+        "file": "app/static/css/astra.css",
+        "loc": 1644,
+        "important_count": 6,
+        "todos": 0,
+        "repeated_selectors_gt2": 0
+      },
+      {
+        "file": "app/static/css/astra_insights.css",
+        "loc": 384,
+        "important_count": 2,
+        "todos": 0,
+        "repeated_selectors_gt2": 0
+      },
+      {
+        "file": "app/static/css/aurora.css",
+        "loc": 1699,
+        "important_count": 15,
+        "todos": 0,
+        "repeated_selectors_gt2": 0
+      },
+      {
+        "file": "app/static/css/receipts.css",
+        "loc": 227,
+        "important_count": 0,
+        "todos": 0,
+        "repeated_selectors_gt2": 0
+      },
+      {
+        "file": "app/static/css/style.css",
+        "loc": 2575,
+        "important_count": 41,
+        "todos": 0,
+        "repeated_selectors_gt2": 1
+      }
+    ]
+  }
+}

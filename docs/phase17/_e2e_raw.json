@@ -1,0 +1,101 @@
+{
+  "journeys": [
+    {
+      "journey": "J1_NewUser",
+      "label": "register_and_login",
+      "ok": true,
+      "detail": "http://127.0.0.1:48947/dashboard"
+    },
+    {
+      "journey": "J1_NewUser",
+      "label": "add_income_redirect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J1_NewUser",
+      "label": "add_expense_redirect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J1_NewUser",
+      "label": "budget_configured",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J2_RegularUser",
+      "label": "analytics_totals_match",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J2_RegularUser",
+      "label": "privacy_mode_toggle",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J2_RegularUser",
+      "label": "theme_switch_ocean",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J3_ReceiptsStatements",
+      "label": "receipts_page_ready",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J3_ReceiptsStatements",
+      "label": "statements_page_ready",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J4_SavingsDebt",
+      "label": "savings_goal_created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J4_SavingsDebt",
+      "label": "emi_calculator_ready",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J5_AI",
+      "label": "astra_ui_ready",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J1_NewUser",
+      "label": "persistence_after_relogin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J6_MultiUser",
+      "label": "user_b_cannot_see_user_a_data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J7_ErrorRecovery",
+      "label": "invalid_negative_rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "journey": "J7_ErrorRecovery",
+      "label": "offline_fallback_renders",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "firefox_cold_errors": []
+}

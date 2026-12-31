@@ -16,7 +16,9 @@ from typing import Dict, Optional
 MAX_AUDIO_BYTES = 900 * 1024  # Leaves headroom inside the 1 MB request limit.
 ALLOWED_AUDIO_EXTENSIONS = (".wav", ".mp3", ".ogg", ".m4a", ".webm", ".flac")
 MAX_TTS_CHARS = 1200
-VOICE_TEMP_DIR = os.environ.get("ASTRA_VOICE_TMP_DIR", "/tmp/opencode/astra-voice")
+VOICE_TEMP_DIR = os.environ.get(
+    "ASTRA_VOICE_TMP_DIR", os.path.join(tempfile.gettempdir(), "finvora-voice")
+)
 
 _STT_CANDIDATES = (
     ("whisper.cpp", ("whisper-cli", "whisper-cpp")),
