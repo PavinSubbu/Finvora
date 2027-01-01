@@ -200,13 +200,18 @@ try:
     check(public_table_exists is not None, "public.expenses remains present")
     check(user_id_nullable == "NO", "PostgreSQL expenses.user_id is NOT NULL after migrations")
 
+    expected_db_label = (
+        "PostgreSQL (Neon)"
+        if "neon.tech" in (urlsplit(BASE_URL).hostname or "").lower()
+        else "PostgreSQL"
+    )
     response = client.get("/healthz")
     check(
         response.status_code == 200
         and response.get_json()
         == {
             "status": "ok",
-            "database": "PostgreSQL (Neon)",
+            "database": expected_db_label,
             "connection": "healthy",
         },
         "health check returns expected PostgreSQL payload",

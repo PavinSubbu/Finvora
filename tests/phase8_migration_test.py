@@ -127,8 +127,18 @@ check(
 )
 user_id_col = [row for row in conn.execute("PRAGMA table_info(expenses)") if row[1] == "user_id"][0]
 check(user_id_col[3] == 1, "fresh migration enforces expenses.user_id NOT NULL")
+def get_alembic_head():
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    cfg = Config(str(ROOT / "migrations" / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    return ScriptDirectory.from_config(cfg).get_current_head()
+
+
+EXPECTED_HEAD = get_alembic_head()
 revision = conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-check(revision == "0009_phase12_final", "fresh migration records head revision")
+check(revision == EXPECTED_HEAD, f"fresh migration records head revision ({EXPECTED_HEAD})")
 conn.close()
 
 result = flask(fresh_db, "db", "downgrade", "base")
@@ -176,14 +186,21 @@ conn.close()
 
 # A public registrant must never inherit legacy expenses.
 public_script = (
-    "from app import create_app\nfrom app.extensions import db\nfrom types import SimpleNamespace\nm = SimpleNamespace(app=create_app(), db=db)\n"
-    "from app.models import User\n"
-    "with m.app.app_context():\n"
-    "    u = User(full_name='Public Registrant', email='public@example.com', is_active=True, email_verified=False)\n"
-    "    u.set_password('PublicPass123')\n"
-    "    m.db.session.add(u)\n"
-    "    m.db.session.commit()\n"
-    "    print(u.id)\n"
+    "from app import create_app\nfrom app.extensions import db\n"
+    "from datetime import datetime\nfrom sqlalchemy import text\n"
+    "from werkzeug.security import generate_password_hash\n"
+    "app = create_app()\n"
+    "with app.app_context():\n"
+    "    now = datetime(2026, 12, 1, 10, 0, 0)\n"
+    "    db.session.execute(\n"
+    "        text('INSERT INTO users (full_name, email, password_hash, created_at, updated_at, is_active, email_verified, currency, theme, session_version) '\n"
+    "             'VALUES (:fn, :em, :ph, :ca, :ua, :ia, :ev, :cu, :th, :sv)'),\n"
+    "        {'fn': 'Public Registrant', 'em': 'public@example.com', 'ph': generate_password_hash('PublicPass123', method='scrypt'),\n"
+    "         'ca': now, 'ua': now, 'ia': True, 'ev': False, 'cu': 'INR', 'th': 'light', 'sv': 1},\n"
+    "    )\n"
+    "    db.session.commit()\n"
+    "    uid = db.session.execute(text(\"SELECT id FROM users WHERE email='public@example.com'\")).scalar()\n"
+    "    print(uid)\n"
 )
 result = run_cmd([sys.executable, "-c", public_script], legacy_db)
 check(result.returncode == 0, "a public user can register after revision 0001")
@@ -283,8 +300,8 @@ check(
     "revision 0002 enforces user_id NOT NULL",
 )
 check(
-    conn.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0009_phase12_final",
-    "legacy database reaches head revision",
+    conn.execute("SELECT version_num FROM alembic_version").fetchone()[0] == EXPECTED_HEAD,
+    f"legacy database reaches head revision ({EXPECTED_HEAD})",
 )
 conn.close()
 

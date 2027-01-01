@@ -1708,7 +1708,13 @@ conn = sqlite3.connect(migration_db)
 revision = conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
 tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 expense_cols = {row[1] for row in conn.execute("PRAGMA table_info('expenses')")}
-check(revision == "0009_phase12_final", "migration head is 0009_phase12_final")
+from alembic.config import Config as _AlembicConfig
+from alembic.script import ScriptDirectory as _ScriptDirectory
+
+_alembic_cfg = _AlembicConfig(str(ROOT / "migrations" / "alembic.ini"))
+_alembic_cfg.set_main_option("script_location", str(ROOT / "migrations"))
+_expected_head = _ScriptDirectory.from_config(_alembic_cfg).get_current_head()
+check(revision == _expected_head, f"migration head is {_expected_head}")
 check(
     {
         "ai_transaction_previews",

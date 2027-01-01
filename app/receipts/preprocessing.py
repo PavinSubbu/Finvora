@@ -19,12 +19,14 @@ except Exception:
     CV2_AVAILABLE = False
 
 try:
-    import pymupdf
+    import pypdfium2 as pdfium
 
-    PYMUPDF_AVAILABLE = True
+    PDF_AVAILABLE = True
+    PDF_ENGINE = "pypdfium2"
 except Exception:
-    pymupdf = None
-    PYMUPDF_AVAILABLE = False
+    pdfium = None
+    PDF_AVAILABLE = False
+    PDF_ENGINE = "none"
 
 
 @dataclass
@@ -283,14 +285,23 @@ def prepare_receipt_pages(
         finally:
             Image.MAX_IMAGE_PIXELS = original_max
 
-    if not PYMUPDF_AVAILABLE:
+    if not PDF_AVAILABLE:
         raise RuntimeError(
-            "PDF receipt scanning requires PyMuPDF, which is not installed in this environment."
+            "PDF receipt scanning requires pypdfium2, which is not installed in this environment."
         )
 
-    doc = pymupdf.open(stream=data, filetype="pdf")
     try:
-        total_pages = doc.page_count
+        doc = pdfium.PdfDocument(data)
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "password" in msg:
+            raise ValueError("Password-protected PDFs cannot be scanned. Remove the password and try again.") from exc
+        raise ValueError("Could not read the uploaded PDF. It may be corrupted or encrypted.") from exc
+
+    try:
+        total_pages = len(doc)
+        if total_pages <= 0:
+            raise ValueError("The uploaded PDF contains no pages.")
         warnings: List[str] = []
         pages_to_process = min(total_pages, config.max_pdf_pages)
         if total_pages > config.max_pdf_pages:
@@ -299,27 +310,37 @@ def prepare_receipt_pages(
             )
         pages: List[PreparedPage] = []
         for idx in range(pages_to_process):
-            page = doc.load_page(idx)
-            embedded = (page.get_text("text") or "").strip()
-            rect = page.rect
-            zoom = config.pdf_render_dpi / 72.0
-            pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
-            pil_image = Image.open(BytesIO(pix.tobytes("png")))
-            # If substantial clean embedded text exists, skip heavy thresholding.
-            if len(embedded) >= 40:
-                pages.append(
-                    PreparedPage(
-                        image=pil_image,
-                        embedded_text=embedded,
-                        width=int(rect.width),
-                        height=int(rect.height),
+            page = doc[idx]
+            textpage = None
+            bitmap = None
+            try:
+                textpage = page.get_textpage()
+                embedded = (textpage.get_text_range() or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+                width, height = page.get_size()
+                zoom = config.pdf_render_dpi / 72.0
+                bitmap = page.render(scale=zoom)
+                pil_image = bitmap.to_pil().convert("RGB")
+                # If substantial clean embedded text exists, skip heavy thresholding.
+                if len(embedded) >= 40:
+                    pages.append(
+                        PreparedPage(
+                            image=pil_image,
+                            embedded_text=embedded,
+                            width=int(width),
+                            height=int(height),
+                        )
                     )
-                )
-            else:
-                prepared = preprocess_image(pil_image, profile=profile)
-                prepared.embedded_text = embedded
-                pages.append(prepared)
-                warnings.extend(prepared.warnings)
+                else:
+                    prepared = preprocess_image(pil_image, profile=profile)
+                    prepared.embedded_text = embedded
+                    pages.append(prepared)
+                    warnings.extend(prepared.warnings)
+            finally:
+                if bitmap is not None:
+                    bitmap.close()
+                if textpage is not None:
+                    textpage.close()
+                page.close()
         return pages, total_pages, warnings
     finally:
         doc.close()

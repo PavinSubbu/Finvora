@@ -38,7 +38,14 @@ def _num(value):
 
 
 def _discretionary_set(user_id):
-    pref = AIAlertPreference.query.filter_by(user_id=user_id).first()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    pref = (
+        snap.alert_preference
+        if snap is not None
+        else AIAlertPreference.query.filter_by(user_id=user_id).first()
+    )
     if pref is None:
         return set(DEFAULT_DISCRETIONARY_CATEGORIES)
     return set(parse_discretionary_categories(pref.discretionary_categories_json))
@@ -55,58 +62,67 @@ def _month_bounds(year, month, today=None):
 
 
 def _month_metrics(user_id, year, month, today, discretionary_set, limited=True):
+    from app.ai.request_snapshot import get_request_snapshot
+
     start, end, partial = _month_bounds(year, month, today if limited else None)
-    income = q2(
-        db.session.query(db.func.coalesce(db.func.sum(Income.amount), 0))
-        .filter(
-            Income.user_id == user_id,
-            Income.income_date >= start,
-            Income.income_date <= end,
-            Income.income_status == "received",
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        income = snap.received_income_total(start, end)
+        expense_rows = snap.expense_rows(start, end)
+        debt_paid = snap.debt_payments_total(start, end)
+        contributions, withdrawals = snap.savings_flows_between(start, end)
+    else:
+        income = q2(
+            db.session.query(db.func.coalesce(db.func.sum(Income.amount), 0))
+            .filter(
+                Income.user_id == user_id,
+                Income.income_date >= start,
+                Income.income_date <= end,
+                Income.income_status == "received",
+            )
+            .scalar()
         )
-        .scalar()
-    )
-    expense_rows = (
-        db.session.query(Expense.amount, Expense.category)
-        .filter(
-            Expense.user_id == user_id,
-            Expense.date >= start,
-            Expense.date <= end,
+        expense_rows = (
+            db.session.query(Expense.amount, Expense.category)
+            .filter(
+                Expense.user_id == user_id,
+                Expense.date >= start,
+                Expense.date <= end,
+            )
+            .all()
         )
-        .all()
-    )
+        debt_paid = q2(
+            db.session.query(db.func.coalesce(db.func.sum(DebtPayment.amount), 0))
+            .filter(
+                DebtPayment.user_id == user_id,
+                DebtPayment.payment_date >= start,
+                DebtPayment.payment_date <= end,
+            )
+            .scalar()
+        )
+        savings_rows = (
+            db.session.query(SavingsTransaction.amount, SavingsTransaction.transaction_type)
+            .filter(
+                SavingsTransaction.user_id == user_id,
+                SavingsTransaction.transaction_date >= start,
+                SavingsTransaction.transaction_date <= end,
+            )
+            .all()
+        )
+        contributions = q2(
+            sum(
+                (q2(a) for a, t in savings_rows if t == "contribution"),
+                ZERO,
+            )
+        )
+        withdrawals = q2(
+            sum((q2(a) for a, t in savings_rows if t == "withdrawal"), ZERO)
+        )
     expenses = q2(sum((q2(a) for a, _ in expense_rows), ZERO))
     discretionary = q2(
         sum((q2(a) for a, c in expense_rows if (c or "Others") in discretionary_set), ZERO)
     )
     essential = q2(expenses - discretionary)
-    debt_paid = q2(
-        db.session.query(db.func.coalesce(db.func.sum(DebtPayment.amount), 0))
-        .filter(
-            DebtPayment.user_id == user_id,
-            DebtPayment.payment_date >= start,
-            DebtPayment.payment_date <= end,
-        )
-        .scalar()
-    )
-    savings_rows = (
-        db.session.query(SavingsTransaction.amount, SavingsTransaction.transaction_type)
-        .filter(
-            SavingsTransaction.user_id == user_id,
-            SavingsTransaction.transaction_date >= start,
-            SavingsTransaction.transaction_date <= end,
-        )
-        .all()
-    )
-    contributions = q2(
-        sum(
-            (q2(a) for a, t in savings_rows if t == "contribution"),
-            ZERO,
-        )
-    )
-    withdrawals = q2(
-        sum((q2(a) for a, t in savings_rows if t == "withdrawal"), ZERO)
-    )
     net_savings = q2(contributions - withdrawals)
     recorded_cash_flow = q2(income - expenses - debt_paid)
     savings_rate = round(float(recorded_cash_flow / income * 100), 2) if income > 0 else None
@@ -220,10 +236,17 @@ def savings_intelligence(user_id, today=None, include_trend=True):
     ]
 
     # Goals and contributions.
-    goals = SavingsGoal.query.filter_by(user_id=user_id, status="active").order_by(
-        SavingsGoal.priority.asc(), SavingsGoal.id.asc()
-    ).all()
-    all_transactions = SavingsTransaction.query.filter_by(user_id=user_id).all()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        goals = [g for g in snap.savings_goals if g.status == "active"]
+        all_transactions = snap.savings_transactions_full
+    else:
+        goals = SavingsGoal.query.filter_by(user_id=user_id, status="active").order_by(
+            SavingsGoal.priority.asc(), SavingsGoal.id.asc()
+        ).all()
+        all_transactions = SavingsTransaction.query.filter_by(user_id=user_id).all()
     tx_by_goal = defaultdict(list)
     for tx in all_transactions:
         tx_by_goal[tx.goal_id].append(tx)

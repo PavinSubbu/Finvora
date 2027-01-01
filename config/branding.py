@@ -2,6 +2,6 @@
 
 APP_NAME = "Finvora"
 AI_NAME = "Finvora AI"
-APP_TAGLINE = "Your Money. Your Intelligence."
+APP_TAGLINE = "Money in Motion"
 APP_SLUG = "finvora"
 REPO_NAME = "Finvora"

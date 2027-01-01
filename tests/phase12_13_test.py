@@ -280,10 +280,11 @@ try:
     rev = conn.execute("SELECT version_num FROM alembic_version").fetchone()[0]
     tabs = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     conn.close()
-    check(rev == "0009_phase12_final", "migration head is 0009_phase12_final", rev)
+    check(rev == "0009_phase12_final", "revision at step is 0009_phase12_final", rev)
     check({"statement_imports", "statement_transactions", "recurring_decisions"} <= tabs, "Phase 12 tables created")
     check(fcli("db", "downgrade", "0008_phase11_receipts").returncode == 0, "downgrade 0009 -> 0008 succeeds")
     check(fcli("db", "upgrade", "0009_phase12_final").returncode == 0, "re-upgrade to 0009 succeeds")
+    check(fcli("db", "upgrade", "head").returncode == 0, "upgrade 0009 -> head succeeds")
 
     if EXPENSES_SHA_BEFORE is not None:
         check(hashlib.sha256(EXPENSES_DB.read_bytes()).hexdigest() == EXPENSES_SHA_BEFORE, "repository expenses.db untouched")

@@ -511,6 +511,9 @@ def income_add():
                 request.form,
                 {},
             )
+        from app.utils.orb_events import queue_orb_event
+
+        queue_orb_event("finvora:income-added", label="Income recorded")
         flash(f'Added income "{cleaned["title"]}".', "success")
         return redirect(url_for("phase9.income_page"))
 
@@ -823,6 +826,9 @@ def savings_add():
                 request.form,
                 {},
             )
+        from app.utils.orb_events import queue_orb_event
+
+        queue_orb_event("finvora:financial-data-updated", label="Savings goal created")
         flash(f'Created savings goal "{goal.goal_name}".', "success")
         return redirect(url_for("phase9.savings_page"))
 
@@ -969,11 +975,17 @@ def savings_transaction(goal_id):
         transaction_date=tx_date,
         notes=notes or "",
     )
+    was_completed = goal.status == "completed" or (
+        q2(goal.target_amount) > ZERO and current_saved >= q2(goal.target_amount)
+    )
     new_saved = q2(
         current_saved + amount if tx_type == "contribution" else current_saved - amount
     )
+    target_dec = q2(goal.target_amount)
+    prev_pct = float(min((max(current_saved, ZERO) / target_dec) * Decimal("100"), Decimal("100"))) if target_dec > ZERO else 0.0
+    next_pct = float(min((max(new_saved, ZERO) / target_dec) * Decimal("100"), Decimal("100"))) if target_dec > ZERO else 0.0
     if goal.status != "archived":
-        if new_saved >= q2(goal.target_amount):
+        if new_saved >= target_dec:
             goal.status = "completed"
         elif goal.status == "completed":
             goal.status = "active"
@@ -985,6 +997,26 @@ def savings_transaction(goal_id):
         db.session.rollback()
         flash("Could not save savings transaction due to a database error.", "danger")
         return redirect(url_for("phase9.savings_page"))
+    from app.utils.orb_events import queue_orb_event
+
+    just_completed = (not was_completed) and (goal.status == "completed") and (tx_type == "contribution")
+    if tx_type == "contribution":
+        queue_orb_event(
+            "finvora:savings-contributed",
+            label="Savings progress updated",
+            prevPct=prev_pct,
+            nextPct=next_pct,
+        )
+        if just_completed:
+            queue_orb_event(
+                "finvora:goal-completed",
+                label="Savings goal achieved!",
+                goalName=goal.goal_name,
+                prevPct=prev_pct,
+                nextPct=100.0,
+            )
+    else:
+        queue_orb_event("finvora:financial-data-updated", label="Savings balance updated", prevPct=prev_pct, nextPct=next_pct)
     label = "Contribution" if tx_type == "contribution" else "Withdrawal"
     flash(f"{label} of ₹{amount:,.2f} recorded for {goal.goal_name}.", "success")
     return redirect(url_for("phase9.savings_page"))
@@ -2411,7 +2443,8 @@ def report_download():
             mimetype = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             extension = "xlsx"
         else:
-            content = build_report_csv(report_data)
+            csv_text = build_report_csv(report_data)
+            content = csv_text.encode("utf-8") if isinstance(csv_text, str) else csv_text
             mimetype = "text/csv; charset=utf-8"
             extension = "csv"
     except (SQLAlchemyError, ValueError):
@@ -2424,6 +2457,7 @@ def report_download():
         mimetype=mimetype,
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Content-Type-Options": "nosniff",
             "Cache-Control": "no-store",
         },
     )

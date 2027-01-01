@@ -1,0 +1,146 @@
+{
+  "tesseract_cmd": "/home/pavin/AstraFinance-AI/.local/tesseract/tesseract",
+  "status": {
+    "enabled": true,
+    "persist_files": true,
+    "available": true,
+    "engine": "tesseract",
+    "version": "5.5.0",
+    "installed_languages": [
+      "eng",
+      "osd",
+      "tam"
+    ],
+    "supported_languages": [
+      "eng",
+      "tam",
+      "eng+tam"
+    ],
+    "default_language": "eng",
+    "opencv_available": true,
+    "pillow_available": true,
+    "pymupdf_available": true,
+    "max_upload_mb": 10,
+    "max_image_mb": 10,
+    "max_pdf_mb": 15,
+    "max_pdf_pages": 5,
+    "cloud_ocr": false,
+    "local_only": true,
+    "message": "Local Tesseract 5.5.0 ready (offline, no cloud OCR)."
+  },
+  "cases": [
+    {
+      "case": "clear_inr_receipt",
+      "expected_total": "110.25",
+      "extracted_total": "110.25",
+      "matched": true,
+      "confidence": 95.8,
+      "parsed_date": "2026-12-15",
+      "merchant": "FRESH MART SUPERMARKET",
+      "currency": "INR",
+      "subtotal": "105.00",
+      "tax": "5.25",
+      "discount": "",
+      "warnings": [
+        "Image looks overexposed or very faint."
+      ]
+    },
+    {
+      "case": "low_res_receipt",
+      "expected_total": "180.00",
+      "extracted_total": "180.00",
+      "matched": true,
+      "confidence": 95.8,
+      "parsed_date": "2026-12-20",
+      "merchant": "CAFE AROMA",
+      "currency": "INR",
+      "subtotal": "",
+      "tax": "",
+      "discount": "",
+      "warnings": [
+        "Low-resolution image detected; OCR accuracy may be reduced.",
+        "Image looks overexposed or very faint."
+      ]
+    },
+    {
+      "case": "rotated_90_receipt",
+      "expected_total": "250.00",
+      "extracted_total": "",
+      "matched": false,
+      "confidence": 34.1,
+      "parsed_date": "",
+      "merchant": "(Co) (o)",
+      "currency": "INR",
+      "subtotal": "",
+      "tax": "",
+      "discount": "",
+      "warnings": [
+        "Low-resolution image detected; OCR accuracy may be reduced.",
+        "Image looks overexposed or very faint."
+      ]
+    },
+    {
+      "case": "usd_currency_receipt",
+      "expected_total": "12.50",
+      "extracted_total": "12.50",
+      "matched": true,
+      "confidence": 95.8,
+      "parsed_date": "2026-12-18",
+      "merchant": "TECH SUPPLIES LLC",
+      "currency": "USD",
+      "subtotal": "",
+      "tax": "",
+      "discount": "",
+      "warnings": [
+        "Image looks overexposed or very faint."
+      ]
+    },
+    {
+      "case": "discounted_receipt",
+      "expected_total": "450.00",
+      "extracted_total": "450.00",
+      "matched": true,
+      "confidence": 95.2,
+      "parsed_date": "2026-12-05",
+      "merchant": "BOOK HOUSE",
+      "currency": "INR",
+      "subtotal": "",
+      "tax": "",
+      "discount": "",
+      "warnings": [
+        "Image looks overexposed or very faint."
+      ]
+    },
+    {
+      "case": "multiple_totals_receipt",
+      "expected_total": "882.00",
+      "extracted_total": "882.00",
+      "matched": true,
+      "confidence": 95.9,
+      "parsed_date": "2026-12-10",
+      "merchant": "GRAND HOTEL DINING",
+      "currency": "INR",
+      "subtotal": "800.00",
+      "tax": "42.00",
+      "discount": "",
+      "warnings": [
+        "Image looks overexposed or very faint."
+      ]
+    },
+    {
+      "case": "invalid_corrupt_png",
+      "rejected": true,
+      "detail": "ReceiptValidationError: Could not decode the uploaded image. Try a JPG or PNG file."
+    },
+    {
+      "case": "unsupported_exe",
+      "rejected": true,
+      "detail": "ReceiptValidationError: Unsupported file type. Upload JPG, PNG, WEBP, BMP, TIFF, or PDF receipts."
+    },
+    {
+      "case": "empty_file",
+      "rejected": true,
+      "detail": "ReceiptValidationError: The uploaded file is empty."
+    }
+  ]
+}

@@ -1,12 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Finvora">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Finvora logo">
   <defs>
-    <linearGradient id="finvoraGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1d4ed8"/>
-      <stop offset="55%" stop-color="#2563eb"/>
-      <stop offset="100%" stop-color="#10b981"/>
+    <linearGradient id="fvBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="52%" stop-color="#5645DA"/>
+      <stop offset="100%" stop-color="#0EA5A4"/>
     </linearGradient>
+    <linearGradient id="fvRibbonTop" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#75CFFF"/>
+      <stop offset="100%" stop-color="#52E5C2"/>
+    </linearGradient>
+    <linearGradient id="fvRibbonMid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E0E7FF"/>
+      <stop offset="100%" stop-color="#FFAA89"/>
+    </linearGradient>
+    <radialGradient id="fvSheen" cx="28%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="url(#finvoraGrad)"/>
-  <path d="M38 30h56l-6 16H55v16h29l-5 15H55v25H38V30z" fill="#ffffff"/>
-  <circle cx="88" cy="88" r="9" fill="#a7f3d0" opacity="0.95"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#fvBg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#fvSheen)"/>
+  <!-- Flowing F Ribbon Spine -->
+  <path d="M40 96V42c0-7.73 6.27-14 14-14h38c3.31 0 6 2.69 6 6v4c0 3.31-2.69 6-6 6H56c-1.1 0-2 .9-2 2v50c0 3.31-2.69 6-6 6h-2c-3.31 0-6-2.69-6-6z" fill="url(#fvRibbonTop)"/>
+  <!-- Motion Wave Crossbar -->
+  <path d="M48 62c10-6 20 6 32 0l4-2c3.05-1.52 6.64.69 6.64 4.1 0 2.02-1.14 3.87-2.95 4.77l-4.2 2.1c-12.2 6.1-22.2-5.9-33.49-.27V62z" fill="url(#fvRibbonMid)"/>
+  <!-- Specular Orb Accent -->
+  <circle cx="91" cy="88" r="8" fill="#52E5C2" opacity="0.92"/>
+  <circle cx="88.5" cy="85.5" r="2.6" fill="#FFFFFF" opacity="0.85"/>
 </svg>

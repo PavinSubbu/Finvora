@@ -41,6 +41,22 @@ def _severity_from_ratio(ratio):
 
 
 def _load_rows(user_id, end_date):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return [
+            {
+                "id": r["id"],
+                "date": r["date"],
+                "amount": r["amount"],
+                "category": r["category"],
+                "title": r["title"],
+                "description": r["description"],
+            }
+            for r in snap.expenses
+            if r["date"] <= end_date
+        ]
     rows = (
         Expense.query.filter(
             Expense.user_id == user_id,
@@ -63,10 +79,13 @@ def _load_rows(user_id, end_date):
 
 
 def _quartiles(values):
-    ordered = sorted(float(v) for v in values)
+    """Compute (Q1, Q3) using exact Decimal arithmetic without float drift."""
+    ordered = sorted(q2(v) for v in values)
     if not ordered:
         return None, None
     n = len(ordered)
+    if n == 1:
+        return ordered[0], ordered[0]
     mid = n // 2
     if n % 2 == 0:
         lower = ordered[:mid]
@@ -74,7 +93,7 @@ def _quartiles(values):
     else:
         lower = ordered[: mid + 1]
         upper = ordered[mid:]
-    return median(lower), median(upper)
+    return q2(median(lower)), q2(median(upper))
 
 
 def _large_expense_candidate(row, prior_rows):
@@ -83,7 +102,7 @@ def _large_expense_candidate(row, prior_rows):
     ]
     if len(prior_same_category) < MIN_CATEGORY_SAMPLE:
         return None
-    amounts = [item["amount"] for item in prior_same_category]
+    amounts = [q2(item["amount"]) for item in prior_same_category]
     med = q2(median(amounts))
     if med <= 0:
         return None
@@ -96,7 +115,7 @@ def _large_expense_candidate(row, prior_rows):
     else:
         q1, q3 = _quartiles(amounts)
         iqr = q2(q3 - q1) if q1 is not None and q3 is not None else ZERO
-        if iqr > 0:
+        if q3 is not None and iqr > 0:
             method = "median_iqr"
             threshold = q2(q3 + Decimal("1.5") * iqr)
         else:
@@ -349,6 +368,11 @@ def _recurring_price_candidates(user_id, rows, month_start, today):
 
 
 def _decision_map(user_id):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return snap.anomaly_decisions
     rows = AIAnomalyDecision.query.filter_by(user_id=user_id).all()
     return {row.alert_fingerprint: row for row in rows}
 

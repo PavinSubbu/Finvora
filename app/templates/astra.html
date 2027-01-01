@@ -132,7 +132,7 @@
               <i class="bi bi-cloud-slash" aria-hidden="true"></i>
               <span id="astraCloudStatusText">{{ status.cloud_label }}</span>
             </span>
-            <span class="astra-status-pill astra-status-phase" id="astraPhaseStatus" title="Live Finvora AI state">
+            <span class="astra-status-pill astra-status-phase {% if status.status_label == status.label %}d-none{% endif %}" id="astraPhaseStatus" title="Live Finvora AI state">
               <i class="bi bi-broadcast" aria-hidden="true"></i>
               <span id="astraPhaseStatusText">{{ status.status_label }}</span>
             </span>
@@ -257,7 +257,7 @@
       </div>
       <form id="astraComposerForm" class="astra-composer" autocomplete="off">
         <label for="astraInput" class="visually-hidden">Message Finvora AI</label>
-        <textarea id="astraInput" class="astra-input" rows="1" maxlength="{{ astra_bootstrap.maxMessageChars }}" placeholder="Message Finvora AI… or type / for commands" aria-label="Message Finvora AI"></textarea>
+        <textarea id="astraInput" class="astra-input" rows="1" maxlength="{{ astra_bootstrap.maxMessageChars }}" placeholder="Message Finvora AI… or type / for commands" aria-label="Message Finvora AI" role="combobox" aria-autocomplete="list" aria-controls="astraCommandMenu" aria-expanded="false"></textarea>
         <div class="astra-composer-actions">
           <span class="astra-local-note"><i class="bi bi-cpu" aria-hidden="true"></i> Local AI</span>
           <button type="button" id="astraVoiceBtn" class="astra-icon-btn astra-voice-btn" aria-label="Record voice message" title="Record voice message (local only)">

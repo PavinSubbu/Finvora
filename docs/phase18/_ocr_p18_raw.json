@@ -1,0 +1,103 @@
+[
+  {
+    "case": "clear_inr_0deg",
+    "expected": "110.25",
+    "extracted": "110.25",
+    "ok": true,
+    "conf": 95.8,
+    "date": "2026-12-15",
+    "merchant": "FRESH MART SUPERMARKET",
+    "ocr_warnings": []
+  },
+  {
+    "case": "low_res_receipt",
+    "expected": "180.00",
+    "extracted": "180.00",
+    "ok": true,
+    "conf": 95.8,
+    "date": "2026-12-20",
+    "merchant": "CAFE AROMA",
+    "ocr_warnings": []
+  },
+  {
+    "case": "rotated_90_receipt",
+    "expected": "250.00",
+    "extracted": "250.00",
+    "ok": true,
+    "conf": 96.0,
+    "date": "2026-12-22",
+    "merchant": "CITY PHARMACY",
+    "ocr_warnings": [
+      "Auto-rotated page 1 by 90\u00b0 to improve OCR readability."
+    ]
+  },
+  {
+    "case": "rotated_180_receipt",
+    "expected": "320.00",
+    "extracted": "320.00",
+    "ok": true,
+    "conf": 95.6,
+    "date": "2026-12-21",
+    "merchant": "METRO BAKERY",
+    "ocr_warnings": [
+      "Auto-rotated page 1 by 180\u00b0 to improve OCR readability."
+    ]
+  },
+  {
+    "case": "rotated_270_receipt",
+    "expected": "415.00",
+    "extracted": "415.00",
+    "ok": true,
+    "conf": 95.9,
+    "date": "2026-12-19",
+    "merchant": "GREEN GROCER",
+    "ocr_warnings": [
+      "Auto-rotated page 1 by 270\u00b0 to improve OCR readability."
+    ]
+  },
+  {
+    "case": "usd_currency_receipt",
+    "expected": "12.50",
+    "extracted": "12.50",
+    "ok": true,
+    "conf": 95.8,
+    "date": "2026-12-18",
+    "merchant": "TECH SUPPLIES LLC",
+    "ocr_warnings": []
+  },
+  {
+    "case": "discounted_receipt",
+    "expected": "450.00",
+    "extracted": "450.00",
+    "ok": true,
+    "conf": 95.2,
+    "date": "2026-12-05",
+    "merchant": "BOOK HOUSE",
+    "ocr_warnings": []
+  },
+  {
+    "case": "multiple_totals_receipt",
+    "expected": "882.00",
+    "extracted": "882.00",
+    "ok": true,
+    "conf": 95.9,
+    "date": "2026-12-10",
+    "merchant": "GRAND HOTEL DINING",
+    "ocr_warnings": []
+  },
+  {
+    "case": "invalid_corrupt_png",
+    "ok": true,
+    "rejected_by": "ReceiptValidationError"
+  },
+  {
+    "case": "unsupported_exe",
+    "ok": true,
+    "rejected_by": "ReceiptValidationError"
+  },
+  {
+    "case": "empty_file",
+    "ok": true,
+    "rejected_by": "ReceiptValidationError"
+  }
+]

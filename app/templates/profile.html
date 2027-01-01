@@ -2,22 +2,27 @@
 {% block title %}Profile | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Profile</h2>
-      <p class="page-subtitle mb-0">Manage your personal info, preferences, and account security.</p>
+  <header class="fv-page-hero" aria-label="Profile header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon" aria-hidden="true"><i class="bi bi-person-circle"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-shield-lock"></i> Account Identity</span>
+        <h2 class="page-title">Profile</h2>
+        <p class="page-subtitle">Manage your personal details, currency, Aurora theme, and session security.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2">
+    <div class="fv-page-hero-actions">
+      <a href="{{ url_for('settings_page') }}" class="btn btn-outline-primary"><i class="bi bi-sliders me-1"></i>Settings</a>
       <a href="{{ url_for('change_password') }}" class="btn btn-outline-secondary"><i class="bi bi-key me-1"></i>Change Password</a>
     </div>
-  </div>
+  </header>
 
   <section class="row g-4 mb-4">
     <div class="col-12 col-lg-4">
       <div class="saas-card h-100 text-center profile-summary-card">
         <div class="profile-avatar-lg mx-auto mb-3">{{ current_user.initials }}</div>
         <h3 class="fw-bold mb-1">{{ current_user.full_name }}</h3>
-        <p class="text-muted mb-3">{{ current_user.email }}</p>
+        <p class="text-muted mb-3 text-break profile-email-display">{{ current_user.email }}</p>
         {% if is_guest_demo %}
           <span class="badge bg-info-subtle text-info-emphasis">Guest demo session</span>
         {% elif current_user.email_verified %}
@@ -57,8 +62,8 @@
               {% if errors.get('full_name') %}<div class="invalid-feedback">{{ errors['full_name'] }}</div>{% endif %}
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold">Email Address</label>
-              <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+              <label for="profileEmail" class="form-label fw-semibold">Email Address</label>
+              <input type="email" class="form-control" id="profileEmail" value="{{ current_user.email }}" disabled>
               <div class="form-text">Email changes require a separate verification process.</div>
             </div>
             <div class="col-12 col-sm-6">
@@ -86,6 +91,21 @@
         </form>
       </div>
 
+      <div class="saas-card mb-4">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Aurora Color Theme</h3>
+          <p class="card-subtitle mb-0">Switch instantly between 6 inclusive palettes across light and dark modes.</p>
+        </div>
+        <div class="fv-theme-grid" role="group" aria-label="Choose Finvora theme on profile">
+          <button type="button" class="fv-theme-swatch" data-set-fv-theme="aurora" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#5645DA;"></span><span class="fv-swatch-dot" style="background:#52E5C2;"></span></span><strong>Aurora</strong></button>
+          <button type="button" class="fv-theme-swatch" data-set-fv-theme="ocean" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0B5FB8;"></span><span class="fv-swatch-dot" style="background:#22D3EE;"></span></span><strong>Ocean</strong></button>
+          <button type="button" class="fv-theme-swatch" data-set-fv-theme="forest" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0F6E56;"></span><span class="fv-swatch-dot" style="background:#6EE7B7;"></span></span><strong>Forest</strong></button>
+          <button type="button" class="fv-theme-swatch" data-set-fv-theme="sunset" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#B83A14;"></span><span class="fv-swatch-dot" style="background:#FFAA89;"></span></span><strong>Sunset</strong></button>
+          <button type="button" class="fv-theme-swatch" data-set-fv-theme="midnight" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#4338CA;"></span><span class="fv-swatch-dot" style="background:#A78BFA;"></span></span><strong>Midnight</strong></button>
+          <button type="button" class="fv-theme-swatch" data-set-fv-theme="minimal" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#1E293B;"></span><span class="fv-swatch-dot" style="background:#94A3B8;"></span></span><strong>Minimal</strong></button>
+        </div>
+      </div>
+
       <div class="saas-card">
         <div class="card-header-bar">
           <h3 class="card-title mb-1">Session Security</h3>
@@ -94,7 +114,7 @@
         <form method="post" action="{{ url_for('logout_all') }}" class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="small text-muted">This invalidates all active sessions, including this one. You will need to sign in again.</div>
-          <button type="submit" class="btn btn-outline-danger text-nowrap"><i class="bi bi-box-arrow-right me-1"></i>Logout from All Devices</button>
+          <button type="submit" class="btn btn-outline-danger text-nowrap"><i class="bi bi-box-arrow-right me-1"></i>Sign Out of All Devices</button>
         </form>
       </div>
     </div>

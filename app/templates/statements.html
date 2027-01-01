@@ -3,27 +3,48 @@
 {% block title %}Bank Statement Import | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1"><i class="bi bi-file-earmark-spreadsheet text-primary me-2"></i>Bank Statement Import</h2>
-      <p class="page-subtitle mb-0">Import HDFC, ICICI, SBI, Axis, Kotak or generic CSV / text-based PDF statements with automatic classification and duplicate checks.</p>
+  <header class="fv-page-hero" aria-label="Bank statement import header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-ocr" aria-hidden="true"><i class="bi bi-file-earmark-spreadsheet"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-shield-check"></i> Duplicate-Safe Atomic Import</span>
+        <h2 class="page-title">Bank Statement Import</h2>
+        <p class="page-subtitle">Import CSV or text-based PDF bank statements with automatic categorization and duplicate detection.</p>
+        <div class="fv-bank-pills mt-2" aria-label="Supported bank formats">
+          <span class="fv-bank-pill">HDFC</span>
+          <span class="fv-bank-pill">ICICI</span>
+          <span class="fv-bank-pill">SBI</span>
+          <span class="fv-bank-pill">Axis</span>
+          <span class="fv-bank-pill">Kotak</span>
+          <span class="fv-bank-pill">Generic CSV / PDF</span>
+        </div>
+      </div>
     </div>
-    <div class="d-flex gap-2">
-      <a href="{{ url_for('expenses_page') }}" class="btn btn-outline-secondary btn-sm">Expenses</a>
-      <a href="{{ url_for('phase9.income_page') }}" class="btn btn-outline-secondary btn-sm">Income</a>
+    <div class="fv-page-hero-actions">
+      <a href="{{ url_for('expenses_page') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-receipt me-1"></i>Expenses</a>
+      <a href="{{ url_for('phase9.income_page') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-cash-stack me-1"></i>Income</a>
     </div>
-  </div>
+  </header>
+
+  {% if is_guest_demo %}
+    <div class="alert alert-info saas-alert d-flex align-items-start gap-2 mb-4" role="alert">
+      <i class="bi bi-info-circle-fill mt-1"></i>
+      <div>
+        <strong>File uploads are disabled in Guest Demo Mode.</strong> To import your real HDFC, ICICI, SBI, Axis, Kotak, or generic CSV/PDF bank statements, <a href="{{ url_for('demo.convert_demo') }}" class="alert-link">create a free account</a>.
+      </div>
+    </div>
+  {% endif %}
 
   <div id="stmtAlertHost" class="mb-3" aria-live="polite"></div>
 
-  <section class="saas-card mb-4">
+  <section class="saas-card mb-4 {% if is_guest_demo %}demo-upload-disabled{% endif %}">
     <form id="stmtUploadForm" class="row g-3 align-items-end">
       <div class="col-12 col-md-8">
         <label for="stmtFileInput" class="form-label fw-semibold">Statement File (.csv up to 10 MB, text-based .pdf up to 15 MB)</label>
-        <input type="file" id="stmtFileInput" class="form-control" accept=".csv,.pdf,text/csv,application/pdf" required>
+        <input type="file" id="stmtFileInput" class="form-control" accept=".csv,.pdf,text/csv,application/pdf" {% if is_guest_demo %}disabled{% else %}required{% endif %}>
       </div>
       <div class="col-12 col-md-4 d-grid">
-        <button type="submit" id="stmtUploadBtn" class="btn btn-primary">
+        <button type="submit" id="stmtUploadBtn" class="btn btn-primary" {% if is_guest_demo %}disabled aria-disabled="true"{% endif %}>
           <i class="bi bi-upload me-1"></i>Upload &amp; Preview
         </button>
       </div>

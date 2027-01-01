@@ -17,7 +17,7 @@ from datetime import date
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Generate ASTRA smart alerts for local users."
+        description="Generate Finvora AI smart alerts for local users."
     )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--all", action="store_true", help="Process all active users")

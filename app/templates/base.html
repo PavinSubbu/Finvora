@@ -1,17 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="en" data-bs-theme="light" data-finvora-theme="aurora" data-privacy-mode="false">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="currency-symbol" content="{{ current_user.display_currency_symbol if current_user.is_authenticated else '₹' }}">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#5645DA">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Finvora">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" sizes="any">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/favicon.svg') }}">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon.svg') }}">
-  <title>{% block title %}Finvora{% endblock %}</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='icons/favicon-16x16.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/apple-touch-icon-180x180.png') }}">
+  <title>{% block title %}Finvora — Money in Motion{% endblock %}</title>
 
-  <script>
+  <script nonce="{{ csp_nonce }}">
     (function () {
       var serverPref = {{ (current_user.theme if current_user.is_authenticated else "light") | tojson }};
       var pref = serverPref || "light";
@@ -21,15 +28,26 @@
       }
       document.documentElement.setAttribute("data-bs-theme", resolved);
       document.documentElement.setAttribute("data-theme-pref", pref);
+      try {
+        var palette = window.localStorage.getItem("finvora_palette_v2");
+        if (palette) document.documentElement.setAttribute("data-finvora-theme", palette);
+        if (window.localStorage.getItem("finvora_privacy_mode_v2") === "1") {
+          document.documentElement.setAttribute("data-privacy-mode", "true");
+        }
+        if (window.localStorage.getItem("finvora_orb_compact_v2") === "1") {
+          document.documentElement.setAttribute("data-orb-compact", "true");
+        }
+      } catch (_e) {}
     })();
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/aurora.css') }}">
   {% block head_extra %}{% endblock %}
 </head>
 
@@ -62,7 +80,7 @@
       <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
     </a>
     <a href="{{ url_for('astra.astra_page') }}" class="sidebar-link astra-nav-link {% if active_page == 'astra' %}active{% endif %}" {% if active_page == 'astra' %}aria-current="page"{% endif %}>
-      <i class="bi bi-stars"></i><span>Finvora AI</span><span class="astra-nav-badge">AI</span>
+      <i class="bi bi-stars"></i><span>Finvora AI</span><span class="astra-nav-badge">Chat</span>
     </a>
     <a href="{{ url_for('astra_insights.insights_page') }}" class="sidebar-link {% if active_page == 'astra_insights' %}active{% endif %}" {% if active_page == 'astra_insights' %}aria-current="page"{% endif %}>
       <i class="bi bi-lightning-charge"></i><span>Finvora Insights</span>
@@ -125,45 +143,18 @@
       JavaScript is disabled. Core expense features still work, but charts and password tools need JavaScript.
     </div>
   </noscript>
-
-  {% if is_guest_demo %}
-  <script>
-    (function () {
-      var banner = document.querySelector("[data-demo-remaining]");
-      var label = document.getElementById("demoCountdown");
-      if (!banner || !label) return;
-      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
-      function render() {
-        if (secs <= 0) {
-          label.textContent = "00:00";
-          return;
-        }
-        var m = Math.floor(secs / 60);
-        var s = secs % 60;
-        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-      }
-      render();
-      setInterval(function () {
-        if (secs > 0) {
-          secs -= 1;
-          render();
-        }
-      }, 1000);
-    })();
-  </script>
-  {% endif %}
   {% if current_user.is_authenticated %}
   <div class="app-shell">
     <aside class="sidebar d-none d-lg-flex flex-column" aria-label="Sidebar Navigation">
       <div class="sidebar-brand">
         <a href="{{ url_for('home') }}" class="brand-link">
-          <span class="brand-icon"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo" width="32" height="32" style="border-radius:8px;display:block;"></span>
-          <span class="brand-text"><strong>Finvora</strong><small>Your Money. Your Intelligence.</small></span>
+          <span class="brand-icon-fv"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo" width="40" height="40"></span>
+          <span class="brand-text"><strong>Finvora</strong><small class="fv-brand-tagline">Money in Motion</small></span>
         </a>
       </div>
       {{ render_sidebar_nav(active_page) }}
       <div class="sidebar-footer">
-        <div class="env-badge"><span class="status-dot"></span><span>{% if is_guest_demo %}Guest Demo (Temporary){% else %}{{ db_backend_label }}{% endif %}</span></div>
+        <div class="env-badge"><span class="status-dot"></span><span>{% if is_guest_demo %}Guest Demo (Temporary){% else %}Private Workspace{% endif %}</span></div>
         <form method="post" action="{{ url_for('logout') }}" class="mt-2">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="sidebar-link w-100 border-0 bg-transparent">
@@ -176,8 +167,8 @@
     <div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
       <div class="offcanvas-header border-bottom">
         <a href="{{ url_for('home') }}" class="brand-link" id="mobileSidebarLabel">
-          <span class="brand-icon"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo" width="32" height="32" style="border-radius:8px;display:block;"></span>
-          <span class="brand-text"><strong>Finvora</strong><small>Your Money. Your Intelligence.</small></span>
+          <span class="brand-icon-fv"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo" width="40" height="40"></span>
+          <span class="brand-text"><strong>Finvora</strong><small class="fv-brand-tagline">Money in Motion</small></span>
         </a>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
       </div>
@@ -239,10 +230,13 @@
           </form>
 
           <div class="dropdown notification-dropdown">
-            <button class="btn btn-icon notif-btn" type="button" id="notificationBellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Reminders and notifications ({{ notification_summary.unread_count }} unread)">
-              <i class="bi bi-bell"></i>
+            <button class="btn btn-icon notif-btn" type="button" id="notificationBellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+              <i class="bi bi-bell" aria-hidden="true"></i>
               {% if notification_summary.unread_count %}
-                <span class="notif-badge" id="notificationUnreadCount">{{ notification_summary.unread_count }}</span>
+                <span class="notif-badge" id="notificationUnreadCount" aria-hidden="true">{{ notification_summary.unread_count }}</span>
+                <span class="visually-hidden">Notifications ({{ notification_summary.unread_count }} unread)</span>
+              {% else %}
+                <span class="visually-hidden">Notifications</span>
               {% endif %}
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 notif-menu" aria-labelledby="notificationBellBtn">
@@ -284,6 +278,9 @@
             </ul>
           </div>
 
+          <button type="button" class="btn btn-icon fv-privacy-btn" data-privacy-toggle title="Hide or show financial amounts" aria-label="Hide amounts" aria-pressed="false">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+          </button>
           <button type="button" class="btn btn-icon theme-toggle-btn" id="themeToggleBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
             <i class="bi bi-moon-stars"></i>
           </button>
@@ -295,8 +292,8 @@
                 <span class="profile-role">{{ current_user.email }}</span>
               </span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-              <li><h6 class="dropdown-header">{{ current_user.email }}</h6></li>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 profile-dropdown-menu">
+              <li><h6 class="dropdown-header text-break">{{ current_user.email }}</h6></li>
               <li><a class="dropdown-item" href="{{ url_for('profile_page') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
               <li><a class="dropdown-item" href="{{ url_for('settings_page') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
               <li><a class="dropdown-item" href="{{ url_for('budget_page') }}"><i class="bi bi-piggy-bank me-2"></i>Monthly Budget</a></li>
@@ -323,13 +320,13 @@
             Temporary isolated session with sample Indian finances. Uploads &amp; external AI are disabled.
           </span>
           <span class="demo-timer" id="demoTimerLabel" aria-live="off">
-            <i class="bi bi-clock me-1"></i><span id="demoCountdown">--:--</span> left
+            <i class="bi bi-clock me-1" aria-hidden="true"></i>Expires in <span id="demoCountdown">{{ demo_remaining_label }}</span>
           </span>
         </div>
         <div class="demo-banner-actions">
-          <form method="post" action="{{ url_for('demo.reset_demo') }}" class="d-inline">
+          <form method="post" action="{{ url_for('demo.reset_demo') }}" class="d-inline" data-confirm-message="Reset your demo workspace to fresh 3-month sample data? Any custom transactions you added will be deleted.">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Demo</button>
+            <button type="submit" class="btn btn-sm btn-outline-light" aria-label="Reset demo workspace"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset Demo</button>
           </form>
           <a href="{{ url_for('demo.convert_demo') }}" class="btn btn-sm btn-light fw-semibold"><i class="bi bi-person-plus me-1"></i>Create Account</a>
         </div>
@@ -345,46 +342,68 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% if is_guest_demo %}
-  <script>
-    (function () {
-      var banner = document.querySelector("[data-demo-remaining]");
-      var label = document.getElementById("demoCountdown");
-      if (!banner || !label) return;
-      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
-      function render() {
-        if (secs <= 0) {
-          label.textContent = "00:00";
-          return;
-        }
-        var m = Math.floor(secs / 60);
-        var s = secs % 60;
-        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-      }
-      render();
-      setInterval(function () {
-        if (secs > 0) {
-          secs -= 1;
-          render();
-        }
-      }, 1000);
-    })();
-  </script>
-  {% endif %}
   {% if current_user.is_authenticated %}
     </div>
   </div>
 
-  <nav class="mobile-bottom-nav d-lg-none" aria-label="Mobile navigation">
-    <a href="{{ url_for('home') }}" class="{% if active_page == 'dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i><span>Home</span></a>
-    <a href="{{ url_for('astra.astra_page') }}" class="{% if active_page == 'astra' %}active{% endif %}" {% if active_page == 'astra' %}aria-current="page"{% endif %}><i class="bi bi-stars"></i><span>Finvora AI</span></a>
-    <a href="{{ url_for('phase9.income_page') }}" class="{% if active_page == 'income' %}active{% endif %}"><i class="bi bi-cash-stack"></i><span>Income</span></a>
-    <a href="{{ url_for('add_expense') }}" class="mobile-add-btn" aria-label="Add expense"><i class="bi bi-plus-lg"></i></a>
-    <a href="{{ url_for('budget_page') }}" class="{% if active_page == 'budget' %}active{% endif %}"><i class="bi bi-piggy-bank"></i><span>Budget</span></a>
+  <nav class="mobile-bottom-nav fv-bottom-nav d-lg-none" aria-label="Mobile navigation">
+    <a href="{{ url_for('home') }}" class="{% if active_page == 'dashboard' %}active{% endif %}" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}><i class="bi bi-grid-1x2-fill"></i><span>Home</span></a>
+    <a href="{{ url_for('expenses_page') }}" class="{% if active_page == 'expenses' %}active{% endif %}" {% if active_page == 'expenses' %}aria-current="page"{% endif %}><i class="bi bi-receipt"></i><span>Activity</span></a>
+    <button type="button" class="mobile-add-btn" data-bs-toggle="modal" data-bs-target="#fvQuickAddModal" aria-label="Quick add transaction"><i class="bi bi-plus-lg"></i></button>
+    <a href="{{ url_for('astra_insights.insights_page') }}" class="{% if active_page == 'astra_insights' %}active{% endif %}" {% if active_page == 'astra_insights' %}aria-current="page"{% endif %}><i class="bi bi-lightning-charge"></i><span>Insights</span></a>
     <button type="button" class="mobile-more-btn" data-bs-toggle="offcanvas" data-bs-target="#mobileMoreMenu" aria-controls="mobileMoreMenu" aria-label="More navigation options">
       <i class="bi bi-three-dots"></i><span>More</span>
     </button>
   </nav>
+
+  <!-- Fast Transaction Entry Sheet (Phase 16.9) -->
+  <div class="modal fade" id="fvQuickAddModal" tabindex="-1" aria-labelledby="fvQuickAddModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <h5 class="modal-title fw-bold" id="fvQuickAddModalLabel">Quick Add</h5>
+            <p class="small text-muted mb-0">Record a transaction in seconds.</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-3 pb-4">
+          <div class="fv-sheet-grid">
+            <a href="{{ url_for('add_expense') }}" class="fv-sheet-tile">
+              <i class="bi bi-arrow-up-right"></i>
+              <span>Add Expense</span>
+              <small class="text-muted fw-normal">Track spending</small>
+            </a>
+            <a href="{{ url_for('phase9.income_add') }}" class="fv-sheet-tile">
+              <i class="bi bi-arrow-down-left"></i>
+              <span>Add Income</span>
+              <small class="text-muted fw-normal">Salary or inflow</small>
+            </a>
+            <a href="{{ url_for('phase9.savings_add') }}" class="fv-sheet-tile">
+              <i class="bi bi-bullseye"></i>
+              <span>Savings Goal</span>
+              <small class="text-muted fw-normal">Grow your orb</small>
+            </a>
+            <a href="{{ url_for('receipts.receipts_page') }}" class="fv-sheet-tile">
+              <i class="bi bi-upc-scan"></i>
+              <span>Scan Receipt</span>
+              <small class="text-muted fw-normal">Auto-extract bill</small>
+            </a>
+            <a href="{{ url_for('phase9.debt_add') }}" class="fv-sheet-tile">
+              <i class="bi bi-bank2"></i>
+              <span>Add Debt</span>
+              <small class="text-muted fw-normal">Loan or EMI</small>
+            </a>
+            <a href="{{ url_for('astra.astra_page') }}" class="fv-sheet-tile">
+              <i class="bi bi-stars"></i>
+              <span>Ask Finvora AI</span>
+              <small class="text-muted fw-normal">Natural language</small>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-labelledby="confirmActionModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -427,42 +446,78 @@
       </div>
     </div>
   </div>
+  <!-- 3-Screen Onboarding Experience (Phase 16.5 — accessible from Dashboard & Settings) -->
+  <div class="modal fade" id="finvoraOnboardingModal" tabindex="-1" aria-labelledby="finvoraOnboardingLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
+        <div class="modal-header border-bottom-0 pb-0">
+          <h5 class="modal-title fw-bold" id="finvoraOnboardingLabel">Welcome to Finvora</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-4">
+          <div data-onboard-slide="0" class="text-center">
+            <canvas class="fv-orb-canvas mx-auto mb-3" data-living-orb data-orb-static="true" width="140" height="140" style="width:140px;height:140px;" aria-hidden="true"></canvas>
+            <h6 class="fw-bold fs-5 mb-2">Meet your Living Orb</h6>
+            <p class="text-muted small mb-0">It reflects your real financial momentum — aqua mint for healthy income, soft peach for spending, rising liquid as you save.</p>
+          </div>
+          <div data-onboard-slide="1" class="d-none">
+            <h6 class="fw-bold fs-5 mb-2 text-center">Make Finvora yours</h6>
+            <p class="text-muted small text-center mb-3">Choose from 6 inclusive Aurora themes and toggle amount privacy anytime.</p>
+            <div class="fv-theme-grid mb-3">
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="aurora"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#5645DA;"></span><span class="fv-swatch-dot" style="background:#52E5C2;"></span></span><strong>Aurora</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="ocean"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0B5FB8;"></span><span class="fv-swatch-dot" style="background:#22D3EE;"></span></span><strong>Ocean</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="forest"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0F6E56;"></span><span class="fv-swatch-dot" style="background:#6EE7B7;"></span></span><strong>Forest</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="sunset"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#B83A14;"></span><span class="fv-swatch-dot" style="background:#FFAA89;"></span></span><strong>Sunset</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="midnight"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#4338CA;"></span><span class="fv-swatch-dot" style="background:#A78BFA;"></span></span><strong>Midnight</strong></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="minimal"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#1E293B;"></span><span class="fv-swatch-dot" style="background:#94A3B8;"></span></span><strong>Minimal</strong></button>
+            </div>
+            <div class="form-check form-switch d-flex justify-content-center gap-2">
+              <input class="form-check-input" type="checkbox" id="onboardPrivacySwitch" data-privacy-switch>
+              <label class="form-check-label small" for="onboardPrivacySwitch">Hide financial amounts (Privacy Mode)</label>
+            </div>
+          </div>
+          <div data-onboard-slide="2" class="d-none text-center">
+            <div class="mb-3"><span class="brand-icon-fv mx-auto" style="width:56px;height:56px;"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo"></span></div>
+            <h6 class="fw-bold fs-5 mb-2">Take your first step</h6>
+            <p class="text-muted small mb-3">Your data stays strictly private and isolated to your account.</p>
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('phase9.income_add') }}" class="btn btn-primary"><i class="bi bi-cash-stack me-1"></i>Add Income</a>
+              <a href="{{ url_for('add_expense') }}" class="btn btn-outline-primary"><i class="bi bi-receipt me-1"></i>Add Expense</a>
+              <a href="{{ url_for('phase9.savings_add') }}" class="btn btn-outline-secondary"><i class="bi bi-bullseye me-1"></i>Create Savings Goal</a>
+            </div>
+          </div>
+          <div class="d-flex justify-content-center gap-2 mt-4" aria-hidden="true">
+            <span data-onboard-dot class="rounded-circle bg-primary" style="width:8px;height:8px;"></span>
+            <span data-onboard-dot class="rounded-circle bg-secondary-subtle" style="width:8px;height:8px;"></span>
+            <span data-onboard-dot class="rounded-circle bg-secondary-subtle" style="width:8px;height:8px;"></span>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0 justify-content-between">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-onboard-prev>Back</button>
+          <button type="button" class="btn btn-sm btn-primary" data-onboard-next>Next</button>
+          <button type="button" class="btn btn-sm btn-primary d-none" data-bs-dismiss="modal" data-onboard-done>Get Started</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% set _pending_orb_events = consume_orb_events() %}
+  {% if _pending_orb_events %}
+    <script id="fv-orb-pending-events" type="application/json">{{ _pending_orb_events | tojson }}</script>
+  {% endif %}
   {% endif %}
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
   {% block scripts %}{% endblock %}
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-  <script>
+  <script src="{{ url_for('static', filename='js/aurora.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/living_orb.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/intro.js') }}"></script>
+  <script nonce="{{ csp_nonce }}">
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
       navigator.serviceWorker.register("/sw.js").catch(function () {});
     }
   </script>
-  {% if is_guest_demo %}
-  <script>
-    (function () {
-      var banner = document.querySelector("[data-demo-remaining]");
-      var label = document.getElementById("demoCountdown");
-      if (!banner || !label) return;
-      var secs = parseInt(banner.getAttribute("data-demo-remaining") || "0", 10);
-      function render() {
-        if (secs <= 0) {
-          label.textContent = "00:00";
-          return;
-        }
-        var m = Math.floor(secs / 60);
-        var s = secs % 60;
-        label.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-      }
-      render();
-      setInterval(function () {
-        if (secs > 0) {
-          secs -= 1;
-          render();
-        }
-      }, 1000);
-    })();
-  </script>
-  {% endif %}
   {% if current_user.is_authenticated %}
   <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
   <script src="{{ url_for('static', filename='js/phase9.js') }}"></script>

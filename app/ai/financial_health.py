@@ -46,8 +46,8 @@ BANDS = (
     (0, "Needs Attention"),
 )
 DISCLAIMER = (
-    "This is an internal application wellness indicator for Cloud Expense "
-    "Tracker. It is not an official credit score, CIBIL score, or professional "
+    "This is an internal application wellness indicator for Finvora. "
+    "It is not an official credit score, CIBIL score, or professional "
     "financial assessment."
 )
 
@@ -85,6 +85,11 @@ def _month_range(year, month, today, limited):
 
 
 def _monthly_expense_rows(user_id, start, end):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return snap.expense_rows(start, end)
     rows = (
         db.session.query(Expense.amount, Expense.category)
         .filter(
@@ -98,6 +103,11 @@ def _monthly_expense_rows(user_id, start, end):
 
 
 def _received_income(user_id, start, end):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return snap.received_income_total(start, end)
     total = (
         db.session.query(db.func.coalesce(db.func.sum(Income.amount), 0))
         .filter(
@@ -112,6 +122,11 @@ def _received_income(user_id, start, end):
 
 
 def _debt_payments_total(user_id, start, end):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return snap.debt_payments_total(start, end)
     total = (
         db.session.query(db.func.coalesce(db.func.sum(DebtPayment.amount), 0))
         .filter(
@@ -125,7 +140,14 @@ def _debt_payments_total(user_id, start, end):
 
 
 def monthly_debt_obligations(user_id):
-    debts = Debt.query.filter_by(user_id=user_id, status="active").all()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    debts = (
+        snap.active_debts()
+        if snap is not None
+        else Debt.query.filter_by(user_id=user_id, status="active").all()
+    )
     total = ZERO
     details = []
     for debt in debts:
@@ -170,6 +192,11 @@ def _essential_monthly_expense(user_id, as_of_date, discretionary_set):
 
 
 def _savings_net_rows(user_id, end_date=None, emergency_only=False):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return snap.savings_net_up_to(end_date=end_date, emergency_only=emergency_only)
     query = db.session.query(
         SavingsTransaction.amount,
         SavingsTransaction.transaction_type,
@@ -196,11 +223,18 @@ def _savings_net_rows(user_id, end_date=None, emergency_only=False):
 
 
 def _payment_consistency(user_id, start, end, today):
-    reminders = Reminder.query.filter(
-        Reminder.user_id == user_id,
-        Reminder.due_date >= start,
-        Reminder.due_date <= end,
-    ).all()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    reminders = (
+        snap.reminders_between(start, end)
+        if snap is not None
+        else Reminder.query.filter(
+            Reminder.user_id == user_id,
+            Reminder.due_date >= start,
+            Reminder.due_date <= end,
+        ).all()
+    )
     paid = 0
     missed = 0
     for reminder in reminders:
@@ -215,7 +249,14 @@ def _payment_consistency(user_id, start, end, today):
 
 
 def _budget_component(user_id, year, month, spent_total):
-    budgets = Budget.query.filter_by(user_id=user_id, year=year, month=month).all()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    budgets = (
+        snap.budgets_for_period(year, month)
+        if snap is not None
+        else Budget.query.filter_by(user_id=user_id, year=year, month=month).all()
+    )
     if not budgets:
         return None, {"reason": "No budget configured for this month."}
     overall = next((b for b in budgets if b.category == ""), None)
@@ -227,14 +268,10 @@ def _budget_component(user_id, year, month, spent_total):
         category_budgets = [b for b in budgets if b.category]
         budget_amount = q2(sum((q2(b.amount) for b in category_budgets), ZERO))
         categories = {b.category for b in category_budgets}
-        rows = (
-            db.session.query(Expense.amount, Expense.category)
-            .filter(
-                Expense.user_id == user_id,
-                Expense.date >= date(year, month, 1),
-                Expense.date <= date(year, month, calendar.monthrange(year, month)[1]),
-            )
-            .all()
+        rows = _monthly_expense_rows(
+            user_id,
+            date(year, month, 1),
+            date(year, month, calendar.monthrange(year, month)[1]),
         )
         spent = q2(sum((q2(a) for a, c in rows if c in categories), ZERO))
         scope = "category_sum"

@@ -46,6 +46,22 @@ def _month_bounds(year, month):
 
 
 def _load_expense_rows(user_id, start_date, end_date):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return [
+            {
+                "id": r["id"],
+                "date": r["date"],
+                "amount": r["amount"],
+                "category": r["category"],
+                "title": r["title"],
+                "description": r["description"],
+            }
+            for r in snap.expenses
+            if start_date <= r["date"] <= end_date
+        ]
     rows = (
         db.session.query(
             Expense.id,
@@ -119,13 +135,20 @@ def scheduled_expenses(user_id, start_date, end_date, patterns=None, expense_row
     }
     items = {}
     reminder_titles = set()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
     reminders = (
-        Reminder.query.filter(
-            Reminder.user_id == user_id,
-            Reminder.status == "pending",
-            Reminder.amount.isnot(None),
+        snap.pending_reminders_with_amount()
+        if snap is not None
+        else (
+            Reminder.query.filter(
+                Reminder.user_id == user_id,
+                Reminder.status == "pending",
+                Reminder.amount.isnot(None),
+            )
+            .all()
         )
-        .all()
     )
     for reminder in reminders:
         key = normalize_title(reminder.title)
@@ -245,13 +268,20 @@ def month_end_forecast(user_id, today=None, expense_rows=None, patterns=None):
         expense_rows=expense_rows,
     )
     scheduled_titles = {pattern["key"] for pattern in patterns}
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
     reminders = (
-        Reminder.query.filter(
-            Reminder.user_id == user_id,
-            Reminder.status == "pending",
-            Reminder.amount.isnot(None),
+        snap.pending_reminders_with_amount()
+        if snap is not None
+        else (
+            Reminder.query.filter(
+                Reminder.user_id == user_id,
+                Reminder.status == "pending",
+                Reminder.amount.isnot(None),
+            )
+            .all()
         )
-        .all()
     )
     scheduled_titles.update(normalize_title(reminder.title) for reminder in reminders)
     non_scheduled_total = q2(
@@ -292,19 +322,31 @@ def month_end_forecast(user_id, today=None, expense_rows=None, patterns=None):
         else ZERO
     )
 
-    budget = Budget.query.filter_by(
-        user_id=user_id, year=year, month=month, category=""
-    ).first()
-    budget_amount = q2(budget.amount) if budget else None
-    if budget_amount is None:
-        category_rows = Budget.query.filter(
-            Budget.user_id == user_id,
-            Budget.year == year,
-            Budget.month == month,
-            Budget.category != "",
-        ).all()
-        if category_rows:
-            budget_amount = q2(sum((q2(row.amount) for row in category_rows), ZERO))
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        period_budgets = snap.budgets_for_period(year, month)
+        overall = next((b for b in period_budgets if b.category == ""), None)
+        budget_amount = q2(overall.amount) if overall else None
+        if budget_amount is None:
+            category_rows = [b for b in period_budgets if b.category != ""]
+            if category_rows:
+                budget_amount = q2(sum((q2(row.amount) for row in category_rows), ZERO))
+    else:
+        budget = Budget.query.filter_by(
+            user_id=user_id, year=year, month=month, category=""
+        ).first()
+        budget_amount = q2(budget.amount) if budget else None
+        if budget_amount is None:
+            category_rows = Budget.query.filter(
+                Budget.user_id == user_id,
+                Budget.year == year,
+                Budget.month == month,
+                Budget.category != "",
+            ).all()
+            if category_rows:
+                budget_amount = q2(sum((q2(row.amount) for row in category_rows), ZERO))
     if budget_amount is not None and budget_amount > 0:
         status = budget_status(budget_amount, expected_month_end)
         estimated_budget_remaining = _money(status["remaining"])

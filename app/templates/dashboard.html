@@ -2,27 +2,130 @@
 {% block title %}Dashboard | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Good to see you, {{ current_user.full_name.split()[0] }}</h2>
-      <p class="page-subtitle mb-0">Here is your personal spending snapshot for this month.</p>
+  {% set orb_mood = 'idle' %}
+  {% set orb_mood_label = 'Calm & Balanced' %}
+  {% set orb_fill = 0.40 %}
+  {% if overall_budget.has_budget and overall_budget.overspent %}
+    {% set orb_mood = 'budget_exceeded' %}
+    {% set orb_mood_label = 'Budget Exceeded' %}
+    {% set orb_fill = 0.90 %}
+  {% elif overall_budget.has_budget and overall_budget.utilization is not none and overall_budget.utilization >= 90 %}
+    {% set orb_mood = 'budget_warning' %}
+    {% set orb_mood_label = 'Approaching Budget Limit' %}
+    {% set orb_fill = 0.78 %}
+  {% elif summary.completed_savings_goals_count > 0 and summary.active_savings_goals_count == 0 %}
+    {% set orb_mood = 'goal_completed_calm' %}
+    {% set orb_mood_label = 'Goal Achieved' %}
+    {% set orb_fill = 0.86 %}
+  {% elif summary.savings_goals_progress_pct is not none and summary.savings_goals_progress_pct > 0 %}
+    {% set orb_mood = 'active_goal' %}
+    {% set orb_mood_label = 'Savings Growing (' ~ (summary.savings_goals_progress_pct|round(0)|int) ~ '%)' %}
+    {% set orb_fill = [0.22 + (summary.savings_goals_progress_pct / 100.0 * 0.68), 0.90]|min %}
+  {% elif summary.savings_rate is not none and summary.savings_rate >= 25 %}
+    {% set orb_mood = 'savings_thriving' %}
+    {% set orb_mood_label = 'Thriving Flow' %}
+    {% set orb_fill = [0.46 + (summary.savings_rate / 100.0 * 0.42), 0.90]|min %}
+  {% elif summary.monthly_income > 0 and summary.available_cash_flow > 0 %}
+    {% set orb_mood = 'positive_flow' %}
+    {% set orb_mood_label = 'Positive Momentum' %}
+    {% set orb_fill = 0.58 %}
+  {% elif summary.available_cash_flow < 0 %}
+    {% set orb_mood = 'high_outflow' %}
+    {% set orb_mood_label = 'High Outflow' %}
+    {% set orb_fill = 0.34 %}
+  {% elif overall_budget.has_budget %}
+    {% set orb_mood = 'budget_active' %}
+    {% set orb_mood_label = 'Budget On Track' %}
+    {% set orb_fill = 0.50 %}
+  {% elif summary.savings_goals_count == 0 and summary.transaction_count == 0 and summary.monthly_income == 0 %}
+    {% set orb_mood = 'no_goal' %}
+    {% set orb_mood_label = 'Ready to Begin' %}
+    {% set orb_fill = 0.26 %}
+  {% endif %}
+
+  <section class="fv-hero-card mb-4" aria-label="Finvora Aurora financial overview">
+    <div class="fv-hero-grid">
+      <div class="min-w-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <span class="fv-hero-eyebrow"><i class="bi bi-stars" aria-hidden="true"></i>Money in Motion</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1" data-privacy-toggle aria-pressed="false" aria-label="Hide amounts">
+            <i class="bi bi-eye" aria-hidden="true"></i><span data-privacy-label>Hide</span>
+          </button>
+        </div>
+        <h2 class="page-title mb-1">Good to see you, {{ current_user.full_name.split()[0] }}</h2>
+        <div class="fv-balance-label">Available Cash Flow this month</div>
+        <div class="fv-balance-value">{{ summary.available_cash_flow|money }}</div>
+        <div class="fv-hero-stats">
+          <div class="fv-hero-stat">
+            <span class="fv-hero-stat-label">Income</span>
+            <span class="fv-hero-stat-value fv-income">{{ summary.monthly_income|money }}</span>
+          </div>
+          <div class="fv-hero-stat">
+            <span class="fv-hero-stat-label">Expenses</span>
+            <span class="fv-hero-stat-value fv-expense">{{ summary.total_monthly_expenses|money }}</span>
+          </div>
+          <div class="fv-hero-stat">
+            <span class="fv-hero-stat-label">Saved</span>
+            <span class="fv-hero-stat-value fv-savings">{{ summary.monthly_savings_contributions|money }}</span>
+          </div>
+        </div>
+        <div class="fv-quick-pills">
+          <a href="{{ url_for('add_expense') }}" class="fv-pill-action is-primary"><i class="bi bi-plus-lg"></i>Add Expense</a>
+          <a href="{{ url_for('phase9.income_add') }}" class="fv-pill-action"><i class="bi bi-arrow-down-left"></i>Income</a>
+          <a href="{{ url_for('phase9.savings_add') }}" class="fv-pill-action"><i class="bi bi-bullseye"></i>Save</a>
+          <a href="{{ url_for('receipts.receipts_page') }}" class="fv-pill-action"><i class="bi bi-upc-scan"></i>Scan</a>
+        </div>
+      </div>
+
+      <div class="fv-orb-stage">
+        <button type="button" class="fv-orb-button" data-orb-state="{{ orb_mood }}" aria-label="Interactive Living Orb — {{ orb_mood_label }}. Tap for liquid ripple feedback.">
+          <canvas class="fv-orb-canvas" data-living-orb width="210" height="210" aria-hidden="true"></canvas>
+        </button>
+        <div class="fv-orb-caption">
+          <span class="fv-orb-mood-pill">
+            <span class="fv-orb-dot is-{{ orb_mood }}" aria-hidden="true"></span>
+            <span>{{ orb_mood_label }}</span>
+          </span>
+        </div>
+      </div>
     </div>
-    <div class="page-actions">
-      <a href="{{ url_for('add_expense') }}" class="btn btn-primary btn-add-expense">
-        <i class="bi bi-plus-lg me-1"></i>Add Expense
-      </a>
+  </section>
+
+  <!-- One meaningful real-data Aurora Insight (Phase 16.7) -->
+  <section class="fv-insight-strip mb-4" aria-label="Key financial insight">
+    <span class="fv-insight-icon" aria-hidden="true"><i class="bi bi-lightbulb-fill"></i></span>
+    <div class="min-w-0 flex-grow-1">
+      <div class="small fw-bold text-uppercase fv-insight-eyebrow">Aurora Insight</div>
+      <div class="small text-muted">
+        {% if overall_budget.overspent %}
+          You exceeded your monthly budget by <strong class="fv-amount">{{ overall_budget.overspent_by|money }}</strong>. Reviewing category limits can help recover cash flow.
+        {% elif summary.available_cash_flow < 0 %}
+          Expenses and savings transfers exceed monthly income by <strong class="fv-amount">{{ (summary.available_cash_flow|abs)|money }}</strong>. Review transfers or category limits to bring cash flow positive.
+        {% elif summary.savings_rate is not none and summary.savings_rate >= 20 %}
+          Strong momentum — you are retaining <strong>{{ "%.1f"|format(summary.savings_rate) }}%</strong> of your received monthly income.
+        {% elif summary.upcoming_payments_count > 0 %}
+          You have <strong>{{ summary.upcoming_payments_count }}</strong> upcoming {{ "payment" if summary.upcoming_payments_count == 1 else "payments" }} totaling <strong class="fv-amount">{{ summary.upcoming_payments_total|money }}</strong> due in the next 7 days.
+        {% elif summary.monthly_income > 0 %}
+          You have recorded <strong class="fv-amount">{{ summary.monthly_income|money }}</strong> in income this month. Consider setting a monthly budget or savings goal to grow your Living Orb.
+        {% else %}
+          Start by adding your first income or expense — your Living Orb and insights adapt automatically to your real records.
+        {% endif %}
+      </div>
     </div>
-  </div>
+    <a href="{{ url_for('astra_insights.insights_page') }}" class="btn btn-sm btn-outline-secondary flex-shrink-0">Explore</a>
+  </section>
+  <script id="living-orb-data" type="application/json">{{ {"mood": orb_mood, "label": orb_mood_label, "fillRatio": orb_fill, "hasBudget": overall_budget.has_budget, "savingsProgressPct": summary.savings_goals_progress_pct, "completedGoalsCount": summary.completed_savings_goals_count} | tojson }}</script>
 
   {% if not is_guest_demo and not current_user.onboarding_completed %}
     <section class="saas-card onboarding-card mb-4" aria-label="Getting started checklist">
       <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
         <div>
-          <span class="badge bg-primary-subtle text-primary mb-2">Welcome to Finvora</span>
+          <span class="badge bg-primary-subtle text-primary-emphasis mb-2">Welcome to Finvora</span>
           <h3 class="h5 fw-bold mb-1">Set up your private finance workspace</h3>
           <p class="text-muted small mb-0">Your account starts completely empty and isolated to you. Add your first entries whenever you are ready.</p>
         </div>
-        <form method="post" action="{{ url_for('demo.dismiss_onboarding') }}">
+        <button type="button" class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#finvoraOnboardingModal">Interactive Tour</button>
+        <form method="post" action="{{ url_for('demo.dismiss_onboarding') }}" class="d-inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn btn-sm btn-outline-secondary">Dismiss checklist</button>
         </form>
@@ -57,213 +160,136 @@
   {% endif %}
 
   {% if overall_budget.alert %}
-    <div class="alert alert-{{ 'danger' if overall_budget.overspent else 'warning' }} saas-alert d-flex align-items-center gap-2 mb-4" role="alert">
+    <div class="alert alert-{{ 'danger' if overall_budget.overspent else 'warning' }} saas-alert d-flex flex-wrap align-items-center gap-2 mb-4" role="alert">
       <i class="bi bi-bell-fill"></i>
-      <span>{{ overall_budget.alert }}</span>
-      <a href="{{ url_for('budget_page') }}" class="ms-auto btn btn-sm btn-outline-dark">Review Budget</a>
+      <span class="flex-grow-1 min-w-0">{{ overall_budget.alert }}</span>
+      <a href="{{ url_for('budget_page') }}" class="btn btn-sm {{ 'btn-danger' if overall_budget.overspent else 'btn-warning' }} budget-alert-btn flex-shrink-0">Review Budget</a>
     </div>
   {% endif %}
 
   <section class="row g-3 g-xl-4 mb-4" aria-label="Financial summary metrics">
-    <div class="col-6 col-xl-4 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Total Expenses</span>
-          <span class="kpi-icon kpi-icon-primary"><i class="bi bi-wallet2"></i></span>
-        </div>
-        <div class="kpi-value">{{ summary.total_expenses|money }}</div>
-        <div class="kpi-foot text-muted">All recorded spending</div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-4 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Monthly Expenses</span>
-          <span class="kpi-icon kpi-icon-indigo"><i class="bi bi-calendar3"></i></span>
-        </div>
-        <div class="kpi-value">{{ summary.this_month|money }}</div>
-        <div class="kpi-foot text-muted">Current month total</div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-4 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Today's Expenses</span>
-          <span class="kpi-icon kpi-icon-emerald"><i class="bi bi-clock-history"></i></span>
-        </div>
-        <div class="kpi-value">{{ summary.today|money }}</div>
-        <div class="kpi-foot text-muted">Spent today</div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-4 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Monthly Budget</span>
-          <span class="kpi-icon kpi-icon-amber"><i class="bi bi-piggy-bank"></i></span>
-        </div>
-        <div class="kpi-value">
-          {% if overall_budget.has_budget %}{{ overall_budget.budget|money }}{% else %}Not set{% endif %}
-        </div>
-        <div class="kpi-foot">
-          {% if overall_budget.has_budget %}
-            <span class="budget-band budget-band-{{ overall_budget.color }}">{{ overall_budget.utilization }}% used &middot; {{ overall_budget.label }}</span>
-          {% else %}
-            <a href="{{ url_for('budget_page') }}" class="text-decoration-none">Set a monthly budget</a>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-4 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Remaining Budget</span>
-          <span class="kpi-icon kpi-icon-emerald"><i class="bi bi-cash-coin"></i></span>
-        </div>
-        <div class="kpi-value">
-          {% if overall_budget.remaining is not none %}{{ overall_budget.remaining|money }}{% else %}—{% endif %}
-        </div>
-        <div class="kpi-foot text-muted">
-          {% if overall_budget.has_budget %}
-            {% if overall_budget.overspent %}Over budget{% else %}Left this month{% endif %}
-          {% else %}
-            No budget configured
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-4 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Total Transactions</span>
-          <span class="kpi-icon kpi-icon-amber"><i class="bi bi-receipt-cutoff"></i></span>
-        </div>
-        <div class="kpi-value">{{ summary.transaction_count }}</div>
-        <div class="kpi-foot text-muted">Total logged entries</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="row g-3 g-xl-4 mb-4" aria-label="Income, savings, debt, and cash flow metrics">
-    <div class="col-6 col-xl-3 col-xxl-2">
+    <div class="col-12 col-sm-6 col-lg-4">
       <div class="saas-card kpi-card h-100">
         <div class="kpi-top">
           <span class="kpi-label">Total Monthly Income</span>
           <span class="kpi-icon kpi-icon-emerald"><i class="bi bi-cash-stack"></i></span>
         </div>
-        <div class="kpi-value">{{ summary.monthly_income|money }}</div>
-        <div class="kpi-foot text-muted">Received this month{% if summary.expected_income > 0 %} &middot; {{ summary.expected_income|money }} expected{% endif %}</div>
+        <div class="kpi-value kpi-currency">{{ summary.monthly_income|money }}</div>
+        <div class="kpi-foot text-muted">Received{% if summary.expected_income > 0 %} &middot; {{ summary.expected_income|money }} expected{% endif %}</div>
       </div>
     </div>
 
-    <div class="col-6 col-xl-3 col-xxl-2">
+    <div class="col-12 col-sm-6 col-lg-4">
       <div class="saas-card kpi-card h-100">
         <div class="kpi-top">
           <span class="kpi-label">Total Monthly Expenses</span>
-          <span class="kpi-icon kpi-icon-primary"><i class="bi bi-wallet2"></i></span>
+          <span class="kpi-icon kpi-icon-indigo"><i class="bi bi-calendar3"></i></span>
         </div>
-        <div class="kpi-value">{{ summary.total_monthly_expenses|money }}</div>
-        <div class="kpi-foot text-muted">Recorded expenses + debt interest</div>
+        <div class="kpi-value kpi-currency">{{ summary.total_monthly_expenses|money }}</div>
+        <div class="kpi-foot text-muted">Recorded + debt interest</div>
       </div>
     </div>
 
-    <div class="col-6 col-xl-3 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Monthly Savings Contributions</span>
-          <span class="kpi-icon kpi-icon-amber"><i class="bi bi-bullseye"></i></span>
-        </div>
-        <div class="kpi-value">{{ summary.monthly_savings_contributions|money }}</div>
-        <div class="kpi-foot text-muted">Transfers to savings goals (not expenses)</div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-3 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Total Outstanding Debt</span>
-          <span class="kpi-icon kpi-icon-indigo"><i class="bi bi-bank2"></i></span>
-        </div>
-        <div class="kpi-value">{{ summary.total_outstanding_debt|money }}</div>
-        <div class="kpi-foot text-muted">{{ summary.active_debts }} active {{ "debt" if summary.active_debts == 1 else "debts" }}{% if summary.overdue_debts %} &middot; <span class="text-danger fw-semibold">{{ summary.overdue_debts }} overdue</span>{% endif %}</div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-3 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Monthly EMI Obligations</span>
-          <span class="kpi-icon kpi-icon-primary"><i class="bi bi-calendar-check"></i></span>
-        </div>
-        <div class="kpi-value">{{ summary.monthly_emi_obligations|money }}</div>
-        <div class="kpi-foot text-muted">Scheduled EMIs (credit card minimums excluded)</div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-3 col-xxl-2">
+    <div class="col-12 col-sm-6 col-lg-4">
       <div class="saas-card kpi-card h-100">
         <div class="kpi-top">
           <span class="kpi-label">Available Cash Flow</span>
           <span class="kpi-icon kpi-icon-emerald"><i class="bi bi-arrow-left-right"></i></span>
         </div>
-        <div class="kpi-value">{{ summary.available_cash_flow|money }}</div>
-        <div class="kpi-foot text-muted">Tracked inflow less spending, principal &amp; savings</div>
+        <div class="kpi-value kpi-currency">{{ summary.available_cash_flow|money }}</div>
+        <div class="kpi-foot text-muted">Inflow less spend &amp; transfers</div>
       </div>
     </div>
 
-    <div class="col-6 col-xl-3 col-xxl-2">
+    <div class="col-12 col-sm-6 col-lg-4">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top">
+          <span class="kpi-label">Remaining Budget</span>
+          <span class="kpi-icon kpi-icon-amber"><i class="bi bi-piggy-bank"></i></span>
+        </div>
+        <div class="kpi-value kpi-currency">
+          {% if overall_budget.remaining is not none %}{{ overall_budget.remaining|money }}{% else %}Not set{% endif %}
+        </div>
+        <div class="kpi-foot d-flex flex-wrap align-items-center gap-2">
+          {% if overall_budget.has_budget %}
+            <span class="text-muted">Budget Remaining &middot; Monthly Budget: {{ overall_budget.budget|money }}</span>
+            <span class="budget-band budget-band-{{ overall_budget.color }} text-nowrap">{{ overall_budget.utilization }}%</span>
+          {% else %}
+            <a href="{{ url_for('budget_page') }}" class="text-decoration-none">Set Monthly Budget &middot; Budget Remaining: —</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-4">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Outstanding Debt</span>
+          <span class="kpi-icon kpi-icon-indigo"><i class="bi bi-bank2"></i></span>
+        </div>
+        <div class="kpi-value kpi-currency">{{ summary.total_outstanding_debt|money }}</div>
+        <div class="kpi-foot text-muted">{{ summary.active_debts }} active{% if summary.overdue_debts %} &middot; <span class="text-danger fw-semibold">{{ summary.overdue_debts }} overdue</span>{% endif %}</div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-4">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top">
+          <span class="kpi-label">Monthly EMI Obligations</span>
+          <span class="kpi-icon kpi-icon-primary"><i class="bi bi-calendar-check"></i></span>
+        </div>
+        <div class="kpi-value kpi-currency">{{ summary.monthly_emi_obligations|money }}</div>
+        <div class="kpi-foot text-muted">Scheduled monthly EMIs</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="row g-3 g-xl-4 mb-4" aria-label="Savings, ratios, and spending snapshot">
+    <div class="col-6 col-lg-3">
+      <div class="saas-card kpi-card h-100">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Expenses</span>
+          <span class="kpi-icon kpi-icon-primary"><i class="bi bi-wallet2"></i></span>
+        </div>
+        <div class="kpi-value kpi-currency">{{ summary.total_expenses|money }}</div>
+        <div class="kpi-foot text-muted">Today: {{ summary.today|money }} &middot; {{ summary.transaction_count }} Total Transactions</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
       <div class="saas-card kpi-card h-100">
         <div class="kpi-top">
           <span class="kpi-label">Savings Rate</span>
           <span class="kpi-icon kpi-icon-amber"><i class="bi bi-percent"></i></span>
         </div>
-        <div class="kpi-value">
+        <div class="kpi-value kpi-currency">
           {% if summary.savings_rate is not none %}{{ "%.1f"|format(summary.savings_rate) }}%{% else %}—{% endif %}
         </div>
-        <div class="kpi-foot text-muted">
-          {% if summary.savings_rate is not none %}Share of received income not spent{% else %}Not available without monthly income{% endif %}
-        </div>
+        <div class="kpi-foot text-muted">Monthly Savings Contributions: {{ summary.monthly_savings_contributions|money }}</div>
       </div>
     </div>
 
-    <div class="col-6 col-xl-3 col-xxl-2">
+    <div class="col-6 col-lg-3">
       <div class="saas-card kpi-card h-100">
         <div class="kpi-top">
           <span class="kpi-label">Debt-to-Income Ratio</span>
           <span class="kpi-icon kpi-icon-indigo"><i class="bi bi-speedometer2"></i></span>
         </div>
-        <div class="kpi-value">
+        <div class="kpi-value kpi-currency">
           {% if summary.debt_to_income_ratio is not none %}{{ "%.1f"|format(summary.debt_to_income_ratio) }}%{% else %}—{% endif %}
         </div>
-        <div class="kpi-foot text-muted">EMI obligations + card minimums vs income</div>
+        <div class="kpi-foot text-muted">{% if summary.debt_to_income_ratio is not none %}EMI + minimums vs income{% else %}Not available without monthly income{% endif %}</div>
       </div>
     </div>
 
-    <div class="col-6 col-xl-3 col-xxl-2">
+    <div class="col-6 col-lg-3">
       <div class="saas-card kpi-card h-100">
         <div class="kpi-top">
           <span class="kpi-label">Upcoming Payments</span>
-          <span class="kpi-icon kpi-icon-amber"><i class="bi bi-bell"></i></span>
+          <span class="kpi-icon kpi-icon-emerald"><i class="bi bi-bell"></i></span>
         </div>
-        <div class="kpi-value">{{ summary.upcoming_payments_count }}</div>
-        <div class="kpi-foot text-muted">{{ summary.upcoming_payments_total|money }} due in the next 7 days</div>
-      </div>
-    </div>
-
-    <div class="col-6 col-xl-3 col-xxl-2">
-      <div class="saas-card kpi-card h-100">
-        <div class="kpi-top">
-          <span class="kpi-label">Budget Remaining</span>
-          <span class="kpi-icon kpi-icon-emerald"><i class="bi bi-cash-coin"></i></span>
-        </div>
-        <div class="kpi-value">
-          {% if summary.remaining_budget is not none %}{{ summary.remaining_budget|money }}{% else %}—{% endif %}
-        </div>
-        <div class="kpi-foot text-muted">Current-month overall budget left</div>
+        <div class="kpi-value kpi-currency">{{ summary.upcoming_payments_count }}</div>
+        <div class="kpi-foot text-muted">{{ summary.upcoming_payments_total|money }} due in next 7 days</div>
       </div>
     </div>
   </section>
@@ -308,7 +334,7 @@
       <div class="saas-card h-100">
         <div class="card-header-bar">
           <h3 class="card-title mb-1">Quick Actions</h3>
-          <p class="card-subtitle mb-0">Jump into Phase 9 planning tools</p>
+          <p class="card-subtitle mb-0">Planning Tools</p>
         </div>
         <div class="quick-action-grid">
           <a href="{{ url_for('phase9.income_add') }}" class="quick-action"><i class="bi bi-plus-circle"></i><span>Add Income</span></a>
@@ -334,7 +360,7 @@
         <a href="{{ url_for('budget_page') }}" class="btn btn-sm btn-outline-secondary">Manage</a>
       </div>
     </div>
-    <div class="progress budget-progress budget-progress-{{ overall_budget.color }}" role="progressbar" aria-valuenow="{{ overall_budget.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress budget-progress budget-progress-{{ overall_budget.color }}" role="progressbar" aria-label="Overall monthly budget utilization" aria-valuenow="{{ overall_budget.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
       <div class="progress-bar" style="width: {{ overall_budget.progress_percent }}%"></div>
     </div>
     <div class="d-flex justify-content-between small text-muted mt-2">
@@ -489,5 +515,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
 {% endblock %}

@@ -161,7 +161,7 @@ def update_preview_items(preview, user_id, items):
     if preview is None:
         raise PreviewActionError("Preview not found.")
     if expire_preview_if_needed(preview):
-        raise PreviewActionError("This preview has expired. Please ask ASTRA again.")
+        raise PreviewActionError("This preview has expired. Please ask Finvora AI again.")
     if preview.status != "pending":
         raise PreviewActionError("Only pending previews can be edited.")
     old_items = _load_json(preview.items_json, [])
@@ -221,7 +221,7 @@ def confirm_preview(preview, user_id):
         }
     if expire_preview_if_needed(preview):
         log_audit(user_id, preview.action_type, "expired", 0)
-        raise PreviewActionError("This preview has expired. Please ask ASTRA again.")
+        raise PreviewActionError("This preview has expired. Please ask Finvora AI again.")
     if preview.status != "pending":
         raise PreviewActionError("This preview is no longer pending.")
     items = _load_json(preview.items_json, [])

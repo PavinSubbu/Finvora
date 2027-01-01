@@ -490,7 +490,7 @@ check("mobile-bottom-nav" in (ROOT / "app/static/css/style.css").read_text(), "m
 check("chart.js" in dashboard_html.lower() or "chart.umd" in dashboard_html.lower(), "Chart.js is loaded on dashboard")
 check("No expenses recorded yet" in dashboard_html or "Recent Transactions" in dashboard_html, "empty/recent transaction state exists")
 settings_html = new_alice.get("/settings").get_data(as_text=True)
-check("Change Password" in settings_html and "Logout All" in settings_html, "settings page exposes password and logout-all controls")
+check("Change Password" in settings_html and "Sign Out of All Devices" in settings_html, "settings page exposes password and logout-all controls")
 
 # ---------------------------------------------------------------------------
 # Real database untouched

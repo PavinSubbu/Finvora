@@ -21,14 +21,30 @@
     });
   }
 
+  function cssVar(name, fallback) {
+    var val = window.getComputedStyle(document.documentElement).getPropertyValue(name);
+    return (val && val.trim()) || fallback;
+  }
+
   function themeColors() {
     var dark = document.documentElement.getAttribute("data-bs-theme") === "dark";
     return {
-      text: dark ? "#cbd5e1" : "#334155",
-      muted: dark ? "#94a3b8" : "#64748b",
-      grid: dark ? "rgba(148, 163, 184, 0.16)" : "#f1f5f9",
-      tooltipBg: dark ? "#020617" : "#0f172a"
+      primary: cssVar("--fv-primary", "#5645DA"),
+      indigo: cssVar("--fv-indigo", "#635BFF"),
+      mint: cssVar("--fv-mint", "#52E5C2"),
+      sky: cssVar("--fv-sky", "#75CFFF"),
+      lavender: cssVar("--fv-lavender", "#B7AEFF"),
+      peach: cssVar("--fv-peach", "#FFAA89"),
+      text: dark ? "#e2e8f0" : "#15182B",
+      muted: dark ? "#94a3b8" : "#4B5368",
+      grid: dark ? "rgba(148, 163, 184, 0.14)" : "rgba(21, 24, 43, 0.06)",
+      tooltipBg: dark ? "#070b18" : "#15182B"
     };
+  }
+
+  function getActivePalette() {
+    var c = themeColors();
+    return [c.primary, "#087A58", c.sky, "#F59E0B", "#EC4899", c.indigo, c.mint, "#EF4444", c.lavender, "#64748B"];
   }
 
   function baseOptions(extra) {
@@ -118,8 +134,14 @@
     canvas.style.display = "none";
     var empty = document.createElement("div");
     empty.className = "empty-chart-state analytics-empty";
-    empty.innerHTML = '<i class="bi bi-bar-chart fs-2 mb-2"></i><p class="mb-0">' +
-      (message || "No data available for the selected period.") + "</p>";
+    var icon = document.createElement("i");
+    icon.className = "bi bi-bar-chart fs-2 mb-2";
+    icon.setAttribute("aria-hidden", "true");
+    var label = document.createElement("p");
+    label.className = "mb-0";
+    label.textContent = message || "No data available for the selected period.";
+    empty.appendChild(icon);
+    empty.appendChild(label);
     parent.appendChild(empty);
   }
 
@@ -153,14 +175,15 @@
   }
 
   function createPieChart(canvasId, labels, totals, emptyMessage, isPercent) {
+    var activePalette = getActivePalette();
     return makeChart(canvasId, {
       type: "doughnut",
       data: {
         labels: labels,
         datasets: [{
           data: totals,
-          backgroundColor: labels.map(function (_, index) { return PALETTE[index % PALETTE.length]; }),
-          borderColor: document.documentElement.getAttribute("data-bs-theme") === "dark" ? "#1e293b" : "#ffffff",
+          backgroundColor: labels.map(function (_, index) { return activePalette[index % activePalette.length]; }),
+          borderColor: document.documentElement.getAttribute("data-bs-theme") === "dark" ? "#151B2E" : "#ffffff",
           borderWidth: 2
         }]
       },
@@ -322,26 +345,32 @@
     initEmiChart();
   });
 
+  function rerenderAllAnalyticsCharts() {
+    var canvasIds = [
+      "incomeVsExpensesChart", "monthlyCashFlowChart", "monthlySavingsChart",
+      "debtReductionChart", "incomeCategoryChart", "expenseCategoryChart",
+      "emiSplitChart", "goalProgressChart", "debtDistributionChart", "yearlySummaryChart"
+    ];
+    canvasIds.forEach(function (id) {
+      var chart = typeof Chart !== "undefined" ? Chart.getChart(id) : null;
+      if (chart) {
+        chart.destroy();
+      }
+    });
+    document.querySelectorAll(".analytics-empty").forEach(function (node) { node.remove(); });
+    document.querySelectorAll("#analytics-chart-data ~ * canvas").forEach(function (canvas) { canvas.style.display = ""; });
+    initAnalyticsCharts();
+    initEmiChart();
+  }
+
   var themeButton = document.getElementById("themeToggleBtn");
   if (themeButton) {
     themeButton.addEventListener("click", function () {
-      window.setTimeout(function () {
-        var canvasIds = [
-          "incomeVsExpensesChart", "monthlyCashFlowChart", "monthlySavingsChart",
-          "debtReductionChart", "incomeCategoryChart", "expenseCategoryChart",
-          "emiSplitChart", "goalProgressChart", "debtDistributionChart", "yearlySummaryChart"
-        ];
-        canvasIds.forEach(function (id) {
-          var chart = typeof Chart !== "undefined" ? Chart.getChart(id) : null;
-          if (chart) {
-            chart.destroy();
-          }
-        });
-        document.querySelectorAll(".analytics-empty").forEach(function (node) { node.remove(); });
-        document.querySelectorAll("#analytics-chart-data ~ * canvas").forEach(function (canvas) { canvas.style.display = ""; });
-        initAnalyticsCharts();
-        initEmiChart();
-      }, 60);
+      window.setTimeout(rerenderAllAnalyticsCharts, 60);
     });
   }
+
+  window.addEventListener("finvora:themechange", function () {
+    window.setTimeout(rerenderAllAnalyticsCharts, 60);
+  });
 })();

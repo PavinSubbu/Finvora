@@ -57,6 +57,27 @@
 .chart-container {
   position: relative;
   height: 240px;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.chart-container canvas {
+  max-width: 100% !important;
+}
+.insights-shell,
+.insights-shell .saas-card,
+.insights-shell .row > [class*="col-"] {
+  min-width: 0;
+}
+.insights-shell .table-responsive th,
+.insights-shell .table-responsive td {
+  white-space: nowrap;
+  font-size: 0.8rem;
+  padding: 0.42rem 0.5rem;
+}
+.insights-shell .table-responsive td:first-child {
+  white-space: normal;
+  min-width: 110px;
 }
 .chart-container-sm { height: 190px; }
 .chart-container-lg { height: 320px; }

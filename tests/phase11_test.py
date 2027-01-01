@@ -218,7 +218,7 @@ try:
     check("tam" in status["supported_languages"], "Tamil language pack available")
     check("eng+tam" in status["supported_languages"], "Combined eng+tam language available")
     check(status["opencv_available"] is True, "OpenCV preprocessing available")
-    check(status["pymupdf_available"] is True, "PyMuPDF PDF support available")
+    check(status["pdf_available"] is True and status["pdf_engine"] == "pypdfium2", "pypdfium2 PDF support available")
 
     print("\n2. File validation, sanitization & storage security")
     check(sanitize_filename("../../etc/passwd.png") == "passwd.png", "path traversal stripped from filename")

@@ -4,15 +4,21 @@
 {% block content %}
   <div class="row justify-content-center">
     <div class="col-12 col-lg-8 col-xl-7">
-      <div class="d-flex align-items-center justify-content-between mb-4">
-        <div>
-          <h2 class="page-title mb-1">{{ form_title }}</h2>
-          <p class="page-subtitle mb-0">{{ form_subtitle }}</p>
+      <header class="fv-page-hero" aria-label="Savings goal form header">
+        <div class="fv-page-hero-lead">
+          <span class="fv-page-hero-icon is-income" aria-hidden="true"><i class="bi bi-trophy"></i></span>
+          <div>
+            <span class="fv-page-hero-eyebrow">Savings Target</span>
+            <h2 class="page-title">{{ form_title }}</h2>
+            <p class="page-subtitle">{{ form_subtitle }}</p>
+          </div>
         </div>
-        <a href="{{ url_for('phase9.savings_page') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
-      </div>
+        <div class="fv-page-hero-actions">
+          <a href="{{ url_for('phase9.savings_page') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+        </div>
+      </header>
 
-      <section class="saas-card">
+      <section class="saas-card fv-form-card">
         <form method="post" action="{{ form_action }}" novalidate>
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="row g-3">

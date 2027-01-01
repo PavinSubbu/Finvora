@@ -321,7 +321,7 @@ def send_password_reset_email(app, user, reset_url):
             headers={
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
-                "User-Agent": "CloudExpenseTracker/1.0",
+                "User-Agent": "Finvora/1.0",
             },
         )
         try:

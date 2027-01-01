@@ -64,7 +64,7 @@ def register_cache_invalidation():
     global _REGISTERED
     if _REGISTERED:
         return
-    from sqlalchemy import event
+    from sqlalchemy import event, inspect as sa_inspect
     from sqlalchemy.orm import Session
 
     @event.listens_for(Session, "before_commit")
@@ -77,12 +77,20 @@ def register_cache_invalidation():
         except Exception:
             objects = []
         for obj in objects:
-            uid = getattr(obj, "user_id", None)
+            try:
+                state = sa_inspect(obj)
+                obj_dict = state.dict
+            except Exception:
+                obj_dict = None
+                state = None
+            uid = obj_dict.get("user_id") if obj_dict is not None else None
             if uid is not None:
                 affected.add(int(uid))
                 continue
             if type(obj).__name__ == "User":
-                obj_id = getattr(obj, "id", None)
+                obj_id = obj_dict.get("id") if obj_dict is not None else None
+                if obj_id is None and state is not None and state.identity:
+                    obj_id = state.identity[0]
                 if obj_id is not None:
                     affected.add(int(obj_id))
         session.info["_insights_affected_users"] = affected

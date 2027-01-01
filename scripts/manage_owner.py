@@ -214,11 +214,70 @@ def _totals(rows):
     return len(rows), total
 
 
+def _table_columns(db, table_name):
+    inspector = inspect(db.engine)
+    if table_name not in inspector.get_table_names():
+        return set()
+    return {col["name"] for col in inspector.get_columns(table_name)}
+
+
+def _find_user_by_email(db, email, user_cols):
+    """Fetch a user row using only columns present at the active migration revision."""
+    wanted = [
+        "id",
+        "full_name",
+        "email",
+        "password_hash",
+        "is_active",
+        "email_verified",
+        "currency",
+        "theme",
+        "session_version",
+    ]
+    select_cols = [col for col in wanted if col in user_cols]
+    row = db.session.execute(
+        text(f"SELECT {', '.join(select_cols)} FROM users WHERE email = :email LIMIT 1"),
+        {"email": email},
+    ).first()
+    return dict(row._mapping) if row is not None else None
+
+
+def _insert_legacy_safe_user(db, user_cols, values):
+    """Insert a user row referencing only columns present in the current schema."""
+    filtered = {col: val for col, val in values.items() if col in user_cols}
+    cols_sql = ", ".join(filtered.keys())
+    params_sql = ", ".join(f":{col}" for col in filtered.keys())
+    db.session.execute(
+        text(f"INSERT INTO users ({cols_sql}) VALUES ({params_sql})"),
+        filtered,
+    )
+    row = db.session.execute(
+        text("SELECT id FROM users WHERE email = :email LIMIT 1"),
+        {"email": values["email"]},
+    ).first()
+    return row[0]
+
+
+def _update_legacy_safe_user(db, user_cols, user_id, values):
+    """Update a user row referencing only columns present in the current schema."""
+    filtered = {col: val for col, val in values.items() if col in user_cols}
+    if not filtered:
+        return
+    set_sql = ", ".join(f"{col} = :{col}" for col in filtered.keys())
+    params = dict(filtered)
+    params["_user_id"] = user_id
+    db.session.execute(
+        text(f"UPDATE users SET {set_sql} WHERE id = :_user_id"),
+        params,
+    )
+
+
 def setup_owner(args):
     app_module = _load_app()
     app = app_module.app
     db = app_module.db
-    from app.models import User, utcnow
+    from app.models import utcnow
+    from werkzeug.security import generate_password_hash
 
     email_raw = args.email or os.environ.get("OWNER_EMAIL", "")
     email, email_error = validate_email(email_raw)
@@ -258,10 +317,12 @@ def setup_owner(args):
             print("Backup skipped by explicit --skip-backup flag.")
 
         _ensure_owner_schema(app_module)
+        user_cols = _table_columns(db, "users")
 
-        admin = User.query.filter_by(email=email).first()
+        admin = _find_user_by_email(db, email, user_cols)
         created_user = False
         password_changed = False
+        now = utcnow()
         if admin is None:
             raw_password = _read_password(update_existing=False)
             password_error = validate_password(raw_password, min_length=12)
@@ -269,20 +330,29 @@ def setup_owner(args):
                 raise RuntimeError(
                     f"Owner password is not strong enough: {password_error}"
                 )
-            admin = User(
-                full_name=full_name,
-                email=email,
-                email_verified=True,
-                is_active=True,
-                currency="INR",
-                theme="light",
+            password_hash = generate_password_hash(raw_password, method="scrypt")
+            admin_id = _insert_legacy_safe_user(
+                db,
+                user_cols,
+                {
+                    "full_name": full_name,
+                    "email": email,
+                    "password_hash": password_hash,
+                    "created_at": now,
+                    "updated_at": now,
+                    "is_active": True,
+                    "email_verified": True,
+                    "currency": "INR",
+                    "theme": "light",
+                    "session_version": 1,
+                    "is_guest": False,
+                    "onboarding_completed": True,
+                },
             )
-            admin.set_password(raw_password)
-            db.session.add(admin)
+            admin = {"id": admin_id, "email": email, "full_name": full_name}
             created_user = True
         else:
-            admin.is_active = True
-            admin.email_verified = True
+            updates = {"is_active": True, "email_verified": True, "updated_at": now}
             if args.update_password:
                 raw_password = _read_password(update_existing=True)
                 password_error = validate_password(raw_password, min_length=12)
@@ -290,12 +360,17 @@ def setup_owner(args):
                     raise RuntimeError(
                         f"Owner password is not strong enough: {password_error}"
                     )
-                admin.set_password(raw_password)
+                updates["password_hash"] = generate_password_hash(
+                    raw_password, method="scrypt"
+                )
                 password_changed = True
             if args.full_name:
-                admin.full_name = full_name
+                updates["full_name"] = full_name
+            _update_legacy_safe_user(db, user_cols, admin["id"], updates)
 
         db.session.flush()
+        owner_id = admin["id"]
+        owner_email = admin["email"]
 
         assigned_count = 0
         legacy_rows = []
@@ -314,7 +389,7 @@ def setup_owner(args):
                 ).bindparams(bindparam("legacy_ids", expanding=True))
                 db.session.execute(
                     update_stmt,
-                    {"owner_id": admin.id, "legacy_ids": legacy_ids},
+                    {"owner_id": owner_id, "legacy_ids": legacy_ids},
                 )
                 db.session.flush()
                 assigned_count = legacy_count
@@ -354,7 +429,7 @@ def setup_owner(args):
                     raise RuntimeError(
                         "Verification failed: expense totals changed during owner assignment."
                     )
-                if any(row["user_id"] != admin.id for row in after_rows):
+                if any(row["user_id"] != owner_id for row in after_rows):
                     db.session.rollback()
                     raise RuntimeError(
                         "Verification failed: an assigned expense does not belong to the explicit owner."
@@ -366,7 +441,7 @@ def setup_owner(args):
             db.session.rollback()
             raise
 
-        owner_rows = _expense_rows(db, "user_id = :owner_id", {"owner_id": admin.id})
+        owner_rows = _expense_rows(db, "user_id = :owner_id", {"owner_id": owner_id})
         owner_count, owner_total = _totals(owner_rows)
         unassigned_count = db.session.execute(
             text("SELECT COUNT(*) FROM expenses WHERE user_id IS NULL")
@@ -383,8 +458,8 @@ def setup_owner(args):
         )
 
         print("Owner setup completed successfully.")
-        print(f"Owner user id: {admin.id}")
-        print(f"Owner email: {admin.email}")
+        print(f"Owner user id: {owner_id}")
+        print(f"Owner email: {owner_email}")
         print(f"Owner account created: {'yes' if created_user else 'no (existing account)'}")
         print(f"Owner password updated: {'yes' if password_changed else 'no'}")
         print(f"Legacy rows assigned this run: {assigned_count}")
@@ -405,7 +480,6 @@ def setup_owner(args):
 def show_status(args):
     app_module = _load_app()
     app = app_module.app
-    from app.models import User
 
     with app.app_context():
         inspector = inspect(app_module.db.engine)
@@ -421,7 +495,10 @@ def show_status(args):
             ).scalar()
             print(f"Migration revision: {revision}")
         if "users" in tables:
-            print(f"User count: {User.query.count()}")
+            user_count = app_module.db.session.execute(
+                text("SELECT COUNT(*) FROM users")
+            ).scalar()
+            print(f"User count: {int(user_count or 0)}")
         if "expenses" in tables:
             cols = {col["name"] for col in inspector.get_columns("expenses")}
             if "user_id" in cols:

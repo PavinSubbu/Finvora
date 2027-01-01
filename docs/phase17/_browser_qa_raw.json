@@ -1,0 +1,374 @@
+{
+  "axe_screens": [
+    {
+      "screen": "login",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "login",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "register",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "register",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "dashboard",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "dashboard",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "expenses",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "expenses",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "income",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "income",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "budget",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "budget",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "savings",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "savings",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "debts",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "debts",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "emi_calculator",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "emi_calculator",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "repayment_planner",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "repayment_planner",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "calendar",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "calendar",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "recurring",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "recurring",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "analytics",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "analytics",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "reports",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "reports",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "astra",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "astra",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "astra_insights",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "astra_insights",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "receipts",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "receipts",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "statements",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "statements",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "profile",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "profile",
+      "mode": "dark",
+      "violations": []
+    },
+    {
+      "screen": "settings",
+      "mode": "light",
+      "violations": []
+    },
+    {
+      "screen": "settings",
+      "mode": "dark",
+      "violations": []
+    }
+  ],
+  "axe_themes": [
+    {
+      "theme": "aurora",
+      "violations": []
+    },
+    {
+      "theme": "ocean",
+      "violations": []
+    },
+    {
+      "theme": "forest",
+      "violations": []
+    },
+    {
+      "theme": "sunset",
+      "violations": []
+    },
+    {
+      "theme": "midnight",
+      "violations": []
+    },
+    {
+      "theme": "minimal",
+      "violations": []
+    }
+  ],
+  "axe_total_violations": 0,
+  "responsive_checks": 96,
+  "responsive_overflows": [],
+  "firefox_checks": [
+    {
+      "screen": "login",
+      "status": 200
+    },
+    {
+      "screen": "offline",
+      "status": 200
+    },
+    {
+      "screen": "dashboard",
+      "status": 200
+    },
+    {
+      "screen": "expenses",
+      "status": 200
+    },
+    {
+      "screen": "analytics",
+      "status": 200
+    },
+    {
+      "screen": "debts",
+      "status": 200
+    },
+    {
+      "screen": "settings",
+      "status": 200
+    }
+  ],
+  "pwa": {
+    "manifest_status": 200,
+    "manifest_ct": "application/manifest+json",
+    "icon_status": 200,
+    "icon_ct": "image/svg+xml; charset=utf-8",
+    "maskable_status": 200,
+    "maskable_ct": "image/svg+xml; charset=utf-8",
+    "favicon_status": 200,
+    "offline_status": 200,
+    "sw": {
+      "supported": true,
+      "regCount": 1,
+      "cacheKeys": [
+        "finvora-public-shell-v6"
+      ],
+      "cachedUrls": {
+        "finvora-public-shell-v6": [
+          "/offline",
+          "/static/css/style.css",
+          "/static/css/aurora.css",
+          "/static/js/app.js",
+          "/static/js/aurora.js",
+          "/static/js/intro.js",
+          "/static/js/living_orb.js",
+          "/static/icons/icon.svg",
+          "/static/icons/favicon.svg",
+          "/static/manifest.webmanifest",
+          "/static/js/auth.js"
+        ]
+      }
+    },
+    "private_routes_cached": []
+  },
+  "e2e_assertions": [
+    {
+      "label": "register_redirect",
+      "ok": true,
+      "detail": "http://127.0.0.1:52375/login"
+    },
+    {
+      "label": "user_a_dashboard_loaded",
+      "ok": true,
+      "detail": "http://127.0.0.1:52375/dashboard"
+    },
+    {
+      "label": "add_income_ok",
+      "ok": true,
+      "detail": "http://127.0.0.1:52375/income/add"
+    },
+    {
+      "label": "add_expense_ok",
+      "ok": true,
+      "detail": "http://127.0.0.1:52375/expenses/add"
+    },
+    {
+      "label": "budget_saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "savings_goal_created",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "emi_page_ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "invalid_expense_rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "expense_visible",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "label": "persistence_after_relogin",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "label": "multi_user_isolation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "astra_page_ok",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "console_errors_chromium": [],
+  "page_errors_chromium": [],
+  "console_errors_firefox": [
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"Inter\" style:normal weight:400 width:100 src index:0): status=2152398850 source: https://f",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"Inter\" style:normal weight:600 width:100 src index:0): status=2152398850 source: https://f",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"Inter\" style:normal weight:700 width:100 src index:0): status=2152398850 source: https://f",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"bootstrap-icons\" style:normal weight:400 width:100 src index:0): status=2152398850 source:",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"Plus Jakarta Sans\" style:normal weight:800 width:100 src index:0): status=2152398850 sourc",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"Plus Jakarta Sans\" style:normal weight:800 width:100 src index:0): status=2152398850 sourc",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"Inter\" style:normal weight:600 width:100 src index:0): status=2152398850 source: https://f",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"Inter\" style:normal weight:700 width:100 src index:0): status=2152398850 source: https://f",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"bootstrap-icons\" style:normal weight:400 width:100 src index:0): status=2152398850 source:",
+    "http://127.0.0.1:52375/login: [JavaScript Error: \"downloadable font: download failed (font-family: \"Inter\" style:normal weight:400 width:100 src index:0): status=2152398850 source: https://f"
+  ],
+  "page_errors_firefox": [],
+  "external_req_failures": []
+}

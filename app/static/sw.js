@@ -1,11 +1,29 @@
 /* Safe PWA Service Worker — NEVER caches private financial data or API responses. */
-const SHELL_CACHE = "finvora-public-shell-v2";
+const SHELL_CACHE = "finvora-public-shell-v8";
 const PUBLIC_ASSETS = [
   "/offline",
+  "/static/vendor/bootstrap/bootstrap.min.css",
+  "/static/vendor/bootstrap/bootstrap.bundle.min.js",
+  "/static/vendor/bootstrap-icons/bootstrap-icons.min.css",
+  "/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2",
+  "/static/vendor/chartjs/chart.umd.min.js",
   "/static/css/style.css",
+  "/static/css/aurora.css",
   "/static/js/app.js",
+  "/static/js/aurora.js",
+  "/static/js/intro.js",
+  "/static/js/living_orb.js",
   "/static/icons/icon.svg",
+  "/static/icons/icon-maskable.svg",
   "/static/icons/favicon.svg",
+  "/static/icons/favicon.ico",
+  "/static/icons/favicon-16x16.png",
+  "/static/icons/favicon-32x32.png",
+  "/static/icons/apple-touch-icon-180x180.png",
+  "/static/icons/icon-192x192.png",
+  "/static/icons/icon-512x512.png",
+  "/static/icons/icon-maskable-192x192.png",
+  "/static/icons/icon-maskable-512x512.png",
   "/static/manifest.webmanifest"
 ];
 
@@ -80,15 +98,27 @@ self.addEventListener("fetch", function (event) {
   if (url.pathname.startsWith("/static/") || url.pathname === "/offline") {
     event.respondWith(
       caches.match(req).then(function (cached) {
-        return cached || fetch(req).then(function (resp) {
+        if (cached) {
+          return cached;
+        }
+        return fetch(req).then(function (resp) {
           if (resp && resp.status === 200 && resp.type === "basic") {
             const copy = resp.clone();
-            caches.open(SHELL_CACHE).then(function (cache) { cache.put(req, copy); });
+            caches.open(SHELL_CACHE)
+              .then(function (cache) { return cache.put(req, copy); })
+              .catch(function () { return null; });
           }
           return resp;
+        }).catch(function () {
+          if (req.mode === "navigate" || url.pathname === "/offline") {
+            return caches.match("/offline").then(function (off) {
+              return off || new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+            });
+          }
+          return new Response("", { status: 503, statusText: "Offline" });
         });
       }).catch(function () {
-        return caches.match("/offline");
+        return new Response("", { status: 503, statusText: "Offline" });
       })
     );
   }

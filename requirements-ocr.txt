@@ -1,6 +1,7 @@
 # Optional local Receipt Scanner OCR & PDF dependencies (installed in Dockerfile).
 # Core app runs without these on minimal hosts; digital PDF/OCR features degrade gracefully.
+# Phase 21.2: migrated from PyMuPDF (AGPL-3.0/commercial) to pypdfium2 (BSD-3-Clause/Apache-2.0).
 pytesseract==0.3.13
 pillow==13.0.0
 opencv-python-headless==5.1.0.95
-pymupdf==2.3
+pypdfium2==5.16.1

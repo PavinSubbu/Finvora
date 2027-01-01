@@ -5,6 +5,7 @@ so every existing endpoint name (e.g. `home`, `login`, `expenses_page`,
 `budget_page`, `reports_page`, `healthz`, `readyz`) remains unchanged.
 """
 
+import gzip
 import math
 import os
 from datetime import date, datetime, timedelta
@@ -323,7 +324,10 @@ def register_core_routes(app):
 
     @app.before_request
     def allow_receipt_upload_size():
-        """Allow larger multipart bodies strictly on receipt & statement upload endpoints."""
+        """Generate per-response CSP nonce and scope upload caps to scan endpoints."""
+        import secrets as _secrets
+
+        g.csp_nonce = _secrets.token_urlsafe(16)
         if request.method == "POST" and request.path in {
             "/receipts/api/scan",
             "/statements/api/upload",
@@ -406,9 +410,17 @@ def register_core_routes(app):
         from app.utils.security import is_mail_configured
 
         is_guest_demo = bool(current_user.is_authenticated and current_user.is_guest)
+        from app.utils.orb_events import consume_orb_events as _consume_orb_events
         demo_remaining_seconds = (
             current_user.demo_remaining_seconds if is_guest_demo else 0
         )
+        if not is_guest_demo:
+            demo_remaining_label = "00:00"
+        elif demo_remaining_seconds <= 0:
+            demo_remaining_label = "00:00 (Expired)"
+        else:
+            _dm, _ds = divmod(int(demo_remaining_seconds), 60)
+            demo_remaining_label = f"{_dm:02d}:{_ds:02d}"
         demo_expires_iso = (
             current_user.demo_expires_at.isoformat() + "Z"
             if is_guest_demo and current_user.demo_expires_at
@@ -416,6 +428,7 @@ def register_core_routes(app):
         )
 
         return {
+            "csp_nonce": getattr(g, "csp_nonce", ""),
             "brand_name": APP_NAME,
             "ai_name": AI_NAME,
             "brand_tagline": APP_TAGLINE,
@@ -428,7 +441,9 @@ def register_core_routes(app):
             "mail_configured": is_mail_configured(app),
             "is_guest_demo": is_guest_demo,
             "demo_remaining_seconds": demo_remaining_seconds,
+            "demo_remaining_label": demo_remaining_label,
             "demo_expires_iso": demo_expires_iso,
+            "consume_orb_events": _consume_orb_events,
         }
 
 
@@ -567,7 +582,92 @@ def register_core_routes(app):
         if response.mimetype == "text/html":
             # Avoid showing stale KPI/report data after a create, update, or delete.
             response.headers.setdefault("Cache-Control", "no-store")
+            nonce = getattr(g, "csp_nonce", "")
+            script_src = (
+                f"'self' 'nonce-{nonce}'" if nonce else "'self'"
+            )
+            response.headers.setdefault(
+                "Content-Security-Policy",
+                "; ".join(
+                    [
+                        "default-src 'self'",
+                        f"script-src {script_src}",
+                        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                        "font-src 'self' https://fonts.gstatic.com data:",
+                        "img-src 'self' data: blob:",
+                        "connect-src 'self'",
+                        "worker-src 'self'",
+                        "manifest-src 'self'",
+                        "object-src 'none'",
+                        "base-uri 'self'",
+                        "form-action 'self'",
+                        "frame-ancestors 'self'",
+                    ]
+                ),
+            )
+        # Safe static-only gzip compression (never compresses HTML/CSRF or private APIs -> zero BREACH risk)
+        if (
+            request.path.startswith("/static/")
+            and response.status_code == 200
+            and "Content-Encoding" not in response.headers
+            and response.mimetype
+            in (
+                "text/css",
+                "application/javascript",
+                "text/javascript",
+                "image/svg+xml",
+                "application/manifest+json",
+            )
+            and "gzip" in (request.headers.get("Accept-Encoding") or "").lower()
+        ):
+            response.direct_passthrough = False
+            raw = response.get_data()
+            if len(raw) >= 1024:
+                compressed = gzip.compress(raw, compresslevel=6)
+                response.set_data(compressed)
+                response.headers["Content-Encoding"] = "gzip"
+                response.headers["Content-Length"] = str(len(compressed))
+                vary = response.headers.get("Vary", "")
+                if "accept-encoding" not in vary.lower():
+                    response.headers["Vary"] = (
+                        f"{vary}, Accept-Encoding" if vary else "Accept-Encoding"
+                    )
+        if request.path.startswith(("/static/vendor/", "/static/icons/")) and response.status_code == 200:
+            response.headers.setdefault("Cache-Control", "public, max-age=604800")
         return response
+
+
+    @app.route("/robots.txt")
+    def robots_txt():
+        """Block crawlers from private authenticated routes while allowing public auth pages."""
+        body = "\n".join(
+            [
+                "User-agent: *",
+                "Allow: /login",
+                "Allow: /register",
+                "Disallow: /dashboard",
+                "Disallow: /expenses",
+                "Disallow: /income",
+                "Disallow: /budget",
+                "Disallow: /savings",
+                "Disallow: /debts",
+                "Disallow: /analytics",
+                "Disallow: /reports",
+                "Disallow: /receipts",
+                "Disallow: /statements",
+                "Disallow: /recurring",
+                "Disallow: /calendar",
+                "Disallow: /astra",
+                "Disallow: /finvora",
+                "Disallow: /profile",
+                "Disallow: /settings",
+                "Disallow: /demo",
+                "Disallow: /onboarding",
+                "Disallow: /api/",
+                "",
+            ]
+        )
+        return Response(body, mimetype="text/plain; charset=utf-8")
 
 
     @app.route("/healthz")
@@ -1164,6 +1264,12 @@ def register_core_routes(app):
                 "active_debts": 0,
                 "overdue_debts": 0,
                 "monthly_debt_paid": Decimal("0.00"),
+                "savings_goals_count": 0,
+                "active_savings_goals_count": 0,
+                "completed_savings_goals_count": 0,
+                "savings_goals_total_target": Decimal("0.00"),
+                "savings_goals_total_saved": Decimal("0.00"),
+                "savings_goals_progress_pct": None,
             }
             monthly_trend = {"labels": [], "totals": []}
             recent_transactions = []
@@ -1199,10 +1305,36 @@ def register_core_routes(app):
     @app.route("/expenses")
     @login_required
     def expenses_page():
-        """Display only the signed-in user's expenses with search and filters."""
+        """Display the signed-in user's expenses with DB filtering, sorting & pagination."""
+        from sqlalchemy.orm import load_only
+
         search_query = request.args.get("q", "").strip()
         selected_category = request.args.get("category", "").strip()
         selected_date = request.args.get("date", "").strip()
+        sort_mode = request.args.get("sort", "date-desc").strip().lower()
+        valid_sorts = {
+            "date-desc": (Expense.date.desc(), Expense.id.desc()),
+            "date-asc": (Expense.date.asc(), Expense.id.asc()),
+            "amount-desc": (Expense.amount.desc(), Expense.id.desc()),
+            "amount-asc": (Expense.amount.asc(), Expense.id.asc()),
+        }
+        if sort_mode not in valid_sorts:
+            sort_mode = "date-desc"
+
+        allowed_per_page = (25, 50, 100)
+        try:
+            per_page = int(request.args.get("per_page", "25"))
+        except (TypeError, ValueError):
+            per_page = 25
+        if per_page not in allowed_per_page:
+            per_page = 25
+
+        try:
+            page = int(request.args.get("page", "1"))
+        except (TypeError, ValueError):
+            page = 1
+        if page < 1:
+            page = 1
 
         if len(search_query) > MAX_SEARCH_LENGTH:
             flash(
@@ -1215,41 +1347,100 @@ def register_core_routes(app):
             flash("Invalid category filter ignored.", "warning")
             selected_category = ""
 
-        try:
-            query = Expense.query.filter(Expense.user_id == current_user.id)
-
-            if search_query:
-                query = query.filter(
-                    Expense.title.ilike(f"%{escape_like(search_query)}%", escape="\\")
-                )
-
-            if selected_category:
-                query = query.filter(Expense.category == selected_category)
-
-            if selected_date:
-                if len(selected_date) > 10:
-                    flash("Invalid date filter ignored. Use YYYY-MM-DD format.", "warning")
+        parsed_filter_date = None
+        if selected_date:
+            if len(selected_date) > 10:
+                flash("Invalid date filter ignored. Use YYYY-MM-DD format.", "warning")
+                selected_date = ""
+            else:
+                try:
+                    parsed_filter_date = date.fromisoformat(selected_date)
+                except ValueError:
+                    flash(
+                        "Invalid date filter ignored. Use YYYY-MM-DD format.",
+                        "warning",
+                    )
                     selected_date = ""
-                else:
-                    try:
-                        parsed_filter_date = date.fromisoformat(selected_date)
-                        query = query.filter(Expense.date == parsed_filter_date)
-                    except ValueError:
-                        flash(
-                            "Invalid date filter ignored. Use YYYY-MM-DD format.",
-                            "warning",
-                        )
-                        selected_date = ""
 
-            expenses = query.order_by(Expense.date.desc(), Expense.id.desc()).all()
-            filtered_total = float(
-                sum((to_decimal(item.amount) for item in expenses), Decimal("0.00"))
+        conditions = [Expense.user_id == current_user.id]
+        if search_query:
+            conditions.append(
+                Expense.title.ilike(f"%{escape_like(search_query)}%", escape="\\")
             )
+        if selected_category:
+            conditions.append(Expense.category == selected_category)
+        if parsed_filter_date is not None:
+            conditions.append(Expense.date == parsed_filter_date)
+
+        expenses = []
+        total_count = 0
+        filtered_total = 0.0
+        avg_spend = 0.0
+        top_category = "—"
+        top_category_total = 0.0
+        total_pages = 1
+        page_start = 0
+        page_end = 0
+        page_window = [1]
+
+        try:
+            # Single GROUP BY aggregation across ALL matching rows (not just current page)
+            cat_rows = (
+                db.session.query(
+                    Expense.category,
+                    func.count(Expense.id),
+                    func.coalesce(func.sum(Expense.amount), 0.0),
+                )
+                .filter(*conditions)
+                .group_by(Expense.category)
+                .all()
+            )
+            total_decimal = Decimal("0.00")
+            top_cat_dec = Decimal("0.00")
+            for cat_name, cat_cnt, cat_sum in cat_rows:
+                total_count += int(cat_cnt or 0)
+                cat_dec = to_decimal(cat_sum or 0)
+                total_decimal += cat_dec
+                if cat_dec > top_cat_dec:
+                    top_cat_dec = cat_dec
+                    top_category = cat_name or "Others"
+
+            filtered_total = float(total_decimal)
+            top_category_total = float(top_cat_dec)
+            if total_count > 0:
+                avg_spend = float(total_decimal / Decimal(total_count))
+                total_pages = max(1, math.ceil(total_count / per_page))
+                if page > total_pages:
+                    page = total_pages
+                offset = (page - 1) * per_page
+                expenses = (
+                    Expense.query.options(
+                        load_only(
+                            Expense.id,
+                            Expense.title,
+                            Expense.description,
+                            Expense.category,
+                            Expense.date,
+                            Expense.amount,
+                        )
+                    )
+                    .filter(*conditions)
+                    .order_by(*valid_sorts[sort_mode])
+                    .limit(per_page)
+                    .offset(offset)
+                    .all()
+                )
+                page_start = offset + 1 if expenses else 0
+                page_end = offset + len(expenses)
+                win_start = max(1, page - 2)
+                win_end = min(total_pages, win_start + 4)
+                win_start = max(1, win_end - 4)
+                page_window = list(range(win_start, win_end + 1))
+            else:
+                page = 1
         except SQLAlchemyError:
             db.session.rollback()
             flash(DB_CONNECTION_ERROR_MSG, "danger")
-            expenses = []
-            filtered_total = 0.0
 
         return render_template(
             "expenses.html",
@@ -1259,7 +1450,19 @@ def register_core_routes(app):
             search_query=search_query,
             selected_category=selected_category,
             selected_date=selected_date,
+            sort_mode=sort_mode,
+            per_page=per_page,
+            allowed_per_page=allowed_per_page,
+            page=page,
+            total_pages=total_pages,
+            total_count=total_count,
+            page_start=page_start,
+            page_end=page_end,
+            page_window=page_window,
             filtered_total=filtered_total,
+            avg_spend=avg_spend,
+            top_category=top_category,
+            top_category_total=top_category_total,
         )
 
 
@@ -1306,6 +1509,26 @@ def register_core_routes(app):
                     errors={},
                     status_code=500,
                 )
+
+            from app.services.finance import get_budget as _get_budget
+            from app.utils.orb_events import queue_orb_event
+
+            queue_orb_event("finvora:expense-added", label="Expense recorded")
+            try:
+                _cat_spend, _month_total = _current_month_spending(current_user.id)
+                _budget_row = _get_budget(
+                    current_user.id, date.today().year, date.today().month, ""
+                )
+                _overall_budget = budget_status(
+                    _budget_row.amount if _budget_row else None,
+                    _month_total,
+                )
+                if _overall_budget["has_budget"] and _overall_budget["overspent"]:
+                    queue_orb_event("finvora:budget-warning", label="Monthly budget exceeded", level="exceeded")
+                elif _overall_budget["has_budget"] and _overall_budget["utilization"] >= Decimal("90"):
+                    queue_orb_event("finvora:budget-warning", label="Approaching budget limit", level="warning")
+            except SQLAlchemyError:
+                db.session.rollback()
 
             flash(f'Added expense "{new_expense.title}".', "success")
             return redirect(url_for("expenses_page"))
@@ -1548,6 +1771,20 @@ def register_core_routes(app):
                     db.session.rollback()
                     flash("Could not save the budget due to a database error.", "danger")
                 else:
+                    from app.utils.orb_events import queue_orb_event
+
+                    if not category:
+                        try:
+                            _, _m_total = _current_month_spending(current_user.id)
+                            _b_status = budget_status(amount, _m_total)
+                            if _b_status["has_budget"] and _b_status["overspent"]:
+                                queue_orb_event("finvora:budget-warning", label="Monthly budget exceeded", level="exceeded")
+                            elif _b_status["has_budget"] and _b_status["utilization"] >= Decimal("90"):
+                                queue_orb_event("finvora:budget-warning", label="Approaching budget limit", level="warning")
+                            else:
+                                queue_orb_event("finvora:financial-data-updated", label="Budget updated")
+                        except SQLAlchemyError:
+                            db.session.rollback()
                     label = category or "Overall monthly"
                     flash(f"{label} budget saved for {month:02d}/{year}.", "success")
                     return redirect(url_for("budget_page", year=year, month=month))

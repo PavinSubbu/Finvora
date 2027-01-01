@@ -124,6 +124,11 @@ def comparison_period(period):
 
 
 def _load_rows(user_id, start_date, end_date):
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    if snap is not None:
+        return snap.expense_rows_between(start=start_date, end=end_date)
     rows = (
         Expense.query.filter(
             Expense.user_id == user_id,
@@ -286,7 +291,14 @@ def _frequent_descriptions(rows):
 
 
 def _discretionary_categories_for(user_id):
-    pref = AIAlertPreference.query.filter_by(user_id=user_id).first()
+    from app.ai.request_snapshot import get_request_snapshot
+
+    snap = get_request_snapshot(user_id)
+    pref = (
+        snap.alert_preference
+        if snap is not None
+        else AIAlertPreference.query.filter_by(user_id=user_id).first()
+    )
     if pref is None:
         from app.ai.pattern_engine import DEFAULT_DISCRETIONARY_CATEGORIES
 

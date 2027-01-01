@@ -9,12 +9,12 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import List, Optional, Tuple
 
 try:
-    import pymupdf
+    import pypdfium2 as pdfium
 
-    PYMUPDF_AVAILABLE = True
+    PDF_AVAILABLE = True
 except Exception:
-    pymupdf = None
-    PYMUPDF_AVAILABLE = False
+    pdfium = None
+    PDF_AVAILABLE = False
 
 _TWO_PLACES = Decimal("0.01")
 
@@ -280,14 +280,37 @@ def _parse_csv_bytes(data: bytes) -> Tuple[List[ParsedRow], str]:
 
 
 def _parse_pdf_bytes(data: bytes) -> Tuple[List[ParsedRow], str]:
-    if not PYMUPDF_AVAILABLE:
-        raise StatementParseError("PDF statement import requires PyMuPDF, which is not installed.")
+    if not PDF_AVAILABLE:
+        raise StatementParseError("PDF statement import requires pypdfium2, which is not installed.")
     if not data.startswith(b"%PDF-"):
         raise StatementParseError("Uploaded file is not a valid PDF document.")
 
-    doc = pymupdf.open(stream=data, filetype="pdf")
     try:
-        text_chunks = [doc.load_page(i).get_text("text") or "" for i in range(min(doc.page_count, 20))]
+        doc = pdfium.PdfDocument(data)
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "password" in msg:
+            raise StatementParseError(
+                "Password-protected PDF statements are not supported. Export an unlocked PDF or CSV from your bank."
+            ) from exc
+        raise StatementParseError("Uploaded PDF is corrupted or cannot be opened.") from exc
+
+    try:
+        page_count = min(len(doc), 20)
+        if page_count == 0:
+            raise StatementParseError("Uploaded PDF contains no pages.")
+        text_chunks = []
+        for i in range(page_count):
+            page = doc[i]
+            textpage = None
+            try:
+                textpage = page.get_textpage()
+                raw_txt = (textpage.get_text_range() or "").replace("\r\n", "\n").replace("\r", "\n")
+                text_chunks.append(raw_txt)
+            finally:
+                if textpage is not None:
+                    textpage.close()
+                page.close()
     finally:
         doc.close()
 

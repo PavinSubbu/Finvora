@@ -5,8 +5,9 @@
 <div class="auth-layout">
   <section class="auth-visual d-none d-lg-flex">
     <div class="auth-visual-inner">
-      <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
-      <h1>Your money, clearly organized.</h1>
+      <span class="brand-icon-fv mb-3" style="width:56px;height:56px;"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo" width="56" height="56"></span>
+      <div class="small text-uppercase fw-bold opacity-75" style="letter-spacing:0.1em;">Finvora &middot; Money in Motion</div>
+      <h1>Your money, clearly in motion.</h1>
       <p>Track daily spending, manage monthly budgets, and understand every rupee with private, personal finance insights.</p>
       <ul class="auth-feature-list">
         <li><i class="bi bi-shield-check"></i> Secure per-user accounts</li>
@@ -20,17 +21,11 @@
   <section class="auth-card-wrap">
     <div class="auth-card">
       <div class="d-lg-none auth-mobile-brand mb-4">
-        <span class="auth-logo"><i class="bi bi-cloud-check-fill"></i></span>
+        <span class="brand-icon-fv" style="width:40px;height:40px;"><img src="{{ url_for('static', filename='icons/icon.svg') }}" alt="Finvora logo" width="40" height="40"></span>
         <span class="fw-bold fs-5">Finvora</span>
       </div>
       <h2 class="auth-title">Welcome to Finvora</h2>
-      <p class="auth-subtitle">Sign in to your account, create a free account, or explore the live demo.</p>
-
-      <div class="auth-choice-group mb-4" role="group" aria-label="Onboarding options">
-        <a href="#loginForm" class="btn btn-primary btn-sm flex-fill"><i class="bi bi-box-arrow-in-right me-1"></i>Sign In</a>
-        <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-sm flex-fill"><i class="bi bi-person-plus me-1"></i>Create Free Account</a>
-        <a href="{{ url_for('demo.start_demo') }}" class="btn btn-demo-cta btn-sm flex-fill"><i class="bi bi-play-circle-fill me-1"></i>Try Live Demo</a>
-      </div>
+      <p class="auth-subtitle">Sign in to your private workspace, or explore the live demo without creating an account.</p>
 
       <form method="post" action="{{ url_for('login') }}" novalidate id="loginForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -27,16 +27,20 @@
 {% endmacro %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Payment Calendar &amp; Reminders</h2>
-      <p class="page-subtitle mb-0">In-app reminders for EMIs, credit cards, rent, utilities, subscriptions, and custom payments. Reminder windows: 7, 3, and 1 days before, due today, and overdue.</p>
+  <header class="fv-page-hero" aria-label="Payment calendar header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-warm" aria-hidden="true"><i class="bi bi-calendar-event"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-bell"></i> Bills &amp; Due Dates</span>
+        <h2 class="page-title">Payment Calendar &amp; Reminders</h2>
+        <p class="page-subtitle">Track EMIs, cards, rent, utilities, and subscriptions with smart 7, 3, and 1-day alerts.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2 flex-wrap">
-      <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+    <div class="fv-page-hero-actions">
+      <button type="button" class="btn btn-outline-primary" data-print-page><i class="bi bi-printer me-1"></i>Print</button>
       <a href="{{ url_for('phase9.reminder_add') }}" class="btn btn-primary btn-add-expense"><i class="bi bi-plus-lg me-1"></i>Add Reminder</a>
     </div>
-  </div>
+  </header>
 
   {% if overdue_reminders %}
     <div class="alert alert-danger saas-alert d-flex align-items-center gap-2 mb-4" role="alert">
@@ -59,24 +63,28 @@
       </div>
     </div>
     <div class="calendar-grid" role="grid" aria-label="Calendar for {{ month_name }}">
-      {% for weekday in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
-        <div class="calendar-weekday" role="columnheader">{{ weekday }}</div>
-      {% endfor %}
-      {% for week in weeks_data %}
-        {% for cell in week %}
-          <div class="calendar-cell {{ 'outside-month' if not cell.in_month else '' }} {{ 'is-today' if cell.is_today else '' }}" role="gridcell">
-            <div class="calendar-day-number">{{ cell.date.day }}</div>
-            <div class="calendar-reminders">
-              {% for item in cell.reminders %}
-                {% set rem = item.reminder %}
-                <a href="#reminder-{{ rem.id }}" class="calendar-reminder-chip status-{{ rem.status }} {{ 'is-overdue' if item.overdue else 'is-today' if item.due_today else '' }}" title="{{ rem.title }} — {{ item.interval_label or rem.status }}">
-                  <span class="chip-dot"></span>
-                  <span class="chip-title">{{ rem.title }}</span>
-                </a>
-              {% endfor %}
-            </div>
-          </div>
+      <div class="calendar-row" role="row">
+        {% for weekday in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+          <div class="calendar-weekday" role="columnheader">{{ weekday }}</div>
         {% endfor %}
+      </div>
+      {% for week in weeks_data %}
+        <div class="calendar-row" role="row">
+          {% for cell in week %}
+            <div class="calendar-cell {{ 'outside-month' if not cell.in_month else '' }} {{ 'is-today' if cell.is_today else '' }}" role="gridcell">
+              <div class="calendar-day-number">{{ cell.date.day }}</div>
+              <div class="calendar-reminders">
+                {% for item in cell.reminders %}
+                  {% set rem = item.reminder %}
+                  <a href="#reminder-{{ rem.id }}" class="calendar-reminder-chip status-{{ rem.status }} {{ 'is-overdue' if item.overdue else 'is-today' if item.due_today else '' }}" title="{{ rem.title }} — {{ item.interval_label or rem.status }}">
+                    <span class="chip-dot"></span>
+                    <span class="chip-title">{{ rem.title }}</span>
+                  </a>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
       {% endfor %}
     </div>
     <div class="d-flex flex-wrap gap-3 small text-muted mt-3" aria-label="Reminder legend">

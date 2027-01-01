@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
-from config.settings import DEFAULT_SQLITE_PATH, PROJECT_ROOT as BASE_DIR
+from config.settings import DEFAULT_SQLITE_PATH
 
 
 def _shift_month(year, month, offset):
@@ -44,7 +44,10 @@ def normalize_database_url(raw_url):
 def get_database_backend_label(db_uri):
     """Return a safe, credential-free label describing the active database engine."""
     if db_uri.startswith(("postgresql://", "postgresql+")):
-        return "PostgreSQL (Neon)"
+        hostname = (urlparse(db_uri).hostname or "").lower()
+        if "neon.tech" in hostname:
+            return "PostgreSQL (Neon)"
+        return "PostgreSQL"
     return "SQLite (Local)"
 
 
@@ -169,7 +172,7 @@ def init_database(app):
     Production schema changes are managed explicitly through Flask-Migrate so a
     deployment can never silently mutate the live database on boot.
     """
-    from app.models import Budget, Expense  # noqa: F401 - register all models
+    from app.models import Expense  # noqa: F401 - register all models
 
     db_uri = app.config["SQLALCHEMY_DATABASE_URI"]
     is_production = _is_production()

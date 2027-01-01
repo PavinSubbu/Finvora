@@ -713,24 +713,26 @@
     renderScanInWorkspace(bootstrap.initialScan);
   }
 
+  const dropzoneDisabled = dropzone.getAttribute("data-demo-disabled") === "true";
   browseBtn.addEventListener("click", function (ev) {
     ev.stopPropagation();
+    if (dropzoneDisabled || browseBtn.disabled) return;
     fileInput.click();
   });
   captureBtn.addEventListener("click", function (ev) {
     ev.stopPropagation();
+    if (dropzoneDisabled || captureBtn.disabled) return;
     openCameraModal();
   });
-  dropzone.addEventListener("click", function () { fileInput.click(); });
-  dropzone.addEventListener("keydown", function (ev) {
-    if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault();
-      fileInput.click();
-    }
+  dropzone.addEventListener("click", function (ev) {
+    if (dropzoneDisabled) return;
+    if (ev.target && ev.target.closest("button, a, input, select, label")) return;
+    fileInput.click();
   });
   ["dragenter", "dragover"].forEach(function (evtName) {
     dropzone.addEventListener(evtName, function (ev) {
       ev.preventDefault();
+      if (dropzoneDisabled) return;
       dropzone.classList.add("is-dragover");
     });
   });
@@ -741,6 +743,7 @@
     });
   });
   dropzone.addEventListener("drop", function (ev) {
+    if (dropzoneDisabled) return;
     if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]) {
       setSelectedFile(ev.dataTransfer.files[0]);
     }

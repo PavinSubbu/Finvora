@@ -2,16 +2,20 @@
 {% block title %}Settings | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Settings</h2>
-      <p class="page-subtitle mb-0">Manage account preferences, security, and application setup.</p>
+  <header class="fv-page-hero" aria-label="Settings header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon" aria-hidden="true"><i class="bi bi-sliders"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-palette"></i> Personalization &amp; Security</span>
+        <h2 class="page-title">Settings</h2>
+        <p class="page-subtitle">Customize your Aurora theme, Living Orb experience, privacy masking, and account controls.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2">
+    <div class="fv-page-hero-actions">
       <a href="{{ url_for('profile_page') }}" class="btn btn-primary"><i class="bi bi-person me-1"></i>Edit Profile</a>
       <a href="{{ url_for('change_password') }}" class="btn btn-outline-secondary"><i class="bi bi-key me-1"></i>Change Password</a>
     </div>
-  </div>
+  </header>
 
   <section class="row g-4">
     <div class="col-12 col-lg-6">
@@ -21,12 +25,12 @@
           <p class="card-subtitle mb-0">Your current profile and preferences</p>
         </div>
         <div class="settings-list">
-          <div class="settings-row"><span class="text-muted">Full name</span><span class="fw-semibold">{{ current_user.full_name }}</span></div>
-          <div class="settings-row"><span class="text-muted">Email</span><span class="fw-semibold">{{ current_user.email }}</span></div>
-          <div class="settings-row"><span class="text-muted">Member since</span><span>{{ member_since.strftime("%d %b %Y") if member_since else "—" }}</span></div>
-          <div class="settings-row"><span class="text-muted">Currency</span><span>{{ current_user.currency }} ({{ current_user.display_currency_symbol }})</span></div>
-          <div class="settings-row"><span class="text-muted">Theme</span><span class="text-capitalize">{{ current_user.theme }}</span></div>
-          <div class="settings-row"><span class="text-muted">Database</span><span>{{ db_backend_label }}</span></div>
+          <div class="settings-row"><span class="text-muted">Full name</span><span class="fw-semibold text-end text-break">{{ current_user.full_name }}</span></div>
+          <div class="settings-row"><span class="text-muted">Email</span><span class="fw-semibold text-end settings-email">{{ current_user.email }}</span></div>
+          <div class="settings-row"><span class="text-muted">Member since</span><span class="text-end">{{ member_since.strftime("%d %b %Y") if member_since else "—" }}</span></div>
+          <div class="settings-row"><span class="text-muted">Currency</span><span class="text-end">{{ current_user.currency }} ({{ current_user.display_currency_symbol }})</span></div>
+          <div class="settings-row"><span class="text-muted">Theme</span><span class="text-capitalize text-end">{{ current_user.theme }}</span></div>
+          <div class="settings-row"><span class="text-muted">Privacy</span><span class="text-end">Private &amp; Isolated Account</span></div>
         </div>
       </div>
     </div>
@@ -41,14 +45,64 @@
           <a href="{{ url_for('profile_page') }}" class="btn btn-light text-start"><i class="bi bi-person-gear me-2"></i>Update profile &amp; preferences</a>
           <a href="{{ url_for('change_password') }}" class="btn btn-light text-start"><i class="bi bi-key me-2"></i>Change password</a>
           <a href="{{ url_for('budget_page') }}" class="btn btn-light text-start"><i class="bi bi-piggy-bank me-2"></i>Manage monthly budget</a>
-          <a href="{{ url_for('reports_page') }}" class="btn btn-light text-start"><i class="bi bi-download me-2"></i>Reports &amp; CSV export</a>
+          <a href="{{ url_for('reports_page') }}" class="btn btn-light text-start"><i class="bi bi-download me-2"></i>Reports &amp; Exports</a>
         </div>
         <hr>
-        <form method="post" action="{{ url_for('logout_all') }}" class="d-flex justify-content-between align-items-center gap-3">
+        <form method="post" action="{{ url_for('logout_all') }}" class="d-flex flex-wrap justify-content-between align-items-center gap-3">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <span class="small text-muted">Sign out everywhere</span>
-          <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1"></i>Logout All</button>
+          <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1"></i>Sign Out of All Devices</button>
         </form>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="saas-card">
+        <div class="card-header-bar">
+          <h3 class="card-title mb-1">Appearance &amp; Personalization</h3>
+          <p class="card-subtitle mb-0">Customize your Aurora Finance theme, privacy masking, Living Orb, and opening experience.</p>
+        </div>
+        <div class="row g-4 align-items-start">
+          <div class="col-12 col-lg-7">
+            <div class="small fw-semibold text-muted mb-2">Color Theme (6 Inclusive Palettes)</div>
+            <div class="fv-theme-grid" role="group" aria-label="Choose Finvora theme">
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="aurora" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#5645DA;"></span><span class="fv-swatch-dot" style="background:#52E5C2;"></span></span><strong>Aurora</strong><small class="text-muted">Indigo &amp; Mint</small></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="ocean" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0B5FB8;"></span><span class="fv-swatch-dot" style="background:#22D3EE;"></span></span><strong>Ocean</strong><small class="text-muted">Deep Blue &amp; Cyan</small></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="forest" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#0F6E56;"></span><span class="fv-swatch-dot" style="background:#6EE7B7;"></span></span><strong>Forest</strong><small class="text-muted">Emerald &amp; Sage</small></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="sunset" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#B83A14;"></span><span class="fv-swatch-dot" style="background:#FFAA89;"></span></span><strong>Sunset</strong><small class="text-muted">Coral &amp; Peach</small></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="midnight" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#4338CA;"></span><span class="fv-swatch-dot" style="background:#A78BFA;"></span></span><strong>Midnight</strong><small class="text-muted">Indigo &amp; Lavender</small></button>
+              <button type="button" class="fv-theme-swatch" data-set-fv-theme="minimal" aria-pressed="false"><span class="fv-swatch-dots"><span class="fv-swatch-dot" style="background:#1E293B;"></span><span class="fv-swatch-dot" style="background:#94A3B8;"></span></span><strong>Minimal</strong><small class="text-muted">Mono &amp; Slate</small></button>
+            </div>
+          </div>
+          <div class="col-12 col-lg-5">
+            <div class="small fw-semibold text-muted mb-2">Experience Controls</div>
+            <div class="d-grid gap-3">
+              <div>
+                <div class="small text-muted mb-1">Appearance Mode</div>
+                <form method="post" action="{{ url_for('update_theme') }}" class="btn-group btn-group-sm w-100" role="group" aria-label="Appearance mode">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" name="theme" value="light" class="btn {{ 'btn-primary' if current_user.theme == 'light' else 'btn-outline-secondary' }}"><i class="bi bi-sun me-1"></i>Light</button>
+                  <button type="submit" name="theme" value="dark" class="btn {{ 'btn-primary' if current_user.theme == 'dark' else 'btn-outline-secondary' }}"><i class="bi bi-moon-stars me-1"></i>Dark</button>
+                  <button type="submit" name="theme" value="system" class="btn {{ 'btn-primary' if current_user.theme == 'system' else 'btn-outline-secondary' }}"><i class="bi bi-laptop me-1"></i>System</button>
+                </form>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="settingsPrivacySwitch" data-privacy-switch>
+                <label class="form-check-label" for="settingsPrivacySwitch">Privacy Mode (mask financial amounts)</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="settingsCompactOrbSwitch" data-orb-compact-switch>
+                <label class="form-check-label" for="settingsCompactOrbSwitch">Compact Living Orb size</label>
+              </div>
+              <div class="d-flex flex-wrap gap-2 pt-1">
+                <button type="button" class="btn btn-outline-primary btn-sm" data-replay-intro><i class="bi bi-play-circle me-1"></i>Replay Opening Animation</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#finvoraOnboardingModal"><i class="bi bi-compass me-1"></i>Replay Interactive Tour</button>
+                <a href="{{ url_for('home') }}?replay_intro=1" class="btn btn-outline-secondary btn-sm"><i class="bi bi-stars me-1"></i>Preview on Dashboard</a>
+              </div>
+              <div class="small text-muted">Palette and display toggles are stored locally in your browser. No financial data is cached in localStorage.</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

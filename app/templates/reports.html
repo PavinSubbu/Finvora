@@ -3,28 +3,32 @@
 {% block title %}Reports & Analytics | Finvora{% endblock %}
 
 {% block content %}
-  <!-- Page Header -->
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">Analytics &amp; Reports</h2>
-      <p class="page-subtitle mb-0">
-        Inspect monthly trends, category breakdowns, and export real expense reports.
-      </p>
+  <!-- Aurora Hero Header -->
+  <header class="fv-page-hero" aria-label="Reports header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-analytics" aria-hidden="true"><i class="bi bi-file-earmark-bar-graph"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-download"></i> Exports &amp; Breakdowns</span>
+        <h2 class="page-title">Analytics &amp; Reports</h2>
+        <p class="page-subtitle">Inspect monthly trends, category breakdowns, and export CSV, Excel, or PDF reports.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2">
+    <div class="fv-page-hero-actions">
+      <a href="{{ url_for('phase9.analytics_page') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-graph-up-arrow me-1"></i>Advanced Analytics
+      </a>
       <a
         href="{{ url_for('export_reports_csv', start_date=filters.raw.start_date, end_date=filters.raw.end_date, category=filters.raw.category, month=filters.raw.month, year=filters.raw.year) }}"
         class="btn btn-outline-primary report-export-btn"
         download
       >
-        <i class="bi bi-download me-1"></i>
-        Export CSV
+        <i class="bi bi-download me-1"></i>Export CSV
       </a>
     </div>
-  </div>
+  </header>
 
   <!-- Report Filters -->
-  <section class="saas-card mb-4" aria-label="Report filters">
+  <section class="fv-glass-filter" aria-label="Report filters">
     <form method="get" action="{{ url_for('reports_page') }}" class="row g-3 align-items-end">
       <div class="col-12 col-sm-6 col-lg-2">
         <label for="startDate" class="form-label small fw-semibold text-muted">Start Date</label>
@@ -93,17 +97,17 @@
     </form>
   </section>
 
-  <!-- Phase 9 Report Center: downloadable CSV / PDF reports -->
+  <!-- Report Center: downloadable CSV, Excel & PDF reports -->
   <section class="saas-card mb-4 report-center" aria-label="Download financial reports">
     <div class="card-header-bar d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
       <div>
         <h3 class="card-title mb-1">Report Center</h3>
-        <p class="card-subtitle mb-0">Download Income, Expense, Savings, Debt, EMI schedule, Monthly, or Yearly reports as CSV or PDF.</p>
+        <p class="card-subtitle mb-0">Download Income, Expense, Savings, Debt, EMI schedule, Monthly, or Yearly reports as CSV, Excel, or PDF.</p>
       </div>
-      <span class="badge chart-period-badge">CSV &amp; PDF</span>
+      <span class="badge chart-period-badge">CSV, Excel &amp; PDF</span>
     </div>
-    <form method="get" action="{{ url_for('phase9.report_download') }}" class="row g-3 align-items-end report-actions">
-      <div class="col-12 col-md-3">
+    <form method="get" action="{{ url_for('phase9.report_download') }}" class="row g-3 align-items-end report-actions" data-download-form="true">
+      <div class="col-12 col-md-4 col-lg-3">
         <label for="reportType" class="form-label small fw-semibold text-muted">Report Type</label>
         <select class="form-select" id="reportType" name="report_type">
           {% for value, label in report_types.items() %}
@@ -111,7 +115,7 @@
           {% endfor %}
         </select>
       </div>
-      <div class="col-6 col-md-2">
+      <div class="col-6 col-md-4 col-lg-2">
         <label for="reportFormat" class="form-label small fw-semibold text-muted">Format</label>
         <select class="form-select" id="reportFormat" name="format">
           <option value="csv">CSV</option>
@@ -119,20 +123,20 @@
           <option value="pdf">PDF</option>
         </select>
       </div>
-      <div class="col-6 col-md-2">
+      <div class="col-6 col-md-4 col-lg-2">
         <label for="downloadStartDate" class="form-label small fw-semibold text-muted">Start Date</label>
         <input type="date" class="form-control" id="downloadStartDate" name="start_date" value="{{ filters.raw.start_date }}">
       </div>
-      <div class="col-6 col-md-2">
+      <div class="col-6 col-md-4 col-lg-2">
         <label for="downloadEndDate" class="form-label small fw-semibold text-muted">End Date</label>
         <input type="date" class="form-control" id="downloadEndDate" name="end_date" value="{{ filters.raw.end_date }}">
       </div>
-      <div class="col-6 col-md-2">
+      <div class="col-6 col-md-4 col-lg-2">
         <label for="downloadCategory" class="form-label small fw-semibold text-muted">Category / Filter</label>
         <input type="text" class="form-control" id="downloadCategory" name="category" value="{{ filters.raw.category }}" maxlength="60" placeholder="All categories">
       </div>
-      <div class="col-12 col-md-1">
-        <button type="submit" class="btn btn-primary w-100" data-loading-text="Preparing..."><i class="bi bi-download"></i><span class="d-md-none ms-1">Download</span></button>
+      <div class="col-12 col-md-4 col-lg-1">
+        <button type="submit" class="btn btn-primary w-100 report-download-btn" data-loading-text="Preparing..." aria-label="Download report"><i class="bi bi-download"></i><span class="d-lg-none ms-1">Download</span></button>
       </div>
     </form>
     <div class="small text-muted mt-2">
@@ -304,7 +308,7 @@
                     <span class="text-muted fw-normal">({{ item.percentage }}%)</span>
                   </div>
                 </div>
-                <div class="progress report-progress" role="progressbar" aria-valuenow="{{ item.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress report-progress" role="progressbar" aria-label="{{ item.category }} share of spending" aria-valuenow="{{ item.percentage }}" aria-valuemin="0" aria-valuemax="100">
                   <div class="progress-bar" style="width: {{ item.percentage }}%"></div>
                 </div>
               </div>
@@ -396,6 +400,6 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
 {% endblock %}

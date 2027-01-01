@@ -2,18 +2,22 @@
 {% block title %}EMI Calculator | Finvora{% endblock %}
 
 {% block content %}
-  <div class="page-header d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
-    <div>
-      <h2 class="page-title mb-1">EMI Calculator</h2>
-      <p class="page-subtitle mb-0">Estimate monthly EMI, total interest, total repayment, and a reducing-balance amortization schedule.</p>
+  <header class="fv-page-hero" aria-label="EMI calculator header">
+    <div class="fv-page-hero-lead">
+      <span class="fv-page-hero-icon is-debt" aria-hidden="true"><i class="bi bi-calculator"></i></span>
+      <div>
+        <span class="fv-page-hero-eyebrow"><i class="bi bi-sliders"></i> Loan Planning Tool</span>
+        <h2 class="page-title">EMI Calculator</h2>
+        <p class="page-subtitle">Estimate monthly EMI, total interest, repayment totals, and reducing-balance amortization schedules.</p>
+      </div>
     </div>
-    <div class="page-actions d-flex gap-2">
+    <div class="fv-page-hero-actions">
       <a href="{{ url_for('phase9.repayment_planner') }}" class="btn btn-outline-secondary"><i class="bi bi-signpost-split me-1"></i>Repayment Planner</a>
-      <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+      <button type="button" class="btn btn-outline-primary" data-print-page><i class="bi bi-printer me-1"></i>Print</button>
     </div>
-  </div>
+  </header>
 
-  <section class="saas-card mb-4" aria-label="EMI calculator inputs">
+  <section class="fv-glass-filter" aria-label="EMI calculator inputs">
     <form method="get" action="{{ url_for('phase9.emi_calculator') }}" class="row g-3 align-items-end" novalidate>
       <div class="col-12 col-md-3">
         <label for="principal" class="form-label fw-semibold">Principal (INR) <span class="text-danger">*</span></label>
@@ -39,8 +43,13 @@
         <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-calculator me-1"></i>Calculate</button>
         <a href="{{ url_for('phase9.emi_calculator') }}" class="btn btn-outline-secondary" title="Reset" aria-label="Reset EMI calculator"><i class="bi bi-x-lg"></i></a>
       </div>
-      <div class="col-12">
-        <div class="form-text">Formula: EMI = P × r × (1+r)^n / ((1+r)^n − 1), where r = annual rate / 1200. Zero-interest loans use principal / tenure. Estimates only; the final installment is adjusted to clear the balance exactly.</div>
+      <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+        <div class="fv-chip-row" aria-label="Quick loan presets">
+          <button type="button" class="fv-filter-chip" data-emi-preset data-principal="200000" data-rate="12" data-tenure="24"><i class="bi bi-wallet2" aria-hidden="true"></i>Personal ₹2L · 12% · 24m</button>
+          <button type="button" class="fv-filter-chip" data-emi-preset data-principal="500000" data-rate="9" data-tenure="60"><i class="bi bi-car-front" aria-hidden="true"></i>Auto ₹5L · 9% · 60m</button>
+          <button type="button" class="fv-filter-chip" data-emi-preset data-principal="2500000" data-rate="8.5" data-tenure="240"><i class="bi bi-house-heart" aria-hidden="true"></i>Home ₹25L · 8.5% · 240m</button>
+        </div>
+        <div class="form-text m-0">EMI = P × r × (1+r)^n / ((1+r)^n − 1) &middot; Estimates only; final installment adjusts rounding.</div>
       </div>
     </form>
   </section>
@@ -159,6 +168,6 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
 {% endblock %}
