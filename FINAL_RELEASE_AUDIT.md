@@ -1,24 +1,25 @@
-# Final Release Audit (Updated — Phase 18)
+# Final Release Audit (Updated — Phase 19)
 
-**Branch:** `feature/finvora-2-premium-redesign`  
-**Checkpoints:** `30fc700` → `b11d73b` → `887ca9a` → `173c46d` → `00a8da5` (Phase 17) + Phase 18 working tree
-**Git Status:** Local only — **nothing pushed, merged, or deployed**.  
-**Legacy Repo:** `/home/pavin/CloudExpenseTracker/app.py` untouched.  
-**Release Verdict:** **`NOT READY FOR PRODUCTION DEPLOYMENT`** *(full evidence in [PHASE_18_FINAL_REPORT.md](PHASE_18_FINAL_REPORT.md)).*
+**Branch:** `feature/finvora-2-premium-redesign`
+**Checkpoints:** `30fc700` → `b11d73b` → `887ca9a` → `173c46d` → `00a8da5` → **`e08c9ac` (Phase 18)** + Phase 19 working tree (`app/routes/astra.py:709` fix + reports)
+**Git Status:** Local only — **nothing pushed, merged, or deployed**.
+**Legacy Repo:** `/home/pavin/CloudExpenseTracker/app.py` untouched.
+**Release Verdict:** **`CONDITIONALLY READY — DO NOT PROMOTE TO PRODUCTION YET`** *(full evidence in [PHASE_19_FINAL_REPORT.md](PHASE_19_FINAL_REPORT.md)).*
 
-## Verified Phase 18 State
+## Verified Phase 19 State
 | Category | Result |
 | --- | --- |
-| Python regression suites (`17` runnable) | **`2,773 passed, 0 failed, 1 skipped`** (`17/17` exit `0`) |
-| `/astra/insights` performance (`P17-01`) | **`228/217` → `23 cold / 12 warm` SQL queries** (`12.5–17.1 ms`, `O(1)`) |
-| `/receipts` & OCR status TTL (`P17-17`) | **`119.2 ms` → `2.6 ms`** (`0.011 ms` warm probe) |
-| OCR orientation recovery (`P17-05`) | **`11/11` synthetic matrix** (`0°/90°/180°/270°`, `89–96%` confidence) |
-| CDN independence (`P17-06`) | **Self-hosted MIT Bootstrap/Icons/Chart.js (`718.9 KB`), SW `v7`, verified CDN-blocked** |
-| Content Security Policy (`P17-07`) | **Enforced per-response nonce CSP (`0` `'unsafe-inline'` in `script-src`, `0` `onclick=`)** |
-| Accessibility (`axe-core@4.10.2`) | **`6/6` CDN-blocked CSP scans = `0` violations** (`46/46` full baseline preserved) |
-| Browsers | **Chromium & Firefox `VERIFIED`** (`0` errors); WebKit `BLOCKED` |
+| Python regression + live Ollama (`19` suites) | **`2,865 passed, 0 failed, 0 skipped`** (`19/19` exit `0`) |
+| Live Ollama (`qwen3:4b`) | **VERIFIED** (EN, Tanglish, Tamil streaming; fixed `_is_builtin_provider()` bug in `astra.py:709`) |
+| Neon Staging PostgreSQL `18.7` | **VERIFIED** (`sslmode=require`, `0010_guest_demo_mode`, `33` tables, `O(1)` across `0–10k` rows, `10k` parity `MATCH`, `20/20` concurrency PASS) |
+| WebKit `27.2` workflows | **`22/22` PASS**, `0` console/page/CSP errors |
+| Cross-browser + `axe-core@4.10.2` | Chromium `161`, Firefox `162`, WebKit `27.2`: **`0` violations, `0` overflows (`320–1920px`, 8 themes)** |
+| Chromium Lab Web Vitals | Regular user CLS **`0.0002–0.0137`**; `/login` FCP/LCP `100ms`, CLS `0`; Guest Demo banner CLS `0.394` noted |
+| PWA / SW `finvora-public-shell-v7` | **VERIFIED** (`22` public items cached, `private_cached=[]`); SVG-only icons noted for enhancement |
+| CDN independence & nonce CSP | **VERIFIED** (self-hosted MIT Bootstrap/Icons/Chart.js, `0` first-party/script CSP errors) |
 
-## Remaining Release Gates (External / Legal Only)
-1. Run **WebKit**, **Docker build + container OCR**, **local PostgreSQL (`tests/phase6_postgres_test.py`)**, and **Neon staging** migrations on a capable host.
-2. Complete **physical mobile device PWA testing** (`docs/phase17/REAL_DEVICE_TEST_CHECKLIST.md`).
-3. Review **`pymupdf 2.3` (`AGPL-3.0`/commercial dual license)** if distributing commercially.
+## Remaining Release Gates (`docs/phase19/RELEASE_BLOCKERS.md`)
+1. **Docker build, Python `3.12-slim` parity, RSS vs `512 MB`, and container OCR** (`pavin` needs `docker` group).
+2. **Local PostgreSQL `18.7` full `tests/phase6_postgres_test.py`** (local PG needs role `pavin`; remote Neon timed out at `300s`).
+3. **`pymupdf 2.3` (`AGPL-3.0`/commercial dual license)** legal review prior to commercial distribution.
+4. **Physical mobile device PWA & Safari verification** (plus optional PNG `180/192/512` icons).

@@ -706,7 +706,7 @@ def _make_fallback_provider():
 
 
 def _is_builtin_provider(provider):
-    return type(provider).__module__.startswith("ai.")
+    return type(provider).__module__.startswith(("app.ai.", "ai."))
 
 
 def _cached_provider_health(provider, config):
