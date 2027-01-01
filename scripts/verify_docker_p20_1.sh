@@ -28,8 +28,8 @@ print("Tesseract:", shutil.which("tesseract"))
 langs = subprocess.check_output(["tesseract", "--list-langs"], text=True)
 print("Langs:\n" + langs)
 assert "eng" in langs and "tam" in langs, "Missing eng/tam traineddata!"
-import pymupdf, pytesseract, PIL, cv2
-print("PyMuPDF:", pymupdf.__version__, "Pillow:", PIL.__version__, "OpenCV:", cv2.__version__)
+import pypdfium2, pytesseract, PIL, cv2
+print("pypdfium2:", pypdfium2.__version__, "Pillow:", PIL.__version__, "OpenCV:", cv2.__version__)
 '
 
 if [[ -z "${TEST_DB_URL}" ]]; then

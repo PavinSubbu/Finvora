@@ -280,8 +280,9 @@ echo ""
 echo "=== 6. In-Container Synthetic OCR (EN + TA) & PDF Processing ==="
 OCR_JSON="$(sudo docker exec "${APP_NAME}" python3 -c '
 import io, json, time
-from PIL import Image, ImageDraw
-import pymupdf
+from PIL import Image
+from reportlab.pdfgen import canvas as pdf_canvas
+import pypdfium2 as pdfium
 from werkzeug.datastructures import FileStorage
 from app.receipts.config import load_receipt_config
 from app.receipts.ocr_engine import get_ocr_status, run_ocr_on_pages
@@ -292,15 +293,19 @@ from app.receipts.validation import validate_upload
 cfg = load_receipt_config()
 st = get_ocr_status(cfg)
 
-# A. Synthetic English receipt via PyMuPDF vector rendering (always crisp font inside slim container)
-d_en = pymupdf.open()
-pg = d_en.new_page(width=600, height=340)
-pg.insert_text((36, 60), "FINVORA FRESH MART", fontsize=22)
-pg.insert_text((36, 105), "Date: 2026-12-28", fontsize=18)
-pg.insert_text((36, 150), "Milk 60.00  Bread 40.00", fontsize=16)
-pg.insert_text((36, 200), "Total: Rs. 450.50", fontsize=20)
-en_png = pg.get_pixmap(dpi=200, alpha=False).tobytes("png")
-d_en.close()
+# A. Synthetic English receipt via ReportLab + PDFium rasterization (always crisp inside slim container)
+en_buf = io.BytesIO()
+c_en = pdf_canvas.Canvas(en_buf, pagesize=(600, 340))
+c_en.setFont("Helvetica-Bold", 22); c_en.drawString(36, 280, "FINVORA FRESH MART")
+c_en.setFont("Helvetica", 18); c_en.drawString(36, 235, "Date: 2026-12-28")
+c_en.setFont("Helvetica", 16); c_en.drawString(36, 190, "Milk 60.00  Bread 40.00")
+c_en.setFont("Helvetica-Bold", 20); c_en.drawString(36, 140, "Total: Rs. 450.50")
+c_en.save()
+_doc_en = pdfium.PdfDocument(en_buf.getvalue())
+_bm = _doc_en[0].render(scale=200/72)
+_img_buf = io.BytesIO(); _bm.to_pil().convert("RGB").save(_img_buf, format="PNG")
+en_png = _img_buf.getvalue()
+_bm.close(); _doc_en.close()
 
 t0 = time.perf_counter()
 v_en = validate_upload(FileStorage(stream=io.BytesIO(en_png), filename="en.png", content_type="image/png"), cfg)
@@ -316,14 +321,19 @@ t0 = time.perf_counter()
 _ = pytesseract.image_to_string(blank_ta, lang="tam", config="--psm 6")
 ms_ta = round((time.perf_counter() - t0) * 1000, 1)
 
-# C. Multi-page digital PDF via real app receipt pipeline
-d_pdf = pymupdf.open()
-pp1 = d_pdf.new_page()
-pp1.insert_text((72, 72), "FINVORA MART\nDate: 2026-12-20\nSubtotal: 500.00", fontsize=14)
-pp2 = d_pdf.new_page()
-pp2.insert_text((72, 72), "GST: 90.00\nGrand Total: Rs. 590.00", fontsize=14)
-pdf_bytes = d_pdf.tobytes()
-d_pdf.close()
+# C. Multi-page digital PDF via real app receipt pipeline (pypdfium2)
+pdf_buf = io.BytesIO()
+c_pdf = pdf_canvas.Canvas(pdf_buf, pagesize=(612, 792))
+c_pdf.setFont("Helvetica", 14)
+c_pdf.drawString(72, 720, "FINVORA MART")
+c_pdf.drawString(72, 700, "Date: 2026-12-20")
+c_pdf.drawString(72, 680, "Subtotal: 500.00")
+c_pdf.showPage()
+c_pdf.setFont("Helvetica", 14)
+c_pdf.drawString(72, 720, "GST: 90.00")
+c_pdf.drawString(72, 700, "Grand Total: Rs. 590.00")
+c_pdf.save()
+pdf_bytes = pdf_buf.getvalue()
 
 t0 = time.perf_counter()
 v_pdf = validate_upload(FileStorage(stream=io.BytesIO(pdf_bytes), filename="mp.pdf", content_type="application/pdf"), cfg)

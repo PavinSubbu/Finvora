@@ -7,7 +7,7 @@ from typing import Dict, List, Optional
 
 from app.ai.privacy import redact_sensitive_text, strip_control_chars
 from app.receipts.config import ReceiptConfig, load_receipt_config
-from app.receipts.preprocessing import CV2_AVAILABLE, PYMUPDF_AVAILABLE, PreparedPage
+from app.receipts.preprocessing import CV2_AVAILABLE, PDF_AVAILABLE, PDF_ENGINE, PreparedPage
 
 try:
     import pytesseract
@@ -158,7 +158,9 @@ def get_ocr_status(config: Optional[ReceiptConfig] = None) -> Dict[str, object]:
         "default_language": cfg.default_lang,
         "opencv_available": CV2_AVAILABLE,
         "pillow_available": pillow_ok,
-        "pymupdf_available": PYMUPDF_AVAILABLE,
+        "pdf_available": PDF_AVAILABLE,
+        "pdf_engine": PDF_ENGINE,
+        "pymupdf_available": False,
         "max_upload_mb": cfg.max_upload_mb,
         "max_image_mb": cfg.max_upload_mb,
         "max_pdf_mb": cfg.max_pdf_mb,
