@@ -585,8 +585,8 @@ def _memory_command_reply(text, user_id, preference, language):
             getattr(preference, "memory_enabled", True)
         ):
             return reply(
-                "Memory is turned off in your ASTRA settings. Enable it before saving memories.",
-                "ASTRA அமைப்புகளில் நினைவு முடக்கப்பட்டுள்ளது. சேமிக்க முன் இயக்கவும்.",
+                "Memory is turned off in your Finvora AI settings. Enable it before saving memories.",
+                "Finvora AI அமைப்புகளில் நினைவு முடக்கப்பட்டுள்ளது. சேமிக்க முன் இயக்கவும்.",
                 "Memory off ah irukku. Save panna munna enable pannunga.",
             )
         content = remember_match.group(1).strip()
@@ -621,9 +621,9 @@ def _memory_command_reply(text, user_id, preference, language):
             )
         db.session.commit()
         return reply(
-            "Saved that to your ASTRA memory. You can view or delete it in Memory settings.",
-            "அதை ASTRA நினைவில் சேமித்தேன். நினைவு அமைப்புகளில் பார்க்கவோ நீக்கவோ முடியும்.",
-            "Adha ASTRA memory la save panniten. Memory settings la paakkalam illa delete pannalam.",
+            "Saved that to your Finvora AI memory. You can view or delete it in Memory settings.",
+            "அதை Finvora AI நினைவில் சேமித்தேன். நினைவு அமைப்புகளில் பார்க்கவோ நீக்கவோ முடியும்.",
+            "Adha Finvora AI memory la save panniten. Memory settings la paakkalam illa delete pannalam.",
         )
     return None
 

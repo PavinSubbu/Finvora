@@ -108,12 +108,18 @@ def logout():
     return client.post("/logout", follow_redirects=True)
 
 
+TEST_TODAY = date.today()
+TEST_YEAR = TEST_TODAY.year
+TEST_MONTH = TEST_TODAY.month
+TEST_YM = f"{TEST_YEAR:04d}-{TEST_MONTH:02d}"
+
+
 def post_expense(**overrides):
     data = {
         "title": "Test Expense",
         "amount": "19.99",
         "category": "Food",
-        "date": "2026-12-10",
+        "date": f"{TEST_YM}-01",
         "description": "Automated test row",
     }
     data.update(overrides)
@@ -146,7 +152,8 @@ check(
     "an explicit sslmode value is preserved",
 )
 check(
-    get_database_backend_label("postgresql://localhost/expenses") == "PostgreSQL (Neon)",
+    get_database_backend_label("postgresql://localhost/expenses") == "PostgreSQL"
+    and get_database_backend_label("postgresql://ep-demo.aws.neon.tech/finvora") == "PostgreSQL (Neon)",
     "PostgreSQL backend label is safe and descriptive",
 )
 pg_engine = create_engine(legacy_url)
@@ -463,8 +470,8 @@ check(response.status_code == 200 and b"shortened to 100 characters" in response
 # ---------------------------------------------------------------------------
 # Analytics, reports, CSV
 # ---------------------------------------------------------------------------
-post_expense(title="Report Food", amount="30.00", category="Food", date="2026-12-01")
-post_expense(title="Report Travel", amount="70.00", category="Travel", date="2026-12-02")
+post_expense(title="Report Food", amount="30.00", category="Food", date=f"{TEST_YM}-01")
+post_expense(title="Report Travel", amount="70.00", category="Travel", date=f"{TEST_YM}-02")
 post_expense(title="Old Report Food", amount="10.00", category="Food", date="2025-06-15")
 
 response = client.get("/reports")
@@ -476,8 +483,8 @@ with app.app_context():
     all_data = build_reports_data(all_filters, alice_id)
     food_filters, _ = parse_report_filters({"category": "Food"})
     food_data = build_reports_data(food_filters, alice_id)
-    december_filters, _ = parse_report_filters({"month": "12", "year": "2026"})
-    december_data = build_reports_data(december_filters, alice_id)
+    current_month_filters, _ = parse_report_filters({"month": str(TEST_MONTH), "year": str(TEST_YEAR)})
+    current_month_data = build_reports_data(current_month_filters, alice_id)
     expected_food = (
         db.session.query(db.func.coalesce(db.func.sum(Expense.amount), 0.0))
         .filter(Expense.category == "Food", Expense.user_id == alice_id)
@@ -496,7 +503,7 @@ check(
 )
 check(all(item["category"] == "Food" for item in food_data["category_breakdown"]), "category filter limits breakdown")
 check(
-    all(row["key"].startswith("2026-12") for row in december_data["monthly_analytics"]["rows"]),
+    all(row["key"].startswith(TEST_YM) for row in current_month_data["monthly_analytics"]["rows"]),
     "month/year filter limits monthly rows",
 )
 charts = all_data["chart_payload"]
@@ -528,7 +535,7 @@ response = client.get("/reports/export?category=Travel")
 travel_rows = list(csv.reader(io.StringIO(response.get_data(as_text=True))))
 check(all(row[2] == "Travel" for row in travel_rows[1:]), "CSV export respects category filters")
 
-post_expense(title="=SUM(1,1)", amount="1.50", category="Others", date="2026-12-03")
+post_expense(title="=SUM(1,1)", amount="1.50", category="Others", date=f"{TEST_YM}-03")
 response = client.get("/reports/export")
 export_rows = list(csv.reader(io.StringIO(response.get_data(as_text=True))))
 formula_row = next((row for row in export_rows if "SUM(1,1)" in row[1]), None)
@@ -550,27 +557,27 @@ check(budget_status(Decimal("100.00"), Decimal("33.33"))["remaining"] == Decimal
 
 response = client.post(
     "/budget",
-    data={"year": "2026", "month": "12", "category": "", "amount": "500.00"},
+    data={"year": str(TEST_YEAR), "month": str(TEST_MONTH), "category": "", "amount": "500.00"},
     follow_redirects=True,
 )
 check(response.status_code == 200 and b"budget saved" in response.data, "overall budget can be saved")
 response = client.post(
     "/budget",
-    data={"year": "2026", "month": "12", "category": "Food", "amount": "100.00"},
+    data={"year": str(TEST_YEAR), "month": str(TEST_MONTH), "category": "Food", "amount": "100.00"},
     follow_redirects=True,
 )
 check(response.status_code == 200 and b"Food budget saved" in response.data, "category budget can be saved")
 response = client.post(
     "/budget",
-    data={"year": "2026", "month": "12", "category": "Food", "amount": "-1"},
+    data={"year": str(TEST_YEAR), "month": str(TEST_MONTH), "category": "Food", "amount": "-1"},
     follow_redirects=True,
 )
 check(b"Amount cannot be negative" in response.data, "negative budget is rejected")
 with app.app_context():
-    check(Budget.query.filter_by(user_id=alice_id, year=2026, month=12, category="").one().amount == Decimal("500.00"), "overall budget persisted")
-    check(Budget.query.filter_by(user_id=alice_id, year=2026, month=12, category="Food").one().amount == Decimal("100.00"), "category budget persisted")
+    check(Budget.query.filter_by(user_id=alice_id, year=TEST_YEAR, month=TEST_MONTH, category="").one().amount == Decimal("500.00"), "overall budget persisted")
+    check(Budget.query.filter_by(user_id=alice_id, year=TEST_YEAR, month=TEST_MONTH, category="Food").one().amount == Decimal("100.00"), "category budget persisted")
 
-response = client.get("/budget?year=2026&month=12")
+response = client.get(f"/budget?year={TEST_YEAR}&month={TEST_MONTH}")
 check(response.status_code == 200 and b"Monthly Budget History" in response.data, "budget page renders history")
 
 # ---------------------------------------------------------------------------

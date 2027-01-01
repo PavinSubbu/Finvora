@@ -1,27 +1,24 @@
-# Final Release Audit (Updated — Phase 20)
+# Final Release Audit (Updated — Phase 20.1 Final Host Verification)
 
 **Branch:** `feature/finvora-2-premium-redesign`  
-**Checkpoints:** `e08c9ac` (Phase 18) → **`bf32c9e` (Phase 19)** → Phase 20 working tree *(local only — not pushed, merged, or deployed)*  
+**Checkpoints:** `bf32c9e` (Phase 19) → **`14b8af0` (Phase 20)** → Phase 20.1 working tree *(local only — not pushed, merged, or deployed)*  
 **Legacy Repo:** `/home/pavin/CloudExpenseTracker/app.py` untouched.  
-**Summary Report:** [PHASE_20_FINAL_REPORT.md](PHASE_20_FINAL_REPORT.md)
+**Full Report:** [PHASE_20_1_FINAL_REPORT.md](PHASE_20_1_FINAL_REPORT.md)
 
 ## Readiness Verdicts
-1. Local development readiness: **`READY`**
-2. Internal testing readiness: **`READY`**
-3. Friends and family beta readiness: **`CONDITIONALLY READY`**
-4. Public production readiness: **`NOT READY`**
-5. Commercial release readiness: **`NOT READY`**
+1. Local development: **`READY`**
+2. Internal testing: **`READY`**
+3. Friends and family beta: **`CONDITIONALLY READY`**
+4. Public production: **`NOT READY`**
+5. Commercial release: **`NOT READY`**
 
-## Verified Phase 20 State
-- **`/expenses` pagination & scaling:** `10,000` rows **`23.07 ms` PG 18 / `13.70 ms` SQLite** (`-99.0%`), `50,000` rows **`42.57 ms`**, HTML **`-99.64%`**, RSS spike eliminated (`+175.8 MB → 0.0 MB`), full-dataset streaming CSV export verified.
-- **PostgreSQL 18 (isolated local, `rolsuper=False`):** `tests/phase6_postgres_test.py` **`91/91 PASS`** + extended **`23/23 PASS`**. Fixed real **`insights_cache.py` `ObjectDeletedError`** crash on User deletion.
-- **Guest Demo CLS:** **`0.3942–0.3966` → `0.0002–0.0108`** (`0.0000` at `390px` mobile).
-- **WebKit & Cross-Browser:** All 3 half-width `/astra/insights` tables fit unclipped (`clipped: false`); **`0` overflows (`16` viewports × `8` themes)**; **`0` `axe-core@4.10.2` violations** (Chromium & WebKit).
-- **PWA & Branding:** PNG `180/192/512` (any + maskable) + `favicon.ico`, SW `finvora-public-shell-v8` (`31` public items, `0` private), `viewport-fit=cover`, `Finvora/1.0` outbound User-Agent.
-- **Host Gunicorn Memory:** Peak RSS **`217.04 MB`** (`8` concurrent reqs), graceful SIGTERM **`766.6 ms`**.
-- **OCR/PDF:** Bundled Tesseract `5.5.0`: **`17/18`** synthetic matrix (`0–270°`, Tamil `91.4%`, PDF `95.8%`, `7/7` rejection checks).
+## Verified Totals
+- **23 / 23 Verified Suites:** **`3,060 passed, 0 failed, 0 skipped`** (`19` core `2,860/0/0` + live Ollama `26/0/0` & `60/0/0` + PG 18 `91/0/0` & `23/0/0`).
+- **Official Lighthouse `13.9.1`:** **`Perf 98–100`**, **`A11y 97–100`**, **`BP 96`**, **`Public SEO 92`**, mobile LCP **`1,382–1,410 ms`**, desktop LCP **`393–420 ms`**, CLS **`0.0000–0.0351`** (static-only gzip `-86.6%` + `/robots.txt`).
+- **Live Ollama `qwen3:4b`:** EN (`7.94s`), Tanglish (`12.29s`), Tamil (`27.16s`) all PASS, `Finvora AI memory` verified live.
+- **PDF Alternative Prototype:** `pypdfium2==5.16.1` (`BSD-3-Clause/Apache-2.0`) `-14.7%` faster & **`-70.7 MB` lower RSS** than `pymupdf==2.3` (swap deferred to dedicated PR).
 
-## Remaining Gates (`docs/phase20/RELEASE_BLOCKERS.md`)
-1. `B20-01`: Docker container build, `python:3.12-slim` cgroup RSS `< 512 MB`, and in-container OCR test.
-2. `B20-02`: `pymupdf==2.3` (`AGPL-3.0` / Artifex commercial) legal review prior to commercial distribution.
-3. `B20-03`: Physical mobile device testing (Android Chrome, Vivo V30, iPhone Safari, installed PWA).
+## Remaining Gates ([docs/phase20_1/RELEASE_BLOCKERS.md](docs/phase20_1/RELEASE_BLOCKERS.md))
+1. `B20.1-01`: Execute the 6 reviewed `sudo docker` commands ([DOCKER_VERIFICATION.md](docs/phase20_1/DOCKER_VERIFICATION.md)).
+2. `B20.1-02`: `pymupdf==2.3` commercial license or `pypdfium2` swap PR (commercial release gate).
+3. `B20.1-03`: Physical Android Chrome / Vivo V30 / iPhone Safari checklist ([REAL_DEVICE_CHECKLIST.md](docs/phase20/REAL_DEVICE_CHECKLIST.md)).

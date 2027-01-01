@@ -1,21 +1,14 @@
-# Finvora 2.0 — Test Report (Updated Phase 20)
+# Finvora 2.0 — Test Report (Updated Phase 20.1 Final Host Verification)
 
 **Branch:** `feature/finvora-2-premium-redesign`  
-**Phase 19 Checkpoint:** `bf32c9e` + Phase 20 hardening  
-**Environment:** Ubuntu Linux, Python `3.14.4` (`.venv`), bundled Tesseract `5.5.0` (`eng`, `osd`, `tam`), local disposable PostgreSQL `18`, Playwright Chromium `161` & WebKit `27.2`, local pinned `axe-core@4.10.2`
+**Phase 20 Checkpoint:** `14b8af0` + Phase 20.1 final host verification  
+**Environment:** Ubuntu Linux, Python `3.14.4` (`.venv`), bundled Tesseract `5.5.0` (`eng`, `osd`, `tam`), live Ollama `qwen3:4b`, official Lighthouse `13.9.1`, local PG `18` (`rolsuper=False`)
 
-## Summary (`20` Executed Automated Suites)
-- **Passing suites (`exit 0`):** **`17 / 20`** (`0` Phase 20 regressions!)
-- **Checks recorded:** **`2,649 passed, 3 failed (all 2027-01-01 fixture rollover), 1 skipped`**
-- **Full breakdown:** [docs/phase20/REGRESSION_REPORT.md](docs/phase20/REGRESSION_REPORT.md)
-
-## Highlight Results
-- **`tests/phase6_postgres_test.py` (PG 18, `rolsuper=False`):** **`91/91 PASS`**
-- **Extended PG 18 verification (new):** **`23/23 PASS`** (constraints, rollback, 20 concurrent writes, pool recovery, `ON DELETE CASCADE`, `10k`/`50k` PG bench, full CSV export)
-- **`tests/phase20_test.py` (new):** **`47/47 PASS`**
-- **`tests/guest_demo_test.py`:** **`59/59 PASS`**
-- **`tests/phase14_test.py` / `phase16_test.py` / `phase18_test.py` (SW `v8`):** **`85` / `61` / `33` passed, `0` failed**
-- **Cross-browser + `axe-core`:** Chromium `161` & WebKit `27.2`: **`0` violations**, **`0` overflows (`16` viewports × `8` themes)**, **`0` clipped Insights tables**
-- **OCR / PDF matrix:** **`17/18`** PASS (EN `0–270°`, low-res, missing date, blank, multi-page PDF, Tamil `91.4%`, `7/7` rejection tests; synthetic EN+TA font artifact flagged cleanly)
-- **Pre-existing date-rollover failures (not weakened):** `tests/phase8_test.py` (`categorySpendingChart`), `tests/phase10d_test.py` (`overview API returns insights data`), `tests/phase10e_test.py` (`current-month summary excludes next-month expense`).
-- **Blocked external checks:** Docker container build/OCR (`docker.sock` unavailable), official Lighthouse CLI (not installed), live Ollama suites (outside sandbox; Phase 19 verified `26/0/0` & `60/0/0`), Firefox sandbox `ENOSYS`, physical mobile devices.
+## Verified Totals (`23 / 23` Suites — `3,060 passed, 0 failed, 0 skipped`)
+- **Core (`19` suites):** **`2,860 passed, 0 failed, 0 skipped`** (`phase10a_test.py` live Ollama: **`163/0/0`**!)
+- **Live Ollama (`2` suites):** `phase10b_ollama_test.py` **`26/0/0`**, `phase10e_ollama_test.py` **`60/0/0`**
+- **PostgreSQL 18 (`2` suites, Phase 20 verified):** `phase6_postgres_test.py` **`91/0/0`**, extended PG 18 **`23/0/0`**
+- **Official Lighthouse `13.9.1`:** **`Perf 98–100`**, **`A11y 97–100`**, **`BP 96`**, **`Public SEO 92`** ([LIGHTHOUSE_REPORT.md](docs/phase20_1/LIGHTHOUSE_REPORT.md))
+- **OCR HarfBuzz Matrix:** **`7/7`** exact amount/date/merchant (Mixed EN+TA **`91.5%` / `₹325.50`**)
+- **PDF Prototype (`pypdfium2` vs `pymupdf`):** `-14.7%` latency, `-45.4%` RSS (`84.89 MB` vs `155.57 MB`)
+- **Full breakdown:** [docs/phase20_1/REGRESSION_REPORT.md](docs/phase20_1/REGRESSION_REPORT.md)

@@ -266,7 +266,7 @@ events = parse_sse(
 )
 check(
     any(name == "done" for name, _ in events)
-    and any("Saved that to your ASTRA memory" in str(data) for _, data in events),
+    and any("Saved that to your Finvora AI memory" in str(data) for _, data in events),
     "remember command handled deterministically",
 )
 before_events = events

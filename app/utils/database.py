@@ -44,7 +44,10 @@ def normalize_database_url(raw_url):
 def get_database_backend_label(db_uri):
     """Return a safe, credential-free label describing the active database engine."""
     if db_uri.startswith(("postgresql://", "postgresql+")):
-        return "PostgreSQL (Neon)"
+        hostname = (urlparse(db_uri).hostname or "").lower()
+        if "neon.tech" in hostname:
+            return "PostgreSQL (Neon)"
+        return "PostgreSQL"
     return "SQLite (Local)"
 
 

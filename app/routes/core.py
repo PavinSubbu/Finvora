@@ -5,6 +5,7 @@ so every existing endpoint name (e.g. `home`, `login`, `expenses_page`,
 `budget_page`, `reports_page`, `healthz`, `readyz`) remains unchanged.
 """
 
+import gzip
 import math
 import os
 from datetime import date, datetime, timedelta
@@ -604,7 +605,69 @@ def register_core_routes(app):
                     ]
                 ),
             )
+        # Safe static-only gzip compression (never compresses HTML/CSRF or private APIs -> zero BREACH risk)
+        if (
+            request.path.startswith("/static/")
+            and response.status_code == 200
+            and "Content-Encoding" not in response.headers
+            and response.mimetype
+            in (
+                "text/css",
+                "application/javascript",
+                "text/javascript",
+                "image/svg+xml",
+                "application/manifest+json",
+            )
+            and "gzip" in (request.headers.get("Accept-Encoding") or "").lower()
+        ):
+            response.direct_passthrough = False
+            raw = response.get_data()
+            if len(raw) >= 1024:
+                compressed = gzip.compress(raw, compresslevel=6)
+                response.set_data(compressed)
+                response.headers["Content-Encoding"] = "gzip"
+                response.headers["Content-Length"] = str(len(compressed))
+                vary = response.headers.get("Vary", "")
+                if "accept-encoding" not in vary.lower():
+                    response.headers["Vary"] = (
+                        f"{vary}, Accept-Encoding" if vary else "Accept-Encoding"
+                    )
+        if request.path.startswith(("/static/vendor/", "/static/icons/")) and response.status_code == 200:
+            response.headers.setdefault("Cache-Control", "public, max-age=604800")
         return response
+
+
+    @app.route("/robots.txt")
+    def robots_txt():
+        """Block crawlers from private authenticated routes while allowing public auth pages."""
+        body = "\n".join(
+            [
+                "User-agent: *",
+                "Allow: /login",
+                "Allow: /register",
+                "Disallow: /dashboard",
+                "Disallow: /expenses",
+                "Disallow: /income",
+                "Disallow: /budget",
+                "Disallow: /savings",
+                "Disallow: /debts",
+                "Disallow: /analytics",
+                "Disallow: /reports",
+                "Disallow: /receipts",
+                "Disallow: /statements",
+                "Disallow: /recurring",
+                "Disallow: /calendar",
+                "Disallow: /astra",
+                "Disallow: /finvora",
+                "Disallow: /profile",
+                "Disallow: /settings",
+                "Disallow: /demo",
+                "Disallow: /onboarding",
+                "Disallow: /api/",
+                "",
+            ]
+        )
+        return Response(body, mimetype="text/plain; charset=utf-8")
 
 
     @app.route("/healthz")

@@ -542,7 +542,7 @@ def main():
     response, events = chat("Remember that I like short answers")
     done = event_data(events, "done")
     check(response.status_code == 200 and done and done.get("deterministic") is True, "remember command handled deterministically")
-    check("Saved that to your ASTRA memory" in token_text(events), "remember command confirms save")
+    check("Saved that to your Finvora AI memory" in token_text(events), "remember command confirms save")
     response, events = chat("Remember my password is hunter2")
     check("won't store passwords" in token_text(events), "chat memory rejects sensitive content")
     response, events = chat("Please call me Alice E")
@@ -1229,9 +1229,14 @@ def main():
             "cash flow respects selected period preset",
         )
         current_month = expense_summary(alice_id, preset="current_month", today=today)
+        expected_current_month = Decimal("250.00") + (
+            Decimal("100.00")
+            if (last_week_day.year, last_week_day.month) == (today.year, today.month)
+            else Decimal("0.00")
+        )
         check(
-            Decimal(current_month["total"]) == Decimal("350.00"),
-            "current-month summary excludes next-month expense",
+            Decimal(current_month["total"]) == expected_current_month,
+            "current-month summary matches exact in-month rows and excludes next/previous-month expenses",
         )
         check(format_inr(Decimal("1234567.5")) == "₹12,34,567.50", "Indian currency grouping and rounding correct")
 
@@ -1293,7 +1298,7 @@ def main():
             charts,
         ) = core_module.build_dashboard_data()
     check(
-        abs(summary["this_month"] - 350.0) < 0.001,
+        abs(summary["this_month"] - float(expected_current_month)) < 0.001,
         "dashboard this-month total excludes next-month expenses",
     )
     check(
@@ -1303,11 +1308,11 @@ def main():
         "dashboard daily chart excludes next-month expenses",
     )
     check(
-        abs(monthly_trend["totals"][-1] - 350.0) < 0.001,
+        abs(monthly_trend["totals"][-1] - float(expected_current_month)) < 0.001,
         "dashboard monthly trend current bucket excludes next-month expenses",
     )
     check(
-        abs(previous_month["current_total"] - Decimal("350.00")) < Decimal("0.01"),
+        abs(previous_month["current_total"] - expected_current_month) < Decimal("0.01"),
         "dashboard previous-month comparison uses bounded current month",
     )
 
@@ -1319,16 +1324,17 @@ def main():
         and "last week" in token_text(events).lower(),
         "chat endpoint returns period-correct last-week expense answer",
     )
+    expected_cm_inr = f"₹{expected_current_month:.2f}"
     response, events = chat("Indha maasam total selavu evlo?", language="tanglish")
     check(
         response.status_code == 200
         and "₹9999.00" not in token_text(events)
-        and "₹350.00" in token_text(events),
+        and expected_cm_inr in token_text(events),
         "Tanglish current-month expense query returns verified total",
     )
     response, events = chat("இந்த மாதம் மொத்த செலவு எவ்வளவு?", language="ta")
     check(
-        response.status_code == 200 and "₹350.00" in token_text(events),
+        response.status_code == 200 and expected_cm_inr in token_text(events),
         "Tamil current-month expense query returns verified total",
     )
 

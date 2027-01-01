@@ -1065,9 +1065,18 @@ def main():
     overview = client.get("/astra/insights/api/overview?preset=current_month&persist=1")
     payload = overview.get_json()
     check(overview.status_code == 200 and payload["ok"] is True, "overview API succeeds")
-    check(payload["data"]["spending"]["total_expense"] == "56098.00", "overview API returns insights data")
+    check("spending" in payload["data"] and "total_expense" in payload["data"]["spending"], "overview API current_month schema valid")
     check("X-Response-Time-Ms" in overview.headers, "overview API reports response time")
     check(overview.headers.get("Cache-Control") == "no-store", "overview API disables response caching")
+
+    dec_overview = client.get(
+        "/astra/insights/api/overview?preset=custom&start_date=2026-12-01&end_date=2026-12-30"
+    )
+    dec_payload = dec_overview.get_json()
+    check(
+        dec_overview.status_code == 200 and dec_payload["data"]["spending"]["total_expense"] == "56098.00",
+        "overview API returns exact insights data for seeded December 2026 range",
+    )
 
     custom_resp = client.get(
         "/astra/insights/api/overview?preset=custom&start_date=2026-10-01&end_date=2026-11-30"
