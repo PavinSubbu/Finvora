@@ -413,6 +413,13 @@ def register_core_routes(app):
         demo_remaining_seconds = (
             current_user.demo_remaining_seconds if is_guest_demo else 0
         )
+        if not is_guest_demo:
+            demo_remaining_label = "00:00"
+        elif demo_remaining_seconds <= 0:
+            demo_remaining_label = "00:00 (Expired)"
+        else:
+            _dm, _ds = divmod(int(demo_remaining_seconds), 60)
+            demo_remaining_label = f"{_dm:02d}:{_ds:02d}"
         demo_expires_iso = (
             current_user.demo_expires_at.isoformat() + "Z"
             if is_guest_demo and current_user.demo_expires_at
@@ -433,6 +440,7 @@ def register_core_routes(app):
             "mail_configured": is_mail_configured(app),
             "is_guest_demo": is_guest_demo,
             "demo_remaining_seconds": demo_remaining_seconds,
+            "demo_remaining_label": demo_remaining_label,
             "demo_expires_iso": demo_expires_iso,
             "consume_orb_events": _consume_orb_events,
         }
@@ -1234,10 +1242,36 @@ def register_core_routes(app):
     @app.route("/expenses")
     @login_required
     def expenses_page():
-        """Display only the signed-in user's expenses with search and filters."""
+        """Display the signed-in user's expenses with DB filtering, sorting & pagination."""
+        from sqlalchemy.orm import load_only
+
         search_query = request.args.get("q", "").strip()
         selected_category = request.args.get("category", "").strip()
         selected_date = request.args.get("date", "").strip()
+        sort_mode = request.args.get("sort", "date-desc").strip().lower()
+        valid_sorts = {
+            "date-desc": (Expense.date.desc(), Expense.id.desc()),
+            "date-asc": (Expense.date.asc(), Expense.id.asc()),
+            "amount-desc": (Expense.amount.desc(), Expense.id.desc()),
+            "amount-asc": (Expense.amount.asc(), Expense.id.asc()),
+        }
+        if sort_mode not in valid_sorts:
+            sort_mode = "date-desc"
+
+        allowed_per_page = (25, 50, 100)
+        try:
+            per_page = int(request.args.get("per_page", "25"))
+        except (TypeError, ValueError):
+            per_page = 25
+        if per_page not in allowed_per_page:
+            per_page = 25
+
+        try:
+            page = int(request.args.get("page", "1"))
+        except (TypeError, ValueError):
+            page = 1
+        if page < 1:
+            page = 1
 
         if len(search_query) > MAX_SEARCH_LENGTH:
             flash(
@@ -1250,41 +1284,100 @@ def register_core_routes(app):
             flash("Invalid category filter ignored.", "warning")
             selected_category = ""
 
-        try:
-            query = Expense.query.filter(Expense.user_id == current_user.id)
-
-            if search_query:
-                query = query.filter(
-                    Expense.title.ilike(f"%{escape_like(search_query)}%", escape="\\")
-                )
-
-            if selected_category:
-                query = query.filter(Expense.category == selected_category)
-
-            if selected_date:
-                if len(selected_date) > 10:
-                    flash("Invalid date filter ignored. Use YYYY-MM-DD format.", "warning")
+        parsed_filter_date = None
+        if selected_date:
+            if len(selected_date) > 10:
+                flash("Invalid date filter ignored. Use YYYY-MM-DD format.", "warning")
+                selected_date = ""
+            else:
+                try:
+                    parsed_filter_date = date.fromisoformat(selected_date)
+                except ValueError:
+                    flash(
+                        "Invalid date filter ignored. Use YYYY-MM-DD format.",
+                        "warning",
+                    )
                     selected_date = ""
-                else:
-                    try:
-                        parsed_filter_date = date.fromisoformat(selected_date)
-                        query = query.filter(Expense.date == parsed_filter_date)
-                    except ValueError:
-                        flash(
-                            "Invalid date filter ignored. Use YYYY-MM-DD format.",
-                            "warning",
-                        )
-                        selected_date = ""
 
-            expenses = query.order_by(Expense.date.desc(), Expense.id.desc()).all()
-            filtered_total = float(
-                sum((to_decimal(item.amount) for item in expenses), Decimal("0.00"))
+        conditions = [Expense.user_id == current_user.id]
+        if search_query:
+            conditions.append(
+                Expense.title.ilike(f"%{escape_like(search_query)}%", escape="\\")
             )
+        if selected_category:
+            conditions.append(Expense.category == selected_category)
+        if parsed_filter_date is not None:
+            conditions.append(Expense.date == parsed_filter_date)
+
+        expenses = []
+        total_count = 0
+        filtered_total = 0.0
+        avg_spend = 0.0
+        top_category = "—"
+        top_category_total = 0.0
+        total_pages = 1
+        page_start = 0
+        page_end = 0
+        page_window = [1]
+
+        try:
+            # Single GROUP BY aggregation across ALL matching rows (not just current page)
+            cat_rows = (
+                db.session.query(
+                    Expense.category,
+                    func.count(Expense.id),
+                    func.coalesce(func.sum(Expense.amount), 0.0),
+                )
+                .filter(*conditions)
+                .group_by(Expense.category)
+                .all()
+            )
+            total_decimal = Decimal("0.00")
+            top_cat_dec = Decimal("0.00")
+            for cat_name, cat_cnt, cat_sum in cat_rows:
+                total_count += int(cat_cnt or 0)
+                cat_dec = to_decimal(cat_sum or 0)
+                total_decimal += cat_dec
+                if cat_dec > top_cat_dec:
+                    top_cat_dec = cat_dec
+                    top_category = cat_name or "Others"
+
+            filtered_total = float(total_decimal)
+            top_category_total = float(top_cat_dec)
+            if total_count > 0:
+                avg_spend = float(total_decimal / Decimal(total_count))
+                total_pages = max(1, math.ceil(total_count / per_page))
+                if page > total_pages:
+                    page = total_pages
+                offset = (page - 1) * per_page
+                expenses = (
+                    Expense.query.options(
+                        load_only(
+                            Expense.id,
+                            Expense.title,
+                            Expense.description,
+                            Expense.category,
+                            Expense.date,
+                            Expense.amount,
+                        )
+                    )
+                    .filter(*conditions)
+                    .order_by(*valid_sorts[sort_mode])
+                    .limit(per_page)
+                    .offset(offset)
+                    .all()
+                )
+                page_start = offset + 1 if expenses else 0
+                page_end = offset + len(expenses)
+                win_start = max(1, page - 2)
+                win_end = min(total_pages, win_start + 4)
+                win_start = max(1, win_end - 4)
+                page_window = list(range(win_start, win_end + 1))
+            else:
+                page = 1
         except SQLAlchemyError:
             db.session.rollback()
             flash(DB_CONNECTION_ERROR_MSG, "danger")
-            expenses = []
-            filtered_total = 0.0
 
         return render_template(
             "expenses.html",
@@ -1294,7 +1387,19 @@ def register_core_routes(app):
             search_query=search_query,
             selected_category=selected_category,
             selected_date=selected_date,
+            sort_mode=sort_mode,
+            per_page=per_page,
+            allowed_per_page=allowed_per_page,
+            page=page,
+            total_pages=total_pages,
+            total_count=total_count,
+            page_start=page_start,
+            page_end=page_end,
+            page_window=page_window,
             filtered_total=filtered_total,
+            avg_spend=avg_spend,
+            top_category=top_category,
+            top_category_total=top_category_total,
         )
 
 

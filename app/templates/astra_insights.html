@@ -153,7 +153,7 @@
         <div class="insights-kv-grid mb-3" id="weekdayWeekendGrid"></div>
         <h3 class="h6 fw-semibold mb-2">Recurring payments & subscriptions</h3>
         <div class="table-responsive" tabindex="0" role="region" aria-label="Recurring payments and subscriptions">
-          <table class="table table-sm align-middle saas-table mb-0">
+          <table class="table table-sm align-middle saas-table insights-compact-table mb-0">
             <thead><tr><th>Title</th><th class="text-end">Typical amount</th><th class="text-end">Occurrences</th></tr></thead>
             <tbody id="recurringTableBody"></tbody>
           </table>
@@ -209,7 +209,7 @@
         <div class="insights-emergency-grid mb-3" id="emergencyFundGrid"></div>
         <h3 class="h6 fw-semibold mb-2">Illustrative savings scenarios</h3>
         <div class="table-responsive mb-3" tabindex="0" role="region" aria-label="Illustrative savings scenarios">
-          <table class="table table-sm align-middle saas-table mb-0">
+          <table class="table table-sm align-middle saas-table insights-compact-table mb-0">
             <thead><tr><th>Scenario</th><th class="text-end">Monthly</th><th class="text-end">Annual estimate</th></tr></thead>
             <tbody id="savingsScenariosBody"></tbody>
           </table>
@@ -228,19 +228,19 @@
         <div class="insights-kv-grid mb-3" id="debtSummaryGrid"></div>
         <div class="chart-container chart-container-sm mb-3"><canvas id="insightsDebtChart" role="img" aria-label="Debt repayment scenario comparison chart"></canvas></div>
         <div class="table-responsive mb-3" tabindex="0" role="region" aria-label="Debt repayment scenarios">
-          <table class="table table-sm align-middle saas-table mb-0">
-            <thead><tr><th>Scenario</th><th class="text-end">Months</th><th class="text-end">Interest</th><th>Debt-free</th></tr></thead>
+          <table class="table table-sm align-middle saas-table insights-compact-table mb-0">
+            <thead><tr><th>Scenario</th><th class="text-end">Months</th><th class="text-end">Interest</th><th class="text-end">Debt-free</th></tr></thead>
             <tbody id="debtScenariosBody"></tbody>
           </table>
         </div>
         <form id="debtScenarioForm" class="row g-2 align-items-end">
           <div class="col-6 col-sm-4">
             <label for="debtExtraInput" class="form-label small fw-semibold mb-1">Extra / month (₹)</label>
-            <input type="number" min="0" step="0.01" class="form-control form-control-sm" id="debtExtraInput" placeholder="e.g. 1500">
+            <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control form-control-sm" id="debtExtraInput" placeholder="e.g. 1500">
           </div>
           <div class="col-6 col-sm-4">
             <label for="debtPenaltyInput" class="form-label small fw-semibold mb-1">Prepayment penalty (₹)</label>
-            <input type="number" min="0" step="0.01" class="form-control form-control-sm" id="debtPenaltyInput" placeholder="0">
+            <input type="number" min="0" step="0.01" inputmode="decimal" class="form-control form-control-sm" id="debtPenaltyInput" placeholder="0">
           </div>
           <div class="col-12 col-sm-4">
             <button type="submit" class="btn btn-outline-primary btn-sm w-100" id="debtScenarioBtn"><i class="bi bi-calculator me-1"></i>Simulate</button>

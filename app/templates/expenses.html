@@ -10,20 +10,6 @@
     'Bills': 'bi-lightning-charge',
     'Others': 'bi-tag'
   } %}
-  {% set ns = namespace(avg=0, top_cat='—', top_total=0, cats={}) %}
-  {% if expenses %}
-    {% set ns.avg = (filtered_total / (expenses|length)) %}
-    {% for exp in expenses %}
-      {% set prev = ns.cats.get(exp.category, 0) %}
-      {% set _ = ns.cats.update({exp.category: prev + (exp.amount|float)}) %}
-    {% endfor %}
-    {% for cname, cval in ns.cats.items() %}
-      {% if cval > ns.top_total %}
-        {% set ns.top_total = cval %}
-        {% set ns.top_cat = cname %}
-      {% endif %}
-    {% endfor %}
-  {% endif %}
 
   <!-- Aurora Hero Header -->
   <header class="fv-page-hero" aria-label="Expenses header">
@@ -36,6 +22,9 @@
       </div>
     </div>
     <div class="fv-page-hero-actions">
+      <a href="{{ url_for('export_reports_csv', q=search_query or None, category=selected_category or None, start_date=selected_date or None, end_date=selected_date or None) }}" class="btn btn-outline-secondary" title="Export all matching expenses as CSV">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </a>
       <a href="{{ url_for('receipts.receipts_page') }}" class="btn btn-outline-primary">
         <i class="bi bi-upc-scan me-1"></i>Scan Receipt
       </a>
@@ -45,7 +34,7 @@
     </div>
   </header>
 
-  <!-- Summary Strip -->
+  <!-- Summary Strip (computed across ALL matching records, not just current page) -->
   <section class="fv-summary-strip" aria-label="Filtered expense summary">
     <div class="fv-summary-tile">
       <span class="fv-summary-label"><i class="bi bi-arrow-down-circle"></i> Filtered Total</span>
@@ -54,24 +43,26 @@
     </div>
     <div class="fv-summary-tile">
       <span class="fv-summary-label"><i class="bi bi-list-check"></i> Transactions</span>
-      <span class="fv-summary-value">{{ expenses|length }}</span>
-      <span class="fv-summary-meta">{{ "Matching record" if expenses|length == 1 else "Matching records" }}</span>
+      <span class="fv-summary-value">{{ total_count }}</span>
+      <span class="fv-summary-meta">{{ "Matching record" if total_count == 1 else "Matching records" }}</span>
     </div>
     <div class="fv-summary-tile">
       <span class="fv-summary-label"><i class="bi bi-calculator"></i> Average Spend</span>
-      <span class="fv-summary-value money-value">{{ ns.avg|money }}</span>
+      <span class="fv-summary-value money-value">{{ avg_spend|money }}</span>
       <span class="fv-summary-meta">Per expense entry</span>
     </div>
     <div class="fv-summary-tile">
       <span class="fv-summary-label"><i class="bi bi-pie-chart"></i> Top Category</span>
-      <span class="fv-summary-value">{{ ns.top_cat }}</span>
-      <span class="fv-summary-meta">{% if ns.top_total > 0 %}{{ ns.top_total|money }}{% else %}No spend yet{% endif %}</span>
+      <span class="fv-summary-value">{{ top_category }}</span>
+      <span class="fv-summary-meta">{% if top_category_total > 0 %}{{ top_category_total|money }}{% else %}No spend yet{% endif %}</span>
     </div>
   </section>
 
   <!-- Modern Glass Search & Filter Bar -->
   <section class="fv-glass-filter" aria-label="Search and filter expenses">
     <form method="get" action="{{ url_for('expenses_page') }}" class="row g-3 align-items-end">
+      <input type="hidden" name="sort" value="{{ sort_mode }}">
+      <input type="hidden" name="per_page" value="{{ per_page }}">
       <div class="col-12 col-md-4">
         <label for="filterTitle" class="form-label small fw-semibold text-muted">Search Title</label>
         <div class="fv-search-wrap">
@@ -125,11 +116,11 @@
     <!-- Quick Category Filter Chips -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top">
       <div class="fv-chip-row" role="navigation" aria-label="Quick category filter">
-        <a href="{{ url_for('expenses_page', q=search_query, date=selected_date) }}" class="fv-filter-chip {{ 'is-active' if not selected_category else '' }}">
+        <a href="{{ url_for('expenses_page', q=search_query or None, date=selected_date or None, sort=sort_mode, per_page=per_page) }}" class="fv-filter-chip {{ 'is-active' if not selected_category else '' }}">
           <i class="bi bi-grid" aria-hidden="true"></i>All
         </a>
         {% for cat in categories %}
-          <a href="{{ url_for('expenses_page', q=search_query, category=cat, date=selected_date) }}" class="fv-filter-chip {{ 'is-active' if selected_category == cat else '' }}">
+          <a href="{{ url_for('expenses_page', q=search_query or None, category=cat, date=selected_date or None, sort=sort_mode, per_page=per_page) }}" class="fv-filter-chip {{ 'is-active' if selected_category == cat else '' }}">
             <i class="bi {{ cat_icons.get(cat, 'bi-tag') }}" aria-hidden="true"></i>{{ cat }}
           </a>
         {% endfor %}
@@ -140,21 +131,26 @@
     </div>
   </section>
 
-  <!-- Expense Records (Desktop Table + Mobile Timeline) -->
-  <section class="saas-card" aria-label="All expenses list" data-tx-sort-scope>
+  <!-- Expense Records (Desktop Table + Mobile Timeline, Server-Paginated) -->
+  <section class="saas-card" aria-label="All expenses list">
     <div class="card-header-bar d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
       <div>
         <h3 class="card-title mb-1">Expense Timeline</h3>
         <p class="card-subtitle mb-0" aria-live="polite">
-          Showing {{ expenses|length }} matching {{ "expense" if expenses|length == 1 else "expenses" }}
+          {% if total_count > 0 %}
+            Showing {{ page_start }}&ndash;{{ page_end }} of {{ total_count }} matching {{ "expense" if total_count == 1 else "expenses" }}
+          {% else %}
+            Showing 0 matching expenses
+          {% endif %}
           &middot; Filtered total: <strong class="money-value">{{ filtered_total|money }}</strong>
         </p>
       </div>
-      {% if expenses|length > 1 %}
-        <div class="fv-chip-row" role="group" aria-label="Sort expenses">
-          <button type="button" class="fv-filter-chip is-active" data-tx-sort="date-desc" aria-pressed="true"><i class="bi bi-clock-history" aria-hidden="true"></i>Newest</button>
-          <button type="button" class="fv-filter-chip" data-tx-sort="amount-desc" aria-pressed="false"><i class="bi bi-sort-numeric-down-alt" aria-hidden="true"></i>Highest</button>
-          <button type="button" class="fv-filter-chip" data-tx-sort="amount-asc" aria-pressed="false"><i class="bi bi-sort-numeric-up" aria-hidden="true"></i>Lowest</button>
+      {% if total_count > 1 %}
+        <div class="fv-chip-row" role="navigation" aria-label="Sort expenses">
+          <a href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort='date-desc', per_page=per_page, page=1) }}" class="fv-filter-chip {{ 'is-active' if sort_mode == 'date-desc' else '' }}" {% if sort_mode == 'date-desc' %}aria-current="true"{% endif %}><i class="bi bi-clock-history" aria-hidden="true"></i>Newest</a>
+          <a href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort='date-asc', per_page=per_page, page=1) }}" class="fv-filter-chip {{ 'is-active' if sort_mode == 'date-asc' else '' }}" {% if sort_mode == 'date-asc' %}aria-current="true"{% endif %}><i class="bi bi-calendar-event" aria-hidden="true"></i>Oldest</a>
+          <a href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort='amount-desc', per_page=per_page, page=1) }}" class="fv-filter-chip {{ 'is-active' if sort_mode == 'amount-desc' else '' }}" {% if sort_mode == 'amount-desc' %}aria-current="true"{% endif %}><i class="bi bi-sort-numeric-down-alt" aria-hidden="true"></i>Highest</a>
+          <a href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort='amount-asc', per_page=per_page, page=1) }}" class="fv-filter-chip {{ 'is-active' if sort_mode == 'amount-asc' else '' }}" {% if sort_mode == 'amount-asc' %}aria-current="true"{% endif %}><i class="bi bi-sort-numeric-up" aria-hidden="true"></i>Lowest</a>
         </div>
       {% endif %}
     </div>
@@ -222,59 +218,157 @@
         </table>
       </div>
 
-      <!-- Mobile Modern Date-Grouped Timeline -->
+      <!-- Mobile Modern Timeline (date-grouped for date sorts, exact SQL order for amount sorts) -->
       <div class="fv-timeline d-md-none" data-tx-mobile-list>
-        <div class="fv-timeline-list d-none" data-tx-flat-list></div>
-        {% for date_key, group in expenses | groupby('date') | reverse %}
-          {% set gns = namespace(sum=0) %}
-          {% for gexp in group %}{% set gns.sum = gns.sum + (gexp.amount|float) %}{% endfor %}
-          <div data-tx-group="{{ date_key }}">
-            <div class="fv-timeline-group-header">
-              <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ date_key }}</span>
-              <span class="fv-amount is-expense money-value">-{{ gns.sum|money }}</span>
-            </div>
-            <div class="fv-timeline-list">
-              {% for expense in group %}
-                <button
-                  type="button"
-                  class="fv-tx-card"
-                  data-tx-date="{{ expense.date }}"
-                  data-tx-amount-num="{{ expense.amount|float }}"
-                  data-bs-toggle="modal"
-                  data-bs-target="#fvTxDetailModal"
-                  data-tx-kind="expense"
-                  data-tx-title="{{ expense.title }}"
-                  data-tx-amount="-{{ expense.amount|money }}"
-                  data-tx-category="{{ expense.category }}"
-                  data-tx-date-display="{{ expense.date }}"
-                  data-tx-desc="{{ expense.description or '' }}"
-                  data-tx-icon="{{ cat_icons.get(expense.category, 'bi-tag') }}"
-                  data-tx-cat-class="cat-{{ expense.category|lower }}"
-                  data-tx-edit-url="{{ url_for('edit_expense', expense_id=expense.id) }}"
-                  data-tx-delete-url="{{ url_for('delete_expense', expense_id=expense.id) }}"
-                  data-tx-delete-title="{{ expense.title }}"
-                  aria-label="View details for {{ expense.title }}, {{ expense.amount|money }}"
-                >
-                  <span class="fv-tx-avatar cat-{{ expense.category|lower }}" aria-hidden="true">
-                    <i class="bi {{ cat_icons.get(expense.category, 'bi-tag') }}"></i>
-                  </span>
-                  <span class="fv-tx-card-body">
-                    <span class="fv-tx-card-title d-block">{{ expense.title }}</span>
-                    <span class="fv-tx-card-meta">
-                      <span class="category-badge category-{{ expense.category|lower }}">{{ expense.category }}</span>
-                      {% if expense.description %}<span class="text-truncate" style="max-width: 140px;">{{ expense.description }}</span>{% endif %}
+        {% if sort_mode in ('date-desc', 'date-asc') %}
+          {% set grouped_items = expenses | groupby('date') %}
+          {% for date_key, group in (grouped_items | reverse if sort_mode == 'date-desc' else grouped_items) %}
+            {% set gns = namespace(sum=0) %}
+            {% for gexp in group %}{% set gns.sum = gns.sum + (gexp.amount|float) %}{% endfor %}
+            <div data-tx-group="{{ date_key }}">
+              <div class="fv-timeline-group-header">
+                <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ date_key }}</span>
+                <span class="fv-amount is-expense money-value">-{{ gns.sum|money }}</span>
+              </div>
+              <div class="fv-timeline-list">
+                {% for expense in group %}
+                  <button
+                    type="button"
+                    class="fv-tx-card"
+                    data-tx-date="{{ expense.date }}"
+                    data-tx-amount-num="{{ expense.amount|float }}"
+                    data-bs-toggle="modal"
+                    data-bs-target="#fvTxDetailModal"
+                    data-tx-kind="expense"
+                    data-tx-title="{{ expense.title }}"
+                    data-tx-amount="-{{ expense.amount|money }}"
+                    data-tx-category="{{ expense.category }}"
+                    data-tx-date-display="{{ expense.date }}"
+                    data-tx-desc="{{ expense.description or '' }}"
+                    data-tx-icon="{{ cat_icons.get(expense.category, 'bi-tag') }}"
+                    data-tx-cat-class="cat-{{ expense.category|lower }}"
+                    data-tx-edit-url="{{ url_for('edit_expense', expense_id=expense.id) }}"
+                    data-tx-delete-url="{{ url_for('delete_expense', expense_id=expense.id) }}"
+                    data-tx-delete-title="{{ expense.title }}"
+                    aria-label="View details for {{ expense.title }}, {{ expense.amount|money }}"
+                  >
+                    <span class="fv-tx-avatar cat-{{ expense.category|lower }}" aria-hidden="true">
+                      <i class="bi {{ cat_icons.get(expense.category, 'bi-tag') }}"></i>
                     </span>
+                    <span class="fv-tx-card-body">
+                      <span class="fv-tx-card-title d-block">{{ expense.title }}</span>
+                      <span class="fv-tx-card-meta">
+                        <span class="category-badge category-{{ expense.category|lower }}">{{ expense.category }}</span>
+                        {% if expense.description %}<span class="text-truncate" style="max-width: 140px;">{{ expense.description }}</span>{% endif %}
+                      </span>
+                    </span>
+                    <span class="fv-tx-card-amount">
+                      <span class="fv-amount is-expense money-value">-{{ expense.amount|money }}</span>
+                      <span class="fv-tx-chevron"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                    </span>
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="fv-timeline-list">
+            {% for expense in expenses %}
+              <button
+                type="button"
+                class="fv-tx-card"
+                data-tx-date="{{ expense.date }}"
+                data-tx-amount-num="{{ expense.amount|float }}"
+                data-bs-toggle="modal"
+                data-bs-target="#fvTxDetailModal"
+                data-tx-kind="expense"
+                data-tx-title="{{ expense.title }}"
+                data-tx-amount="-{{ expense.amount|money }}"
+                data-tx-category="{{ expense.category }}"
+                data-tx-date-display="{{ expense.date }}"
+                data-tx-desc="{{ expense.description or '' }}"
+                data-tx-icon="{{ cat_icons.get(expense.category, 'bi-tag') }}"
+                data-tx-cat-class="cat-{{ expense.category|lower }}"
+                data-tx-edit-url="{{ url_for('edit_expense', expense_id=expense.id) }}"
+                data-tx-delete-url="{{ url_for('delete_expense', expense_id=expense.id) }}"
+                data-tx-delete-title="{{ expense.title }}"
+                aria-label="View details for {{ expense.title }}, {{ expense.amount|money }}"
+              >
+                <span class="fv-tx-avatar cat-{{ expense.category|lower }}" aria-hidden="true">
+                  <i class="bi {{ cat_icons.get(expense.category, 'bi-tag') }}"></i>
+                </span>
+                <span class="fv-tx-card-body">
+                  <span class="fv-tx-card-title d-block">{{ expense.title }}</span>
+                  <span class="fv-tx-card-meta">
+                    <span class="category-badge category-{{ expense.category|lower }}">{{ expense.category }}</span>
+                    <span>{{ expense.date }}</span>
                   </span>
-                  <span class="fv-tx-card-amount">
-                    <span class="fv-amount is-expense money-value">-{{ expense.amount|money }}</span>
-                    <span class="fv-tx-chevron"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
-                  </span>
-                </button>
+                </span>
+                <span class="fv-tx-card-amount">
+                  <span class="fv-amount is-expense money-value">-{{ expense.amount|money }}</span>
+                  <span class="fv-tx-chevron"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                </span>
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Pagination & Page Size Controls -->
+      {% if total_count > 0 %}
+        <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 px-3 px-md-4 py-3 border-top">
+          <div class="d-flex align-items-center gap-2 flex-wrap justify-content-center justify-content-md-start">
+            <span class="small text-muted">Rows per page:</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Rows per page">
+              {% for size in allowed_per_page %}
+                <a
+                  href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort=sort_mode, per_page=size, page=1) }}"
+                  class="btn {{ 'btn-primary' if per_page == size else 'btn-outline-secondary' }}"
+                  {% if per_page == size %}aria-current="true"{% endif %}
+                >{{ size }}</a>
               {% endfor %}
             </div>
           </div>
-        {% endfor %}
-      </div>
+
+          {% if total_pages > 1 %}
+            <nav aria-label="Expense pagination">
+              <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center">
+                <li class="page-item {{ 'disabled' if page <= 1 else '' }}">
+                  <a class="page-link" href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort=sort_mode, per_page=per_page, page=page - 1) }}" aria-label="Previous page" {% if page <= 1 %}tabindex="-1" aria-disabled="true"{% endif %}>
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                  </a>
+                </li>
+                {% if page_window[0] > 1 %}
+                  <li class="page-item">
+                    <a class="page-link" href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort=sort_mode, per_page=per_page, page=1) }}">1</a>
+                  </li>
+                  {% if page_window[0] > 2 %}
+                    <li class="page-item disabled"><span class="page-link" aria-hidden="true">&hellip;</span></li>
+                  {% endif %}
+                {% endif %}
+                {% for p in page_window %}
+                  <li class="page-item {{ 'active' if p == page else '' }}">
+                    <a class="page-link" href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort=sort_mode, per_page=per_page, page=p) }}" {% if p == page %}aria-current="page"{% endif %}>{{ p }}</a>
+                  </li>
+                {% endfor %}
+                {% if page_window[-1] < total_pages %}
+                  {% if page_window[-1] < total_pages - 1 %}
+                    <li class="page-item disabled"><span class="page-link" aria-hidden="true">&hellip;</span></li>
+                  {% endif %}
+                  <li class="page-item">
+                    <a class="page-link" href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort=sort_mode, per_page=per_page, page=total_pages) }}">{{ total_pages }}</a>
+                  </li>
+                {% endif %}
+                <li class="page-item {{ 'disabled' if page >= total_pages else '' }}">
+                  <a class="page-link" href="{{ url_for('expenses_page', q=search_query or None, category=selected_category or None, date=selected_date or None, sort=sort_mode, per_page=per_page, page=page + 1) }}" aria-label="Next page" {% if page >= total_pages %}tabindex="-1" aria-disabled="true"{% endif %}>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          {% endif %}
+        </div>
+      {% endif %}
     {% else %}
       <div class="text-center text-muted py-5">
         <i class="bi bi-inbox fs-2 d-block mb-2"></i>

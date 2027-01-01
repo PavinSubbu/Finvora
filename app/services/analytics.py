@@ -24,6 +24,7 @@ def parse_report_filters(args):
     raw_category = args.get("category", "").strip()
     raw_month = args.get("month", "").strip()
     raw_year = args.get("year", "").strip()
+    raw_query = args.get("q", "").strip()[:100]
 
     warnings = []
     start_date = None
@@ -91,12 +92,14 @@ def parse_report_filters(args):
         "category": category,
         "month": month,
         "year": year,
+        "q": raw_query,
         "raw": {
             "start_date": raw_start,
             "end_date": raw_end,
             "category": category,
             "month": str(month) if month is not None else "",
             "year": str(year) if year is not None else "",
+            "q": raw_query,
         },
     }
     return filters, warnings
@@ -112,6 +115,14 @@ def build_filter_conditions(filters, user_id):
         conditions.append(Expense.date <= filters["end_date"])
     if filters["category"]:
         conditions.append(Expense.category == filters["category"])
+    if filters.get("q"):
+        escaped_q = (
+            filters["q"]
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
+        conditions.append(Expense.title.ilike(f"%{escaped_q}%", escape="\\"))
 
     if filters["year"] is not None and filters["month"] is not None:
         _, last_day = calendar.monthrange(filters["year"], filters["month"])
@@ -328,24 +339,31 @@ def _csv_safe(value):
 def generate_expenses_csv(filters, user_id):
     """Return CSV string containing a user's filtered expenses."""
     conditions = build_filter_conditions(filters, user_id)
-    expenses = (
-        Expense.query.filter(*conditions)
+    rows = (
+        db.session.query(
+            Expense.date,
+            Expense.title,
+            Expense.category,
+            Expense.amount,
+            Expense.description,
+        )
+        .filter(*conditions)
         .order_by(Expense.date.desc(), Expense.id.desc())
-        .all()
+        .yield_per(500)
     )
 
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(["date", "title", "category", "amount", "description"])
 
-    for expense in expenses:
+    for exp_date, title, category, amount, description in rows:
         writer.writerow(
             [
-                expense.date.isoformat(),
-                _csv_safe(expense.title),
-                _csv_safe(expense.category),
-                f"{expense.amount:.2f}",
-                _csv_safe(expense.description),
+                exp_date.isoformat(),
+                _csv_safe(title),
+                _csv_safe(category),
+                f"{amount:.2f}",
+                _csv_safe(description),
             ]
         )
 

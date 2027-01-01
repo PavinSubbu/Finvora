@@ -1968,11 +1968,13 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1rem;
+  min-height: 62px;
   padding: 0.85rem 1.1rem;
   border-radius: 14px;
   background: linear-gradient(135deg, #0f766e, #1d4ed8);
   color: #ffffff;
   box-shadow: 0 8px 24px rgba(15, 118, 110, 0.22);
+  contain: layout style;
 }
 
 .demo-banner-info {
@@ -1981,12 +1983,15 @@ body {
   align-items: center;
   gap: 0.6rem;
   font-size: 0.88rem;
+  min-height: 28px;
 }
 
 .demo-pill {
   background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .demo-timer {
@@ -1995,6 +2000,8 @@ body {
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.25);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .demo-banner-actions {
@@ -2002,6 +2009,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  flex-shrink: 0;
 }
 
 .demo-convert-optin {
@@ -2560,6 +2568,7 @@ textarea:focus {
 
 @media (max-width: 575.98px) {
   .demo-banner {
+    min-height: 112px;
     padding: 0.75rem;
   }
   .demo-banner-actions {
@@ -2571,5 +2580,47 @@ textarea:focus {
   }
   .demo-banner-actions form .btn {
     width: 100%;
+  }
+}
+
+/* Phase 20: Prevent WebKit/Chromium horizontal clipping in half-width Insights tables */
+@media (min-width: 576px) {
+  .saas-table.insights-compact-table {
+    min-width: 0;
+    width: 100%;
+  }
+}
+.insights-compact-table {
+  font-size: 0.82rem;
+  min-width: 0;
+  width: 100%;
+}
+.insights-compact-table th,
+.insights-compact-table td {
+  padding: 0.45rem 0.42rem;
+  font-variant-numeric: tabular-nums;
+}
+.insights-compact-table th {
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.insights-compact-table td:first-child {
+  white-space: normal;
+  min-width: 0;
+}
+
+/* Phase 20: Accessible >=44px mobile touch targets on pagination & filter chips */
+@media (max-width: 767.98px) {
+  .pagination .page-link,
+  .fv-filter-chip,
+  .fv-page-hero-actions .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pagination .page-link {
+    min-width: 44px;
   }
 }

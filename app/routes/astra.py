@@ -2120,7 +2120,7 @@ def save_memory():
     limited, retry_after = _consume_action_rate_limit(current_user.id)
     if limited:
         response = _json_error(
-            "Too many ASTRA actions. Please try again shortly.",
+            "Too many Finvora AI actions. Please try again shortly.",
             429,
             code="rate_limited",
         )
@@ -2397,7 +2397,7 @@ def chat_stream():
             _release_generation(current_user.id, generation_id)
             registered = False
             response = _json_error(
-                "Too many ASTRA requests. Please wait a moment and try again.",
+                "Too many Finvora AI requests. Please wait a moment and try again.",
                 429,
                 code="rate_limited",
             )
@@ -3089,7 +3089,7 @@ def get_preview(token):
 def edit_preview(token):
     limited, retry_after = _consume_action_rate_limit(current_user.id)
     if limited:
-        response = _json_error("Too many ASTRA actions. Please try again shortly.", 429, code="rate_limited")
+        response = _json_error("Too many Finvora AI actions. Please try again shortly.", 429, code="rate_limited")
         response.headers["Retry-After"] = str(retry_after)
         return response
     payload = request.get_json(silent=True)
@@ -3120,7 +3120,7 @@ def edit_preview(token):
 def confirm_preview_route(token):
     limited, retry_after = _consume_action_rate_limit(current_user.id)
     if limited:
-        response = _json_error("Too many ASTRA actions. Please try again shortly.", 429, code="rate_limited")
+        response = _json_error("Too many Finvora AI actions. Please try again shortly.", 429, code="rate_limited")
         response.headers["Retry-After"] = str(retry_after)
         return response
     preview = get_owned_preview(current_user.id, token)
@@ -3154,7 +3154,7 @@ def confirm_preview_route(token):
 def cancel_preview_route(token):
     limited, retry_after = _consume_action_rate_limit(current_user.id)
     if limited:
-        response = _json_error("Too many ASTRA actions. Please try again shortly.", 429, code="rate_limited")
+        response = _json_error("Too many Finvora AI actions. Please try again shortly.", 429, code="rate_limited")
         response.headers["Retry-After"] = str(retry_after)
         return response
     preview = get_owned_preview(current_user.id, token)
@@ -3229,7 +3229,7 @@ def save_category_preference():
     limited, retry_after = _consume_action_rate_limit(current_user.id)
     if limited:
         response = _json_error(
-            "Too many ASTRA actions. Please try again shortly.",
+            "Too many Finvora AI actions. Please try again shortly.",
             429,
             code="rate_limited",
         )

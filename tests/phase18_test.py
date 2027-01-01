@@ -52,7 +52,7 @@ check(not cdn_hits, "zero cdn.jsdelivr.net references in templates", cdn_hits)
 check(not inline_handlers, "zero inline event handlers in templates", inline_handlers)
 
 sw_js = (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-check("finvora-public-shell-v7" in sw_js, "sw.js bumped to finvora-public-shell-v7")
+check("finvora-public-shell-v8" in sw_js, "sw.js bumped to finvora-public-shell-v8")
 check("/static/vendor/bootstrap/bootstrap.min.css" in sw_js, "sw.js pre-caches self-hosted Bootstrap")
 check("/static/vendor/chartjs/chart.umd.min.js" in sw_js, "sw.js pre-caches self-hosted Chart.js")
 check('"/api/"' in sw_js and '"/dashboard"' in sw_js and '"/demo"' in sw_js, "sw.js excludes private routes")

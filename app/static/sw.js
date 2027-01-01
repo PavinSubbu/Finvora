@@ -1,5 +1,5 @@
 /* Safe PWA Service Worker — NEVER caches private financial data or API responses. */
-const SHELL_CACHE = "finvora-public-shell-v7";
+const SHELL_CACHE = "finvora-public-shell-v8";
 const PUBLIC_ASSETS = [
   "/offline",
   "/static/vendor/bootstrap/bootstrap.min.css",
@@ -16,6 +16,14 @@ const PUBLIC_ASSETS = [
   "/static/icons/icon.svg",
   "/static/icons/icon-maskable.svg",
   "/static/icons/favicon.svg",
+  "/static/icons/favicon.ico",
+  "/static/icons/favicon-16x16.png",
+  "/static/icons/favicon-32x32.png",
+  "/static/icons/apple-touch-icon-180x180.png",
+  "/static/icons/icon-192x192.png",
+  "/static/icons/icon-512x512.png",
+  "/static/icons/icon-maskable-192x192.png",
+  "/static/icons/icon-maskable-512x512.png",
   "/static/manifest.webmanifest"
 ];
 

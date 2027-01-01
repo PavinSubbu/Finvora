@@ -1183,7 +1183,7 @@
       openConfirm({
         title: "Clear chat history",
         message:
-          "This will permanently delete all ASTRA conversations for your account.",
+          "This will permanently delete all Finvora AI conversations for your account.",
         buttonText: "Clear history",
         action: async function () {
           try {
